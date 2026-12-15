@@ -1,33 +1,249 @@
- <!DOCTYPE html>
 
+<!DOCTYPE html>
 <html lang="ja">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CROWN OF ASHES</title>
-
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+body{margin:0;background:#101419;color:#e6c68b;overflow:hidden;font-family:serif}
+#world{position:fixed;inset:0 0 145px}
+canvas{width:100%;height:100%;display:block}
+#hud{position:absolute;top:0;left:0;right:0;padding:14px;background:#111c;font:bold 15px sans-serif}
+#controls{position:fixed;bottom:0;height:145px;width:100%;display:flex;align-items:center;justify-content:space-around;background:#171c22;padding-bottom:env(safe-area-inset-bottom)}
+#stick{width:110px;height:110px;border:2px solid #aa9366;border-radius:50%;position:relative;background:#30383d}
+#knob{position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:#c5b38c;pointer-events:none}
+button{border:1px solid #bca26e;border-radius:18px;background:#34313a;color:#ffe4ab;padding:18px;font:bold 17px sans-serif}
+#overlay{position:fixed;inset:0;background:radial-gradient(ellipse,#394044,#101014 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+h1{font-size:clamp(28px,7vw,54px);letter-spacing:3px}
+p{line-height:1.8}
+#start{background:#80633c}
+</style>
 </head>
-
-<body style="background:#101014;color:#d8bc80;text-align:center;padding-top:80px;">
-
+<body>
+<div id="world">
+<canvas id="c"></canvas>
+<div id="hud"></div>
+</div>
+<div id="controls">
+<div id="stick"><div id="knob"></div></div>
+<button id="sword">⚔ 剣</button>
+<button id="magic">✦ 魔法</button>
+</div>
+<div id="overlay">
 <h1>CROWN OF ASHES</h1>
-
 <h2>灰の王冠</h2>
-
-<p>魔法剣士の冒険</p>
-
-<button style="padding:20px;font-size:20px;"
-
-onclick="this.textContent='冒険開始！'">
-
-START
-
-</button>
-
+<p id="story">灰に覆われた王国。<br>魔法剣士よ、四人の守護者を倒し、<br>竜に奪われた財宝を取り戻せ。</p>
+<button id="start">冒険開始</button>
+</div>
+<script>
+const c=document.getElementById('c');
+const g=c.getContext('2d');
+const hud=document.getElementById('hud');
+const overlay=document.getElementById('overlay');
+const story=document.getElementById('story');
+const stick=document.getElementById('stick');
+const knob=document.getElementById('knob');
+let W,H,p,enemy,stage=0,run=false;
+let dx=0,dy=0,joy=null,fx=[];
+let last=0,cd=0,mc=0,inv=0,next=0;
+const names=['骸骨騎士','森の魔女','石の巨人','黒騎士','灰のドラゴン'];
+const colors=['#c5c4ae','#9d75ba','#87918a','#9b4558','#b94c35'];
+function resize(){
+let r=c.getBoundingClientRect();
+W=r.width;H=r.height;
+let d=Math.min(devicePixelRatio||1,2);
+c.width=W*d;c.height=H*d;
+g.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',resize);
+resize();
+function spawn(){
+enemy={x:W/2,y:H*.25,hp:70+stage*35,max:70+stage*35,r:stage===4?31:20,hit:0};
+p.x=W/2;p.y=H*.77;next=0;
+}
+function start(){
+resize();
+stage=0;
+p={x:W/2,y:H*.77,hp:100,mp:100,angle:-Math.PI/2};
+fx=[];cd=mc=inv=0;
+dx=dy=0;joy=null;
+knob.style.transform='';
+spawn();
+overlay.style.display='none';
+run=true;
+}
+document.getElementById('start').onclick=start;
+function move(e){
+let r=stick.getBoundingClientRect();
+let x=e.clientX-r.left-r.width/2;
+let y=e.clientY-r.top-r.height/2;
+let l=Math.max(38,Math.hypot(x,y));
+dx=x/l;dy=y/l;
+knob.style.transform='translate('+dx*35+'px,'+dy*35+'px)';
+}
+stick.onpointerdown=e=>{
+joy=e.pointerId;
+stick.setPointerCapture(joy);
+move(e);
+};
+stick.onpointermove=e=>{
+if(e.pointerId===joy)move(e);
+};
+function release(e){
+if(e.pointerId===joy){
+joy=null;dx=dy=0;
+knob.style.transform='';
+}
+}
+stick.onpointerup=release;
+stick.onpointercancel=release;
+stick.onlostpointercapture=release;
+function attack(m){
+if(!run||next>0)return;
+if(m){
+if(mc>0||p.mp<25)return;
+mc=.7;p.mp-=25;
+}else{
+if(cd>0)return;
+cd=.32;
+}
+let dist=Math.hypot(enemy.x-p.x,enemy.y-p.y);
+fx.push({x:p.x,y:p.y,r:m?180:65,t:.35,m:m});
+if(dist<(m?190:76)+enemy.r){
+enemy.hp-=m?38:24;
+enemy.hit=.2;
+if(enemy.hp<=0){
+enemy.hp=0;next=1.2;
+}
+}
+}
+document.getElementById('sword').onpointerdown=e=>{
+e.preventDefault();attack(false);
+};
+document.getElementById('magic').onpointerdown=e=>{
+e.preventDefault();attack(true);
+};
+function finish(win){
+run=false;
+overlay.style.display='flex';
+story.innerHTML=win?'財宝を取り戻した！<br>灰の王国に光が戻った。':'魔法剣士は倒れた…<br>もう一度挑戦しよう。';
+document.getElementById('start').textContent='もう一度';
+}
+function update(t){
+cd=Math.max(0,cd-t);
+mc=Math.max(0,mc-t);
+inv=Math.max(0,inv-t);
+p.mp=Math.min(100,p.mp+t*12);
+p.x=Math.max(19,Math.min(W-19,p.x+dx*155*t));
+p.y=Math.max(65,Math.min(H-19,p.y+dy*155*t));
+if(dx||dy)p.angle=Math.atan2(dy,dx);
+if(next>0){
+next-=t;
+if(next<=0){
+if(stage===4){finish(true);return}
+stage++;
+p.hp=Math.min(100,p.hp+40);
+spawn();
+}
+}else{
+let a=p.x-enemy.x,b=p.y-enemy.y;
+let d=Math.hypot(a,b)||1;
+enemy.hit=Math.max(0,enemy.hit-t);
+if(d>enemy.r+16){
+enemy.x+=a/d*(48+stage*8)*t;
+enemy.y+=b/d*(48+stage*8)*t;
+}else if(!inv){
+p.hp-=9+stage*2;inv=.9;
+if(p.hp<=0){finish(false);return}
+}
+}
+fx.forEach(f=>f.t-=t);
+fx=fx.filter(f=>f.t>0);
+}
+function ellipse(x,y,a,b,col){
+g.fillStyle=col;
+g.beginPath();
+g.ellipse(x,y,a,b,0,0,Math.PI*2);
+g.fill();
+}
+function draw(){
+let bg=g.createLinearGradient(0,0,W,H);
+bg.addColorStop(0,['#28382f','#34293c','#353b3b','#32282e','#482d27'][stage]);
+bg.addColorStop(1,'#11171a');
+g.fillStyle=bg;
+g.fillRect(0,0,W,H);
+for(let i=0;i<W;i+=32){
+for(let j=0;j<H;j+=32){
+g.strokeStyle='#ffffff0b';
+g.strokeRect(i,j,32,32);
+if((i*13+j*7)%11===0)
+ellipse(i+9,j+12,7,3,'#ffffff13');
+}
+}
+g.strokeStyle='#9a89664d';
+g.lineWidth=3;
+g.strokeRect(8,55,W-16,H-64);
+if(enemy.hp>0){
+let e=enemy;
+ellipse(e.x,e.y+12,e.r+8,10,'#0008');
+g.save();
+g.translate(e.x,e.y);
+if(stage===4){
+g.fillStyle='#77332c';
+g.beginPath();
+g.moveTo(0,0);
+g.lineTo(-55,-30);
+g.lineTo(-43,24);
+g.lineTo(0,13);
+g.lineTo(43,24);
+g.lineTo(55,-30);
+g.closePath();g.fill();
+}
+ellipse(0,0,e.r,e.r,e.hit?'#fff':colors[stage]);
+ellipse(0,-9,e.r*.65,e.r*.65,'#29252b');
+ellipse(-6,-10,3,3,'#ff9b50');
+ellipse(6,-10,3,3,'#ff9b50');
+g.restore();
+g.fillStyle='#181818';
+g.fillRect(e.x-30,e.y-e.r-14,60,5);
+g.fillStyle='#d75b53';
+g.fillRect(e.x-30,e.y-e.r-14,60*e.hp/e.max,5);
+}
+ellipse(p.x,p.y+10,18,9,'#0009');
+g.save();
+g.translate(p.x,p.y);
+g.rotate(p.angle+Math.PI/2);
+g.fillStyle='#364c72';
+g.beginPath();
+g.moveTo(-12,-5);
+g.lineTo(-17,19);
+g.lineTo(17,19);
+g.lineTo(12,-5);
+g.fill();
+ellipse(0,0,12,14,inv?'#cbd6df':'#8795a5');
+ellipse(0,-8,8,8,'#d8c4a1');
+g.fillStyle='#e2e6ed';
+g.fillRect(13,-25,4,32);
+g.fillStyle='#d6ac60';
+g.fillRect(8,2,14,4);
+g.restore();
+for(let f of fx){
+g.beginPath();
+g.arc(f.x,f.y,f.r*(1-f.t*.6),0,Math.PI*2);
+g.strokeStyle=f.m?'rgba(111,208,255,'+f.t*2.5+')':'rgba(255,224,153,'+f.t*2.5+')';
+g.lineWidth=7;g.stroke();
+}
+hud.innerHTML='第 '+(stage+1)+'/5 戦　'+names[stage]+'<br>HP '+Math.max(0,Math.ceil(p.hp))+'　魔力 '+Math.floor(p.mp)+(next>0?'　討伐成功！':'');
+}
+function frame(now){
+let t=Math.min(.035,(now-last)/1000||0);
+last=now;
+if(run){update(t);if(run)draw()}
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
 </body>
-
 </html>
