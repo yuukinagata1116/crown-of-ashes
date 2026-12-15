@@ -244,49 +244,84 @@ function sprite(o,id,size,flip=false){
   scaleAt(-2,-31,7);scaleAt(1,-25,5);line(copper,2,8,-19,19,-24)
   for(let i=0;i<3;i++)horn(17+i*3,-25+i,22+i*3,-20+i*2,2)
   g.translate(reach,lift)
-  // Swept crown, heavy brow, hooked upper jaw and a moving mandible.
-  const gape=jaw+wind*9+(roar?8:2),chin=76-Math.round(gape*.37),lip=-57+gape
-  horn(42,-65,19,-89,6);horn(46,-66,40,-86,4)
-  poly(deep,22,-54,34,-68,43,-72,56,-69,61,-62,72,-70,81,-70,85,-63,83,-58,77,-61,53,-48,42,-40,29,-44)
-  poly(red,25,-55,36,-67,47,-70,55,-67,61,-59,73,-68,80,-68,83,-63,77,-64,52,-50,42,-43,30,-46)
-  // The open throat narrows toward the jaw hinge.
-  poly(deep,41,-51,75,-62,57,-50,chin,lip,chin-3,lip+6,49,-40,38,-43)
-  poly('#8d173b',45,-49,60,-54,53,-49,chin-4,lip+1,48,-43)
-  line('#da3e62',3,49,-46,chin-9,lip-3)
-  line('#ff8490',1,chin-9,lip-4,chin-4,lip-6)
-  poly(deep,39,-48,53,-43,chin-3,lip,chin+2,lip-3,chin+1,lip+4,chin-5,lip+7,49,-37,40,-40)
-  poly(rust,42,-46,52,-41,chin,lip+1,chin-5,lip+5,49,-39,42,-41)
-  line(sand,2,52,-40,chin-5,lip+4)
-  for(let j=0;j<4;j++){
-   const t=(j+1)/5,x=51+(chin-51)*t,y=-43+(lip+43)*t
-   horn(x,y,x+1,y-(j===3?6:4),1.8)
+  // The mandible rotates around the joint just behind the cheek.
+  const gape=.064+jaw*.012+wind*.27+(roar?.24:0)
+  const gum='#682032',oxide='#60212a',umber='#361523'
+  const tooth=(x,y,h)=>{
+   poly('#ae7754',x-1,y,x+2,y,x+1,y+h*.6,x-1,y+h)
+   line('#ffe3af',1,x+1,y+1,x-1,y+h)
   }
-  // Ridged snout and nostril.
-  poly(copper,53,-56,62,-60,74,-68,79,-68,82,-64,74,-64,59,-54)
-  line(peach,1,61,-60,74,-69);line(cream,1,74,-69,79,-69)
-  line(deep,3,72,-64,76,-66);dot(75,-63,3,1,peach)
-  horn(63,-61,65,-69,2)
-  for(let j=0;j<6;j++){
-   const x=53+j*5,y=-49-j*2.4
-   horn(x,y,x-1,y+[5,4,7,4,8,5][j],2)
+  const len=38,lx=42+len*Math.cos(gape),ly=-48+len*Math.sin(gape)
+  poly(deep,36,-55,76,-51,54,-48,lx,ly,52,ly+1,35,-42)
+  poly(gum,41,-51,63,-51,53,-48,lx-6,ly,44,-44)
+  g.save();g.translate(42,-48);g.rotate(gape)
+  poly(deep,-9,-5,7,0,29,1,39,-2,38,4,31,7,16,8,1,12,-8,9)
+  poly(oxide,-7,-3,8,2,36,1,33,5,13,6,0,10,-6,8)
+  poly('#ad5140',-4,1,10,4,31,3,22,5,1,8)
+  line('#e78b61',1,8,7,32,5)
+  line('#c5394f',2,5,0,21,-2)
+  line('#f47370',1,18,-3,26,-4)
+  for(let j=0;j<8;j++){
+   const x=9+j*3.7
+   poly('#fde3b5',x,1,x+2,1,x,-1-j%3)
+   dot(x,3,2,1,'#69302a')
   }
-  // Cyan slit eye under an angular copper brow.
-  poly(wine,31,-60,43,-68,57,-62,55,-55,38,-49)
-  poly(ink,33,-63,57,-59,51,-54,42,-54)
-  poly('#008abc',37,-62,55,-58,50,-55,43,-56)
-  poly('#64ffff',39,-61,53,-58,49,-56,44,-57)
-  dot(47,-59,1,3,deep);dot(44,-60,2,1,'white')
-  poly(rust,25,-71,41,-70,53,-65,58,-59,41,-63)
-  line(copper,2,29,-70,43,-68);line(peach,1,43,-69,56,-62)
-  line(ink,1,34,-64,56,-59)
-  horn(36,-65,9,-78,5)
-  horn(34,-57,12,-58,4);horn(37,-51,19,-42,4)
-  poly(red,26,-61,39,-56,46,-53,39,-44,29,-48,38,-52)
-  line(copper,2,29,-61,42,-54);line(peach,1,32,-60,38,-57)
-  line(rust,3,32,-48,49,-53);line(copper,1,34,-49,48,-54)
+  g.restore()
+  // Swept, ridged keratin horns behind the skull.
+  function crest(x,y,u,v,w){
+   const n=30
+   for(const outline of [true,false])for(let i=n;i>=0;i--){
+    const t=i/n,r=Math.max(.55,w*(1-t)),a=x+(u-x)*t,b=y+(v-y)*t+4*Math.sin(t*3.14)
+    if(outline){dot(a-1,b-r-1,3,2*r+3,deep);continue}
+    dot(a,b-r,2,2*r,t>.75?'#c49b71':'#825138')
+    dot(a,b-r,2,Math.max(1,r*.75),i%5===0?'#ab7650':'#ebc58e')
+    dot(a,b-r,1,1,'#fff1c6')
+   }
+  }
+  crest(46,-65,25,-87,4)
+  crest(37,-64,3,-83,6)
+  crest(33,-58,6,-63,4)
+  crest(34,-53,13,-47,3)
+  // Broad cranial vault, tapered nasal bridge and hooked premaxilla.
+  poly(deep,23,-58,30,-69,40,-74,51,-72,57,-67,62,-63,76,-61,83,-58,85,-52,83,-47,77,-50,64,-49,50,-50,44,-43,36,-39,26,-43)
+  poly(oxide,25,-57,31,-68,41,-72,50,-70,57,-64,64,-61,76,-60,81,-57,83,-51,75,-52,63,-50,49,-52,42,-44,32,-42,26,-48)
+  poly(rust,26,-58,34,-68,43,-71,54,-67,59,-62,53,-58,40,-56,34,-49)
+  poly('#cd6240',30,-62,40,-71,51,-69,41,-66)
+  poly(umber,27,-59,39,-63,54,-64,60,-58,51,-55,39,-47,33,-48)
+  // Cheekbone and overlapping scales on the jaw muscle.
+  poly('#94342a',26,-58,40,-56,46,-53,39,-44,30,-44)
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+   const x=28+col*4+row*1.3,y=-58+row*4+col*.55
+   poly(oxide,x,y,x+5,y+1,x+2,y+5,x,y+3)
+   line(row===0?copper:'#b44b34',1,x,y,x+3,y+1)
+  }
+  line('#ed9764',1,31,-45,39,-44)
+  crest(34,-52,15,-44,2.7)
+  // Lowered brow casts a shadow across the narrow iris.
+  poly('#160e18',37,-64,47,-65,57,-61,51,-57,44,-58)
+  line('#c75324',2,43,-62,53,-60)
+  line('#fbbd42',2,46,-61,52,-60)
+  dot(49,-62,1,3,ink);dot(47,-62,1,1,'#ffffdc')
+  line('#ce693b',1,45,-58,52,-58)
+  poly(red,30,-66,41,-70,52,-67,59,-60,49,-63,42,-64)
+  line('#eb8a4f',2,36,-67,46,-68);line('#fca76a',1,46,-68,56,-63)
+  line('#7d2323',2,39,-65,55,-62)
+  // The muzzle has a separate nasal ridge and a recessed nostril.
+  poly('#b34b31',53,-55,60,-62,77,-60,82,-56,77,-54,65,-55)
+  line('#f2955d',1,59,-62,77,-60)
+  line('#fdb579',1,77,-60,81,-57)
+  for(let i=0;i<6;i++){
+   const x=57+i*3
+   dot(x,-58+i*.22,2,1,'#dc7045');dot(x+1,-56+i*.24,2,1,'#69212b')
+  }
+  poly(deep,72,-57,77,-59,79,-57,76,-55,72,-55)
+  line('#ed8e53',1,73,-54,78,-55)
+  line('#34141c',2,50,-51,79,-52)
+  for(let i=0;i<9;i++)tooth(51+i*3.5,-51+(i<4?1:0),[2,4,2,3,5,2,7,3,2][i])
+  for(let i=0;i<4;i++)crest(34+i*4,-68-i%2,27+i*4,-75-i%2*3,2)
   if(roar||o.hp<o.max*.5){
-   disk(54,-47,8,'#ff642854');disk(54,-47,4,'#ff601c');disk(54,-47,2,ivory)
-   for(let i=0;i<9;i++)dot(57+(i*7+clock*40)%27,-48+Math.sin(i+clock*7)*4,2,1,peach)
+   disk(55,-46,7,'#ff642842');disk(55,-46,4,'#ff601c');disk(55,-46,2,ivory)
+   for(let i=0;i<9;i++)dot(57+(i*7+clock*40)%27,-46+Math.sin(i+clock*7)*4,2,1,peach)
   }
   g.restore();return
 
