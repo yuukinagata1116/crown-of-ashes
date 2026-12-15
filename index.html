@@ -282,10 +282,67 @@ const poses=[
  [42,260,207,265,137,207,299],[400,299,554,675,176,621,266],
  [801,257,955,1025,186,977,307],[1178,342,1340,1490,190,1382,273]
 ]
+const techniques=new Image()
+techniques.src='techniques.webp'
+// Each row has its own foot, head and weapon anchors in the action atlas.
+const keyframes=[
+ [[55,3,302,185,223,87,277,13],[392,50,260,542,583,79,772,162],[793,70,251,955,989,89,1052,318],[1160,0,313,1336,1334,40,1474,7]],
+ [[57,345,301,178,178,379,248,354],[395,342,303,544,535,377,611,347],[789,340,306,951,933,375,1016,345],[1174,345,238,1333,1344,361,1424,392]],
+ [[56,693,308,195,182,715,249,729],[402,650,332,554,545,703,664,683],[782,698,297,940,946,728,1116,787],[1170,650,285,1338,1347,684,1465,680]]
+]
+function techniquePose(t){
+ const cast=p.charge!==null,release=p.release>0
+ if(p.cut<=0&&!cast&&!release&&!(!p.on||job===2&&Math.abs(p.vx)>2))return false
+ let k=0
+ if(!job){
+  const order=p.combo===2?[2,1,3]:p.combo===3?[3,0,1,2]:[0,1,2]
+  k=cast?0:release||p.dash>0?1:p.cut<=0?3:order[Math.min(order.length-1,Math.floor(t*order.length))]
+ }else if(job===1){
+  k=!p.on?3:cast?1:release?2:t<.28?1:t<.72?2:0
+ }else{
+  k=cast?1:release?2:p.cut<=0?3:t<.34?1:t<.81?2:0
+ }
+ const [sx,sy,h,foot,crown,top,tipX,tipY]=keyframes[job][k]
+ const scale=job===2?.172:.166
+ const x=u=>Math.round((u-foot)*scale),y=v=>Math.round((v-sy-h)*scale)
+ const w=[329,385,368,352][k]
+ const lift=job===2?(k===3?5+Math.sin(clock*6)*2:k===1?4:0):0
+ g.translate(0,-lift)
+ if(p.hurt>0)g.rotate(-.14)
+ g.imageSmoothingQuality='high'
+ g.drawImage(techniques,sx,sy,w,h,x(sx),y(sy),Math.round(w*scale),-y(sy))
+ if(gear.has(1)){
+  g.save();g.translate(x(crown),y(top)+6);g.scale(.68,.68);headpiece();g.restore()
+ }
+ if(gear.has(2))stamp(['.aeea.','aeddda','ahkkha'],cloth,x(crown)-11,y(top)+15,1.4)
+ if(gear.has(3)){
+  if(!job)stamp(buckler,cloth,-14,-27,1.45)
+  else if(job===1)stamp(['.heh.','hkkha','.heeh'],cloth,-12,-6,1.2)
+  else for(let i=0;i<14;i++)rect(-5-i,-19+Math.sin(clock*6+i*.3)*2+i*.55,2,2,'#ffc772')
+ }
+ const hue=gear.has(4)?'#ff9268':gear.has(0)?'#77fcff':['#fff7a8','#bcffae','#dc9fff'][job]
+ const u=x(tipX),v=y(tipY)
+ disk(u,v,5,hue+'46');disk(u,v,2,hue)
+ if(!job&&p.cut>0){
+  const reverse=p.combo===2,spin=p.combo===3
+  const sweep=spin?6.28:2.45
+  for(let j=0;j<26&&j<t*65;j++){
+   const a=(reverse?1:-1)*(1.38-sweep*(t-j*.012))
+   rect(4+Math.cos(a)*36,-21+Math.sin(a)*34,2,2,j<7?'#fffad0':hue+'aa')
+  }
+ }
+ if(job===2)for(let j=0;j<9;j++){
+  const a=clock*6+j*.698
+  rect(u+9*Math.cos(a),v+9*Math.sin(a),1,2,hue)
+ }
+ return true
+}
 function paintedHero(progress){
+ if(techniques.complete&&techniques.naturalWidth&&techniquePose(progress))return
  const striking=p.cut>0||p.release>0||p.charge!==null
+ const cycle=job===1?[2,1,2,0,1]:[1,2,1,0]
  const frame=striking&&progress<.8?3:p.dash>0?1:!p.on?(p.vy>0?1:2):
-  Math.abs(p.vx)>2?[1,2,1,0][Math.floor(p.walk*.88)%4]:0
+  Math.abs(p.vx)>2?cycle[Math.floor(p.walk*(job===1?1.16:.88))%cycle.length]:0
  const [sx,w,center,hand,hx,crown,cy]=poses[frame]
  const top=[0,337,682][job],bottom=[[324,319,324,322],[668,651,667,667],[1021,1013,1020,1020]][job][frame]
  const scale=.153,breath=frame?0:Math.sin(clock*3)*.85
@@ -782,7 +839,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.lift||s.tower||s.ferry||s.rail)continue
+   if(s.interior||s.lift||s.tower||s.ferry||s.rail)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -954,14 +1011,6 @@ function districtUpdate(dt){
 }
 function drawDistrict(){
  if(cam+W<district.start-20)return
- for(const s of blocks)if(s.ferry){
-  rect(s.x,s.y,s.w,9,'#132343')
-  for(let k=0;k<s.w-1;k+=8){
-   rect(s.x+k,s.y,7,2,'#c6ffff')
-   for(let j=0;j<6;j++)rect(s.x+k+j/2,s.y+2+j,7-j,1,'#347ca7')
-  }
-  disk(s.x+37,s.y+6,2,'#64fafa')
- }
  for(const {x,y,index,dx,dy,hot} of district.parts){
   if(x<cam-104||x>cam+450)continue
   if(stage===0){
@@ -1031,8 +1080,8 @@ function selectHero(){
  })
  g=original;p=player;job=selected
 }
-function shot(type,angle,speed,dmg,r,through=false){
- shots.push({type,x:p.x+p.dir*3,y:p.y-17,vx:Math.cos(angle)*p.dir*speed,vy:Math.sin(angle)*speed,dmg,r,through,hits:new Set()})
+function shot(type,angle,speed,dmg,r,through=false,dir=p.dir){
+ shots.push({type,x:p.x+dir*3,y:p.y-17,vx:Math.cos(angle)*dir*speed,vy:Math.sin(angle)*speed,dmg,r,through,hits:new Set()})
 }
 function special(t){
  const n=[18,41,86][t]
@@ -1094,25 +1143,105 @@ function skyway(x,y,w,j){
  if(j<5)blocks.push({x:x+w-88,y:level-18,w:89,thin:true,rail:true})
  if(j===3||j===4)enemies.push(enemy(deck.x+48,level,j===3?1:4,34+stage*5,29))
 }
-function drawRails(){
+function drawBoughs(){
+ const [bark,moss,light]=[
+  ['#65382a','#39834a','#c4eb80'],['#785241','#918552','#ffe69d'],
+  ['#39335e','#346597','#76fafa'],['#423052','#735384','#edcdff'],['#502233','#ae4537','#ffb645']
+ ][stage]
  for(const s of blocks){
-  if(s.x>cam+W||s.x+s.w<cam||!(s.drive||s.rail))continue
+  if(s.x>cam+W||s.x+s.w<cam||!(s.lift||s.rail||s.ferry))continue
   const x=s.x,y=s.y
-  if(s.drive){
-   for(const u of [x+9,x+s.w-10]){
-    rect(u-2,s.base-49,5,107,'#21172b')
-    for(let j=-48;j<56;j+=7)rect(u-1,s.base+j,3,4,'#b79c77')
+  for(let j=0;j<s.w;j++){
+   const u=x+j,r=Math.min(j,s.w-j,9),h=3+r+Math.sin(u*.21)*2
+   rect(u,y,1,h,'#211528')
+   rect(u,y+1,1,h-3,bark)
+   rect(u,y+4+Math.sin(u*.14)*2,1,1,'#ffcf885c')
+   rect(u,y,1,2+Math.cos(j*.8)+Math.sin(j*.4),moss)
+   rect(u,y,1,1,light)
+   if(j%11===3){
+    const len=5+Math.floor(4*(1+Math.cos(u)))
+    for(let k=0;k<len;k++){
+     const dx=u+Math.sin(k*.5+clock*2)
+     rect(dx,y+4+k,1,2,moss)
+     if(k%4===1)rect(dx+(k%8===1?1:-3),y+4+k,3,2,moss)
+    }
+    if(stage>1||j%3===0)disk(u,y+len+3,1,stage===0?'#ffb2ca':light)
    }
   }
-  rect(x,y,s.w,12,'#151427');rect(x,y,s.w,2,'#c6fcff')
-  for(let j=2;j<s.w-7;j+=8){
-   rect(x+j,y+3,7,7,'#504669');rect(x+j,y+3,7,1,'#a1888c')
-   for(let k=0;k<4;k++)rect(x+j+k,y+5+k,2,1,s.drive?'#44ffee':'#eda457')
-  }
-  for(const u of [x+5,x+s.w-6]){
-   disk(u,y+7,5,'#44253b');disk(u,y+7,4,'#e7a85e');disk(u,y+7,2,'#143156')
+  if(s.lift||s.ferry)for(let k=0;k<10;k++){
+   const yy=(clock*20+k*7)%23
+   rect(x+(k*23)%s.w,y+26-yy,2,2,light+'b0')
   }
  }
+}
+const sanctuary=new Image()
+sanctuary.src='abbey.webp'
+let abbey
+// The same profile drives the visible treads and collision height.
+function stairY(u){
+ const n=Math.max(0,Math.min(u-72,366-u,85,960-u))
+ const east=Math.max(0,Math.min(u-644,914-u,90))
+ return floor-4*Math.floor((n+east)/8)
+}
+function addAbbey(x){
+ abbey={x,y:floor,w:960,interior:true}
+ blocks.push(abbey)
+ const balconies=[
+  [[345,139,92],[530,129,99]],
+  [[248,93,90],[380,117,91],[508,74,95],[629,120,78]],
+  [[162,100,84],[332,133,90],[460,79,107],[595,135,79]],
+  [[275,91,87],[379,139,84],[483,82,97],[611,113,86]],
+  [[130,91,79],[281,78,80],[401,125,80],[537,76,90],[664,101,75]]
+ ][stage]
+ for(const [u,y,w] of balconies)blocks.push({x:x+u,y,w,thin:true,interior:true})
+ enemies.push(enemy(x+197,stairY(197),stage<2?1:4,25+stage*5,29))
+ if(stage){
+  const [u,y,w]=balconies[1]
+  enemies.push(enemy(x+u+w*.5,y,2,21+stage*3,26))
+ }
+ enemies.push(enemy(x+490,floor,[1,3,3,4,4][stage],33+stage*7,80))
+ if(stage>=2)enemies.push(enemy(x+780,stairY(780),stage===3?1:4,35+stage*4,30))
+ return x+960
+}
+function drawAbbey(){
+ const x=abbey.x
+ if(cam+W<x||cam>x+960)return
+ g.save();g.translate(x,0)
+ rect(0,-320,960,590,'#0d0915')
+ if(sanctuary.complete&&sanctuary.naturalWidth)g.drawImage(sanctuary,0,-124,960,320)
+ rect(0,-124,960,320,['#0c302329','#de772211','#15398833','#32136140','#a4191433'][stage])
+ for(let j=0;j<110;j++){
+  const u=(j*83+Math.sin(clock+j)*5+960)%960
+  rect(u,193-(clock*10+j*17)%233,1,1,'#ffd886bc')
+ }
+ for(const u of [0,318,642,960]){
+  for(let i=-34;i<=34;i++){
+   const h=49-Math.abs(i)*1.4
+   if(u+i>=0&&u+i<960)rect(u+i,-200,1,211+h,'#0e0a16')
+  }
+  for(const side of [-1,1]){
+   const v=u+side*19
+   if(v<0||v>=960)continue
+   rect(v,-20,1,88,'#271a1e')
+   rect(v-4,67,9,16,'#261425');rect(v-3,69,7,10,'#ce7739')
+   disk(v,74,16+Math.floor(Math.sin(clock*6+v)*2),'#ff921b26')
+   disk(v,74,4,'#ffdd75',.6);rect(v,72,1,5,'white')
+  }
+ }
+ for(let j=0;j<960;j+=8){
+  const y=stairY(j+4)
+  rect(j,y,8,260-y,'#100b17')
+  rect(j,y,8,3,'#a17056');rect(j,y,8,1,'#edb770')
+  rect(j,y+4,7,6,'#47303b')
+  rect(j,y+11,7,5,'#2b1f2c')
+ }
+ for(const s of blocks)if(s.interior&&s.thin){
+  const u=s.x-x
+  rect(u,s.y,s.w,11,'#160d1b');rect(u,s.y,s.w,2,'#ffd18b')
+  rect(u,s.y+3,s.w,3,'#835344')
+  for(let k=6;k<s.w-4;k+=12)for(let t=0;t<5;t++)rect(u+k+t,s.y+8+t,10-2*t,1,'#543239')
+ }
+ g.restore()
 }
 function gallery(x){
  // Twin paths rise and fall before the final crossing.
@@ -1161,6 +1290,7 @@ function doorway(d){
   p.x=d.x;p.y=d.y;room=null;outside=null
   return
  }
+ takeBottle(d)
  outside={blocks,enemies,items,cam,riseCam}
  room=d;cam=riseCam=0;p.x=42;p.y=floor;p.dir=1
  blocks=[{x:0,y:floor,w:W}]
@@ -1276,7 +1406,7 @@ function hall(){
 function garden(){
  const hue=['#9affaa','#ffca72','#75edff','#ddabff','#ff855a'][stage]
  for(const s of blocks){
-  if(s.x>cam+W||s.x+s.w<cam||s.tower)continue
+  if(s.interior||s.x>cam+W||s.x+s.w<cam||s.tower)continue
   for(let j=10;j<s.w-7;j+=27){
    const x=s.x+j,y=s.y,seed=Math.floor(x*17)%13
    if(stage===0||stage===1){
@@ -1307,7 +1437,13 @@ function garden(){
    stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#8effcd'},d.x-7,d.y-27,2)
   }else{
    if(d.kind===2)insignia(d.x,d.y-23)
-   else stamp(['.ggg.','..e..','.eee.','ehhhe','ehhhe','.eee.'],{g:'#ffcb71',e:'#fff8e5',h:d.kind?'#298eff':'#ff245a'},d.x-5,d.y-25,2)
+   else if(!d.taken){
+    const yy=d.y-28+Math.sin(clock*4)*2
+    disk(d.x,yy+7,12,d.kind?'#33ceff77':'#ff667777')
+    stamp(['..ggg..','..eee..','..ehe..','.ehhhe.','eeohhhe','eohhhhe','.eeeee.'],{g:'#ffcb71',e:'#fff8e5',o:'#caffff',h:d.kind?'#298eff':'#ff245a'},d.x-7,yy,2)
+   }else{
+    stamp(['..e..','.eee.','eeeee','..e..','..e..'],{e:'#ffde89'},d.x-5,d.y-27,2)
+   }
   }
  }
 }
@@ -1424,11 +1560,12 @@ function loadStage(){
   if(i%2===1&&gap>40)blocks.push({x:x+w-25,y:y-35,w:58,thin:true,base:y-35,lift:true})
   x+=w+gap
  })
- x=extendPath(gallery(x))
+ x=extendPath(gallery(addAbbey(x)))
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
  for(const o of enemies){
   if(o.id===2)continue
+  if(o.x>=abbey.x&&o.x<abbey.x+960)continue
   const s=blocks.find(b=>b.y===o.base&&o.x>=b.x&&o.x<=b.x+b.w&&!b.lift&&!b.ferry)
   o.range=Math.max(0,Math.min(o.range,o.x-s.x-10,s.x+s.w-o.x-10))
  }
@@ -1598,7 +1735,7 @@ function showKit(){
    stock[i]--;p[stat]=100
    const reserve=doors.find(d=>d.pending&&d.kind===i)
    if(reserve){
-    reserve.pending=false;stock[i]++
+    reserve.pending--;stock[i]++
     if(i)loot++
     notice((i?'MP':'HP')+'薬　補充')
    }
@@ -1671,9 +1808,12 @@ function motion(dt){
  if(p.wall&&input===p.wall&&p.vy>68)p.vy=68
  p.y+=p.vy*dt;p.on=false
  for(const s of blocks){
-  if(p.x+6<=s.x||p.x-6>=s.x+s.w||oy>s.y||p.y<s.y||p.vy<0)continue
-  p.on=true;p.y=s.y;p.vy=0;p.grace=.09;p.airDash=true
-  if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,s.y]
+  if(p.x+6<=s.x||p.x-6>=s.x+s.w||p.vy<0)continue
+  const y=s===abbey?stairY(p.x-s.x):s.y
+  const walking=s===abbey&&oy===stairY(ox-s.x)
+  if(!walking&&(oy>y||p.y<y))continue
+  p.on=true;p.y=y;p.vy=0;p.grace=.09;p.airDash=true
+  if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
  }
  const target=Math.max(0,240-H+Math.min(158,H*.50)-p.y)
  riseCam=Math.max(0,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
@@ -1696,10 +1836,14 @@ function sword(){
   p.duration=p.cut=[0,.25,.27,.39][p.combo]
   if(job){
    p.duration=p.cut=job===1?.33:.43
-   if(job===1)shot('arrow',0,367,17+power,3)
-   else shot('orb',0,243,22+power,7)
+   p.drawn=true
   }
   p.chain=p.cut+.3;p.hits.clear();p.swing=p.dir
+ }
+ if(job&&p.drawn&&p.cut>0&&p.cut<=p.duration*(job===1?.72:.66)){
+  p.drawn=false
+  if(job===1)shot('arrow',0,367,17+power,3,false,p.swing)
+  else shot('orb',0,243,22+power,7,false,p.swing)
  }
  if(job||p.cut<=0||p.cut>p.duration*.69||p.cut<p.duration*.24)return
  const spin=p.combo===3,range=p.style==='rush'?66:spin?54:46
@@ -1743,13 +1887,6 @@ function drawTraps(){
    rect(x-w,t.y-j,w*2,1,fire?'#ff5331':stage===3?'#ae72fa':'#49a6cd')
    rect(x-w,t.y-j,1,1,fire?'#fff478':'#defaff')
   }
- }
- for(const s of blocks)if(s.lift&&!s.drive){
-  for(let k=0;k<s.w;k+=8){
-   rect(s.x+k,s.y,8,9,'#362d4c');rect(s.x+k,s.y,7,2,'#99ffff')
-   rect(s.x+k+2,s.y+4,4,2,'#dc9863')
-  }
-  for(const x of [s.x+7,s.x+s.w-10])disk(x,s.y+10,2,'#46e9ef')
  }
 }
 const patterns=[
@@ -1902,6 +2039,23 @@ function monsters(dt){
  })
 }
 // A cleared chamber owns its reward until it has been credited once.
+function grantBottle(d){
+ const slot=d.kind,name=slot?'MP薬':'HP薬'
+ if(stock[slot]>=3){
+  d.pending=(d.pending||0)+1
+  notice(name+'　保管 ・ 章内で補充')
+ }else{
+  stock[slot]++
+  if(slot)loot++
+  notice(name+'　'+stock[slot]+'/3')
+ }
+}
+function takeBottle(d){
+ if(!d||d.kind===2||d.taken||room||p.hp<=0)return
+ d.taken=true
+ grantBottle(d)
+ p.awardKind=d.kind;p.award=.95;p.noticeTime=1.8
+}
 function claimReward(){
  if(!room||room.used||p.hp<=0||sealed())return
  const i=items[0],slot=room.kind
@@ -1910,19 +2064,11 @@ function claimReward(){
   power=10*gear.has(0)+9*gear.has(4)
   notice(relics[stage]+'　装備！')
  }else{
-  const name=slot?'MP薬':'HP薬'
-  if(stock[slot]>=3){
-   room.pending=true
-   notice(name+'　保管 ・ 章内で補充')
-  }else{
-   stock[slot]++
-   if(slot)loot++
-   notice(name+'　'+stock[slot]+'/3')
-  }
+  grantBottle(room)
  }
  i.used=room.used=true
  p.noticeTime=2.1
- p.award=.95
+ p.awardKind=slot;p.award=.95
  shots=shots.filter(s=>s.dmg)
 }
 function rewardLight(){
@@ -1935,8 +2081,8 @@ function rewardLight(){
   const a=j*Math.PI/6+t*2,r=10+t*25
   rect(x+Math.cos(a)*r,y+Math.sin(a)*r,2,3,'#fff3a5')
  }
- if(room.kind===2)insignia(x,y)
- else stamp(['.ggg.','..e..','.eee.','ehhhe','ehhhe','.eee.'],{g:'#ffcb71',e:'#fff8e5',h:room.kind?'#298eff':'#ff245a'},x-5,y-6,2)
+ if(p.awardKind===2)insignia(x,y)
+ else stamp(['.ggg.','..e..','.eee.','ehhhe','ehhhe','.eee.'],{g:'#ffcb71',e:'#fff8e5',h:p.awardKind?'#298eff':'#ff245a'},x-5,y-6,2)
  g.restore()
 }
 function update(dt){
@@ -1949,6 +2095,7 @@ function update(dt){
  if(!room)mechanisms(dt)
  motion(dt);sword();monsters(dt)
  if(p.award>0)p.award-=dt
+ if(!room)takeBottle(doors.find(d=>d.kind<2&&!d.taken&&Math.abs(d.x-p.x)<=36&&Math.abs(d.y-p.y)<19))
  claimReward()
  if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
  else if(boss.hp<=0){
@@ -2122,7 +2269,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  if(room)hall()
- else{scenery();drawDistrict();drawTower();drawTraps();garden();drawRails()}
+ else{scenery();drawDistrict();drawTower();drawTraps();garden();drawBoughs();drawAbbey()}
  if(room&&sealed()){
   const remaining=enemies.filter(o=>o.hp>0).length
   for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
@@ -2157,7 +2304,7 @@ function paint(){
 
  }
  hero()
- if(room)rewardLight()
+ rewardLight()
  if(mode==='title'){
   const y=240-H*.315+Math.sin(clock*2)*4
   sprite({x:187,y},5,H/126,true)
