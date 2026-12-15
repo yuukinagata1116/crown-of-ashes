@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>CROWN OF ASHES ｜ 灰の王冠</title>
+<title>CROWN OF ASHES ｜ 灰の王冠 竜骸の継承者</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#080913;color:#fff0c6;font:bold 14px system-ui;overflow:hidden;overscroll-behavior:none}
@@ -81,8 +81,8 @@ header{background:linear-gradient(#342539,#171324 55%,#261926);border-bottom:2px
 i{border-radius:4px;box-shadow:0 0 0 1px #936c48;overflow:hidden}
 #hp{background:linear-gradient(#ffc291,#f24a52 45%,#9b1d38)}
 #mp{background:linear-gradient(#daffff,#50dce9 45%,#256cc5)}
-#crest{display:block;width:97%;height:47%;filter:drop-shadow(0 3px 0 #150e24) drop-shadow(0 4px 8px #0008)}
-article{padding:4% 2% 4%;justify-content:space-between;background:linear-gradient(#10091cda,transparent 53%,#090719ed 85%);box-shadow:inset 0 0 0 2px #f9d38a,inset 0 0 0 5px #402037,inset 0 0 0 6px #b88748}
+#crest{display:block;width:98%;height:50%;filter:drop-shadow(0 3px 0 #150e24) drop-shadow(0 4px 8px #0008)}
+article{padding:2% 2% 4%;justify-content:space-between;background:linear-gradient(#10091cda,transparent 53%,#090719ed 85%);box-shadow:inset 0 0 0 2px #f9d38a,inset 0 0 0 5px #402037,inset 0 0 0 6px #b88748}
 article::after,#kit::after{content:"";inset:0;position:absolute;pointer-events:none;border:8px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 0H30L14 4L4 14L0 30ZM60 0H30L46 4L56 14L60 30ZM60 60H30L46 56L56 46L60 30ZM0 60H30L14 56L4 46L0 30Z' fill='%23ffda82'/%3E%3C/svg%3E") 29 / 25px}
 article>div:first-child{margin-top:5%}
 footer{width:100%;gap:1.4cqw;line-height:1.4}
@@ -107,52 +107,77 @@ footer{width:100%;gap:1.4cqw;line-height:1.4}
 @media(max-height:300px) and (orientation:landscape){
  #kit{gap:1px;font-size:10px}#kit button{min-height:37px}
 }
+#start{font-family:serif;font-weight:900;font-size:1.15em;letter-spacing:.12em;padding:8px 5%;border-radius:14px 3px;box-shadow:inset 0 0 0 2px #471222,0 2px 0 #6d361e,0 5px 12px #0008}
+#start::before,#start::after{color:#ffea99}
+#kit{background:linear-gradient(110deg,#120f20e8,#291633f7),repeating-linear-gradient(45deg,#452349 0 12px,#906350 12px 13px)}
+#kit strong{line-height:1.6;border-bottom:1px solid #d19d5e}
+#pad:before{box-shadow:0 0 0 1px #674332,0 0 0 3px #2a1931,0 0 0 4px #bb9256;border-radius:50%}
+#actions button::before{content:'✧';font-size:14px;top:0}
+#actions button::after{content:'⟡';font-size:13px;top:auto;bottom:1%}
+#zone{white-space:pre-line;font-size:.92em;font-family:serif;line-height:1.35}
+#bars i{height:7px;background:repeating-linear-gradient(90deg,#231d32 0 9%,#614153 9% 10%);position:relative}
+#bars i::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#17102177 9% 10%)}
+@media(max-height:360px) and (orientation:landscape){#crest{height:48%}#start{padding:4px 6px}}
 </style>
 <main>
 <section>
 <header><div id="bars"><span id="stats"></span><i><b id="hp"></b></i><i><b id="mp"></b></i></div><div id="zone"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
 <canvas width="360" height="240"></canvas>
-<article><svg id="crest" viewBox="0 0 640 254" role="img" aria-label="CROWN OF ASHES 灰の王冠" xmlns="http://www.w3.org/2000/svg">
+<article><svg id="crest" viewBox="0 0 720 310" role="img" aria-label="Crown of Ashes 灰の王冠 竜骸の継承者" xmlns="http://www.w3.org/2000/svg">
 <defs>
- <linearGradient id="gilt" x2="0%" y2="100%">
-  <stop stop-color="#ffe1a2"/><stop offset=".29" stop-color="#ba7635"/><stop offset=".51" stop-color="#fff3ba"/><stop offset="1" stop-color="#a25c2c"/>
+ <linearGradient id="metal" x2="0%" y2="100%">
+  <stop stop-color="#fffce5"/><stop offset=".26" stop-color="#ffe29b"/><stop offset=".48" stop-color="#bf722c"/><stop offset=".51" stop-color="#fff4be"/><stop offset=".73" stop-color="#f9bc54"/><stop offset="1" stop-color="#944321"/>
  </linearGradient>
- <linearGradient id="letters" x2="0%" y2="100%">
-  <stop stop-color="#fffce3"/><stop offset=".4" stop-color="#ffeab5"/><stop offset=".56" stop-color="#dc9852"/><stop offset=".61" stop-color="#ffe5a0"/><stop offset="1" stop-color="#ce7637"/>
- </linearGradient>
- <linearGradient id="ember"><stop stop-color="#962946"/><stop offset="1" stop-color="#ec7741"/></linearGradient>
- <path id="leaf" d="M0 0Q-2-15 21-17Q18-3 0 0" fill="#6cbfb1" stroke="#ffdf8c" stroke-width="1.6"/>
- <g id="half">
-  <path d="M311 111Q253 43 177 46L203 54Q156 54 105 93Q179 69 189 110Q221 81 241 110Q258 85 311 111Z" fill="url(#ember)" stroke="#eca954" stroke-width="2"/>
-  <path d="M289 93Q243 54 171 72M241 108Q230 86 196 72M187 105L170 84" fill="none" stroke="#50152a" stroke-width="5"/>
-  <path d="M292 108Q219 83 178 95T82 97Q62 87 79 76Q98 70 95 87M295 216Q245 195 153 208T33 187Q19 159 34 133" fill="none" stroke="url(#gilt)" stroke-width="4"/>
-  <path d="M300 220Q163 182 54 220L111 210Q201 202 300 220" fill="url(#gilt)"/>
-  <use href="#leaf" x="88" y="103"/><use href="#leaf" x="116" y="101"/><use href="#leaf" transform="translate(79,98) scale(-1,1)"/>
-  <use href="#leaf" transform="translate(69,209) rotate(173)"/><use href="#leaf" transform="translate(102,206) rotate(173)"/>
-  <path d="M18 152l6-25 6 25-6 19Z" fill="#6ef2d9" stroke="#fff1a4" stroke-width="2"/>
-  <path d="M145 222Q183 214 205 231T249 239Q267 232 253 222Q243 217 239 226" fill="none" stroke="url(#gilt)" stroke-width="3"/>
+ <linearGradient id="quill" x2="0%" y2="100%"><stop stop-color="#fff3bb"/><stop offset=".34" stop-color="#d18a3d"/><stop offset=".65" stop-color="#99412b"/><stop offset="1" stop-color="#4c1631"/></linearGradient>
+ <linearGradient id="ruby" x2="100%" y2="100%"><stop stop-color="#ffb046"/><stop offset=".45" stop-color="#ec3426"/><stop offset="1" stop-color="#701533"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#ffcf73"/><stop offset=".46" stop-color="#b94929"/><stop offset="1" stop-color="#281224" stop-opacity="0"/></radialGradient>
+ <g id="pinion" stroke="#251226" stroke-width="3" stroke-linejoin="round">
+  <path fill="url(#quill)" d="M352 126Q305 99 273 65L240 33 246 56Q169 59 73 7Q114 84 228 91L121 65Q146 99 237 110L172 101Q205 131 305 124Z"/>
+  <path fill="#562031" d="M99 27Q167 77 246 69L255 80Q157 77 99 27M148 79Q221 93 262 89L282 106Q208 104 148 79" stroke="none"/>
+  <path d="M84 15Q151 61 247 61L239 32 311 109M154 81Q207 104 259 98M208 112L284 117" fill="none" stroke="#ffe5a3" stroke-width="2"/>
+  <path fill="url(#metal)" d="M371 115L319 85 302 47 301 80 264 63 292 125 361 138Z"/>
+  <path fill="#8b3820" d="M305 92L287 82 302 111 335 119Z"/>
+  <path d="M314 100L304 88 314 81 324 94Z" fill="#29dfd0"/>
+  <g stroke="url(#metal)" fill="none">
+   <path d="M334 115Q241 145 111 117T21 183L30 159 49 167Q11 129 53 119Q84 110 103 124M79 111Q40 76 30 100Q27 114 44 106"/>
+   <path d="M342 248C280 216 162 260 89 240S13 217 36 187Q16 244 172 232C262 225 273 226 342 248Z" fill="url(#quill)"/>
+   <path d="M288 254Q198 231 156 260T85 256Q83 240 102 254M265 257L175 271 145 282 193 272"/>
+  </g>
+  <path fill="url(#metal)" d="M29 158L41 185 29 222 16 185Z"/>
+  <path fill="url(#ruby)" d="M29 170L36 185 29 209 22 185Z"/>
+ </g>
+ <g id="inscription" font-family="Georgia,serif" font-weight="900" text-anchor="middle">
+  <text x="186" y="211" textLength="276" lengthAdjust="spacingAndGlyphs" font-size="90"><tspan font-size="115">C</tspan>ROWN</text>
+  <text x="360" y="193" font-size="36">OF</text>
+  <text x="533" y="211" textLength="275" lengthAdjust="spacingAndGlyphs" font-size="90">ASHE<tspan font-size="111">S</tspan></text>
  </g>
 </defs>
-<use href="#half"/><use href="#half" transform="translate(640 0) scale(-1 1)"/>
-<path d="M291 96C260 49 341 51 306 14L328 24 319 4 344 23 369 25 382 37 349 36 336 45 356 46 367 42 354 54 332 52Q292 69 349 95Z" fill="#a23530" stroke="#ffd17c" stroke-width="3"/>
-<path d="M341 27l14 3-12 2Z" fill="#b9fff7"/>
-<path d="M278 109L262 62 295 84 320 46 345 84 378 62 362 109Z" fill="url(#gilt)" stroke="#462038" stroke-width="4"/>
-<path d="M279 102Q320 90 361 102M287 110Q320 102 353 110" fill="none" stroke="#fff1bc" stroke-width="4"/>
-<path d="M320 61l13 22-13 22-13-22Z" fill="#11a6a3" stroke="#5f3443" stroke-width="3"/>
-<path d="M320 65v30l-9-13Z" fill="#94fff0"/>
-<g text-anchor="middle" font-family="Georgia,serif" font-weight="900" fill="url(#letters)" stroke="#180e22" stroke-width="10" paint-order="stroke">
-<text x="320" y="180" font-size="82" textLength="558" lengthAdjust="spacingAndGlyphs">CROWN<tspan font-size="42"> OF </tspan>ASHES</text>
-<text x="320" y="239" font-size="34" fill="#fff3c2" letter-spacing="4">灰の王冠</text>
+<circle cx="360" cy="103" r="126" fill="url(#sun)"/>
+<g fill="none" stroke="#d19355"><circle cx="360" cy="104" r="91" stroke-dasharray="1 5" stroke-width="6"/><circle cx="360" cy="104" r="83" stroke-width="2"/></g>
+<use href="#pinion"/><use href="#pinion" transform="translate(720 0) scale(-1 1)"/>
+<path d="M360 2L378 57 404 36 393 101 360 138 327 101 316 36 342 57Z" fill="url(#metal)" stroke="#351222" stroke-width="4"/>
+<path d="M360 15V118L339 82 356 56Z" fill="#fff2c1"/>
+<path d="M360 42L388 85 360 125 332 85Z" fill="#390e22" stroke="#ffcf75" stroke-width="5"/>
+<path d="M360 55L380 85 360 114 340 85Z" fill="url(#ruby)"/>
+<path d="M360 55L340 85 358 81Z" fill="#fff0ab"/>
+<path d="M331 129Q360 137 389 129L360 156Z M324 225L360 218 396 225 360 241Z" fill="url(#metal)" stroke="#36111c" stroke-width="3"/>
+<use href="#inscription" stroke="#120c1f" stroke-width="15" transform="translate(0 4)"/>
+<use href="#inscription" stroke="#f2c47b" stroke-width="8"/>
+<use href="#inscription" stroke="#341527" stroke-width="5"/>
+<use href="#inscription" fill="url(#metal)"/>
+<g text-anchor="middle" font-weight="bold" font-family="serif" stroke="#130e20" stroke-width="6" paint-order="stroke">
+ <text x="360" y="272" font-size="35" fill="#fff1ca" letter-spacing="8">灰の王冠</text>
+ <text x="360" y="306" font-size="26" fill="#ffcc82" letter-spacing="7">竜骸の継承者</text>
 </g></svg>
 <div hidden><h1></h1><div id="subtitle"></div></div>
-<footer><span id="note">四人の守護者を越え、竜の財宝を取り戻せ</span>
+<footer><span id="note">五つの遺宝を探し、灰の竜に挑め</span>
 <div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
-<span id="hint">塔の上に装備の部屋　Ⅱ で回復・魔法変更</span></footer></article>
+<span id="hint">塔を探索して装備を発見　Ⅱ で回復・魔法変更</span></footer></article>
 <div id="kit" hidden>
 <strong>旅の支度　／　一時停止</strong>
 <span id="gear"></span>
 <div><button id="useHP"></button><button id="useMP"></button></div>
-<div id="spells"><button>炎弾</button><button>雷撃</button><button>風の盾</button></div>
+<div id="spells"><button>炎弾</button><button>散雷</button><button>風の盾</button></div>
 <span id="details"></span>
 <button id="continue">冒険に戻る</button>
 </div>
@@ -643,7 +668,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.lift||s.tower)continue
+   if(s.lift||s.tower||s.ferry)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -714,19 +739,128 @@ function scenery(){
 const routes=[
  [[328,0,46],[212,18,0],[184,50,54],[224,0,46],[210,32,0],[150,0,0]],
  [[266,0,43],[170,41,50],[158,10,0],[166,62,44],[211,20,62],[186,42,0],[143,0,0]],
- [[265,0,56],[158,16,42],[175,48,0],[151,0,58],[140,37,61],[166,12,32],[156,54,0],[140,0,0]],
+ [[265,0,56],[158,16,42],[175,48,0],[151,0,58],[211,37,53],[210,12,32],[156,54,0],[140,0,0]],
  [[256,0,54],[152,46,46],[164,0,0],[127,56,60],[194,34,48],[154,0,38],[170,43,64],[171,16,0]],
- [[255,0,59],[161,35,48],[171,0,39],[186,50,58],[169,22,48],[161,60,53],[156,16,60],[162,45,0],[146,0,0]]
+ [[255,0,59],[161,35,48],[171,0,39],[186,50,58],[214,22,48],[161,60,53],[156,16,60],[162,45,0],[146,0,0]]
 ]
+// Each route finishes with its own crossing before the boss gate.
+const crossings=[
+ {name:'蛍火の樹橋',path:[[185,14,44],[168,44,52],[182,12,41],[168,0,0]]},
+ {name:'日輪の回廊',path:[[151,22,40],[166,52,44],[176,15,50],[153,46,40],[147,0,0]]},
+ {name:'水晶の渡し',path:[[172,26,52],[158,0,46],[185,24,66],[162,0,52],[176,42,0]]},
+ {name:'弔鐘の尖塔',path:[[161,16,49],[153,44,40],[181,0,42],[166,36,50],[163,64,46],[174,0,0]]},
+ {name:'熔岩の祭壇',path:[[166,27,43],[177,0,48],[158,37,56],[166,66,49],[174,16,58],[181,40,42],[155,0,0]]}
+]
+let district
+function extendPath(x){
+ const route=crossings[stage]
+ district={start:x,name:route.name,parts:[],seen:false}
+ route.path.forEach(([w,height,gap],i)=>{
+  const y=floor-height
+  blocks.push({x,y,w})
+  district.parts.push({x:x+w/2,y,index:i})
+  if(i%2===0){
+   const perch={x:x+21,y:y-53,w:74,thin:true}
+   blocks.push(perch)
+   if(stage===2){perch.ferry=true;perch.origin=perch.x}
+   perch.item={x:perch.x+36,y:perch.y,chest:i!==2}
+   items.push(perch.item)
+   if(stage===0||stage===3){
+    blocks.push({x:x+119,y:y-96,w:85,thin:true})
+    enemies.push(enemy(x+162,y-96,stage===0?1:2,24+stage*4,24))
+   }
+  }else{
+   enemies.push(enemy(x+w*.72,y,[1,2,3,4,4][stage],25+stage*6,31))
+   if(stage===4)traps.push({x:x+42,y,phase:1,height:48,period:2.25})
+  }
+  x+=w+gap
+ })
+ return x
+}
+function districtUpdate(dt){
+ if(!district.seen&&p.x>=district.start-40){district.seen=true;notice(district.name)}
+ for(const s of blocks){
+  if(!s.ferry)continue
+  const nx=s.origin+44*(1+Math.sin(stageTime*1.7+s.origin))
+  if(p.on&&p.y===s.y&&p.x>s.x-6&&p.x<s.x+s.w+6)p.x+=nx-s.x
+  s.x=nx;s.item.x=nx+36
+ }
+ for(const part of district.parts){
+  if(Math.abs(part.x-p.x)>300||locked)continue
+  const phase=stageTime*2.1+part.index
+  if(stage===1||stage===3){
+   const a=Math.sin(phase)*(stage===1?.64:.87)
+   part.dx=Math.sin(a)*94;part.dy=Math.cos(a)*94-112
+   if(Math.hypot(p.x-part.x-part.dx,p.y-16-part.y-part.dy)<20)hurt(9+stage*2)
+  }else if(stage===4){
+   part.hot=(stageTime+part.index*.4)%2.8
+   if(part.hot<.46&&Math.abs(p.x-part.x)<13&&p.y>part.y-63&&p.y<=part.y)hurt(15)
+  }
+ }
+}
+function drawDistrict(){
+ if(cam+W<district.start-20)return
+ for(const s of blocks)if(s.ferry){
+  rect(s.x,s.y,s.w,9,'#132343')
+  for(let k=0;k<s.w-1;k+=8){
+   rect(s.x+k,s.y,7,2,'#c6ffff')
+   for(let j=0;j<6;j++)rect(s.x+k+j/2,s.y+2+j,7-j,1,'#347ca7')
+  }
+  disk(s.x+37,s.y+6,2,'#64fafa')
+ }
+ for(const {x,y,index,dx,dy,hot} of district.parts){
+  if(x<cam-104||x>cam+450)continue
+  if(stage===0){
+   for(let i=0;i<23;i++){
+    const u=x+Math.cos(i*8+clock*.7)*84,v=y-73+Math.sin(clock+i*7)*59
+    disk(u,v,3,'#acff8740');rect(u,v,1,2,'#faff9b')
+   }
+   for(let i=0;i<4;i++){
+    const u=x-60+i*32
+    rect(u,y,3,40,'#28432c')
+    for(let j=0;j<6;j++)rect(u+Math.sin(j)*3,y+4*j,4,2,'#618843')
+   }
+  }else if(stage===2){
+   for(let j=0;j<6;j++){
+    const v=y-160+((clock*70+j*37)%155)
+    rect(x-65+23*j,v,1,5,'#88eeff77')
+   }
+  }else if(stage===4){
+   if(hot<1.1||hot>2.1){
+    rect(x-12,y-66,24,66,'#f562253d')
+    for(let j=0;j<(hot<.46?62:8);j++){
+     const w=9-j*.12
+     rect(x-w+Math.sin(j*.3+clock*18)*2,y-j,w*2,1,j%3?'#ff5424':'#ffb630')
+    }
+   }
+  }else{
+   const u=x+(dx||0),v=y+(dy||-18)
+   for(let j=0;j<14;j++){
+    const t=j/14
+    rect(x+(u-x)*t-2,y-112+(v-y+112)*t,4,6,'#1b1027')
+    rect(x+(u-x)*t-1,y-112+(v-y+112)*t,2,4,'#ceb587')
+   }
+   disk(u,v,13,'#201329')
+   disk(u,v,10,stage===1?'#b16e39':'#69368a')
+   for(let k=0;k<8;k++){
+    const a=k*Math.PI/4+clock
+    rect(u+12*Math.cos(a)-2,v+12*Math.sin(a)-2,4,4,'#ffe8bc')
+   }
+   disk(u,v,5,'#32233d');disk(u,v,3,stage===1?'#ffd76d':'#e999ff')
+  }
+ }
+}
+
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 let blocks,items,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,loot=0,stageLoot=0
 const gear=new Set(),relics=['蒼晶の剣','翼の兜','白銀の鎧','獅子の盾','竜炎の剣']
-const spells=['炎弾','雷撃','風の盾']
+const spells=['炎弾','散雷','風の盾']
 let stock=[1,1],checkpoint,spell=0,tower,riseCam=0
 function defense(){return 2*gear.has(1)+4*gear.has(2)+3*gear.has(3)}
 function addTower(x){
  const levels=4+stage,step=55,top=floor-step*levels
- tower={x,levels,top,steps:[]}
+ const [rx,level]=[[66,4],[626,3],[66,1],[66,5],[626,7]][stage]
+ tower={x,levels,top,steps:[],rx,level,ry:floor-level*step}
  const slab=(offset,y,w,thin=true)=>{
   const s={x:x+offset,y,w,thin,tower:true}
   blocks.push(s)
@@ -739,13 +873,15 @@ function addTower(x){
   tower.steps.push(ledge)
  }
  // The reliquary branches left. The rampart blocks the lower path.
- slab(0,top,174)
+ if(rx===66)slab(0,tower.ry,174)
+ else slab(554,tower.ry,139)
+ if(level!==levels)slab(0,top,115)
  slab(340,top,97,false)
  slab(437,floor,256,false)
- items.push({x:x+66,y:top,relic:true,used:gear.has(stage)})
+ items.push({x:x+rx,y:tower.ry,relic:true,used:gear.has(stage)})
  for(let j=1;j<levels;j++)slab(j%2?461:563,top+j*step,88)
  if(stage>0)items.push({x:x+497,y:top+55,heal:true})
- if(stage>1)enemies.push(enemy(x+607,top+110,2,22,26))
+ if(stage>1&&tower.ry!==top+110)enemies.push(enemy(x+607,top+110,2,22,26))
  if(stage>2)enemies.push(enemy(x+178,floor-165,1,26,25))
  return x+693
 }
@@ -760,11 +896,17 @@ function drawTower(){
  g.save();g.translate(x,0)
  for(const col of [9,110,337,426,666]){
   rect(col,top-94,16,floor-top+94,'#130f25bd')
+  for(let y=top-68;y<floor;y+=110){
+   rect(col-5,y,26,3,'#986642')
+   rect(col+1,y+4,14,32,'#561631')
+   for(let k=-5;k<=5;k++)rect(col+3+Math.abs(k),y+19+k,11-Math.abs(k)*2,1,tint)
+  }
   for(let j=top-94;j<floor;j+=24){
    rect(col+1,j,13,22,'#362e4999');rect(col+1,j,2,22,'#b6a5df33')
    rect(col-2,j,20,2,'#65516c88')
   }
  }
+ g.save();g.translate(tower.rx-66,tower.ry-top)
  // Vault, carved arch, hanging standards and an illuminated plinth.
  rect(0,top-100,133,100,'#171427')
  for(let i=0;i<8;i++)for(let j=0;j<6;j++)rect(1+j*22,top-99+i*12,21,11,(i+j)%3?'#30273f':'#382d48')
@@ -787,6 +929,7 @@ function drawTower(){
   else stamp([null,helm,armor,buckler][stage],cloth,stage===3?58:51,y-7,2)
   for(let i=0;i<11;i++)rect(47+i*4,top-12-(i*17+clock*18)%44,1,2,tint)
  }else label('取得済み',66,top-38)
+ g.restore()
  for(const s of blocks){
   if(!s.tower)continue
   const u=s.x-x,h=s.thin?11:245-s.y
@@ -801,10 +944,11 @@ function drawTower(){
  for(let j=0;j<steps.length;j++){
   const s=steps[j]
   const u=s.x-x+s.w/2
-  label(j===steps.length-1?'← 装備室　　出口 →':'↑',u,s.y-14)
+  label(tower.rx===66&&tower.ry===s.y?'← 装備室':j===steps.length-1?'出口 →':'↑',u,s.y-14)
  }
- label('↑ 塔を登る',173,floor-15)
+ label(tower.rx>400?'装備は塔の向こう側':'↑ 塔を登る',173,floor-15)
  label('↓ 降りる',487,top-5)
+ if(tower.rx>400)label('装備室 →',506,tower.ry-18)
  label('出口 →',624,floor-17)
  g.restore()
 }
@@ -823,10 +967,10 @@ function loadStage(){
   if(i%2===0){
    const ox=x+(i===0?91:i%4===2?17:w-95)
    const high=y-(i===0?51:43+stage*4)
-   const item={x:ox+39,y:high,chest:true}
+   const item={x:ox+39,y:high,chest:i===0||(i+stage)%4!==2}
    blocks.push({x:ox,y:high,base:high,w:78,thin:true,lift:stage>=1&&i>0,item})
    items.push(item)
-  }else items.push({x:x+38,y,heal:true})
+  }else items.push({x:x+w*[.24,.78,.42,.63,.19][(stage+i)%5],y,chest:(stage+i)%4===0})
   const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
   const pos=i%2?.59:.71
   enemies.push(enemy(x+w*pos,y,type,23+stage*6,Math.min(54,w*.24)))
@@ -845,15 +989,16 @@ function loadStage(){
   if(i%2===1&&gap>40)blocks.push({x:x+w-25,y:y-35,w:58,thin:true,base:y-35,lift:true})
   x+=w+gap
  })
+ x=extendPath(x)
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
  items.push({x:gate-29,y:floor,heal:true})
- boss=enemy(end-80,floor,stage+1,[120,160,215,268,380][stage],145)
- boss.boss=true
+ boss=enemy(end-80,floor,stage+1,[175,235,305,370,435][stage],145)
+ boss.boss=true;boss.wait=1.13-stage*.075
  enemies.push(boss)
  p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,lean:0,grace:.09,lock:0,jump:0,
     hp:100,mp:100,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
-    shield:0,arcs:[],rest:0,buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
+    shield:0,rest:0,buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
  art=landscape();riseCam=0
 }
 let stick=null,lastTap=null
@@ -916,12 +1061,11 @@ function release(id,cancelled=false){
  p.mp-=cost;p.release=.18
  if(spell===2){p.shield=[2,4,7][tier];return}
  if(spell===1){
-  const targets=enemies.filter(o=>o.hp>0&&(!o.boss||locked)&&Math.abs(o.x-p.x)<205&&Math.abs(o.y-p.y)<126)
-   .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,tier+1)
-  if(!targets.length)p.arcs.push({x:p.x+p.dir*65,y:p.y,t:.25})
-  for(const o of targets){
-   p.arcs.push({x:o.x,y:o.y,t:.25})
-   strike(o,[12,32,65][tier],Math.sign(o.x-p.x))
+  const volley=new Map(),count=3+2*tier
+  for(let j=0;j<count;j++){
+   const a=(j-(count-1)/2)*[.27,.205,.17][tier]
+   shots.push({x:p.x+p.dir*10,y:p.y-19,vx:Math.cos(a)*p.dir*296,vy:Math.sin(a)*296,
+    dmg:[4,10,15][tier],r:3,life:[.34,.41,.5][tier],volley,hits:new Set()})
   }
   return
  }
@@ -1017,7 +1161,7 @@ function showKit(){
   el.setAttribute('aria-pressed',spell===i)
   el.onclick=()=>{spell=i;showKit()}
  })
- $('#details').textContent=['前方に発射。最大で貫通','近くの敵に落雷。最大3体','被ダメージを防ぐ。2 / 4 / 7秒'][spell]+'　MP 5 / 15 / 30'
+ $('#details').textContent=['前方に発射。最大で貫通','前方に短射程の雷を3・5・7発','被ダメージを防ぐ。2 / 4 / 7秒'][spell]+'　MP 5 / 15 / 30'
 }
 function pause(){
  if(mode==='play'){
@@ -1096,10 +1240,10 @@ function sword(){
   p.buffer.shift()
   p.combo=p.chain>0?p.combo%3+1:1
   p.style=p.dash>0?'rush':!p.on?'air':'ground'
-  p.duration=p.cut=p.combo===3?.37:.23
+  p.duration=p.cut=[0,.25,.27,.39][p.combo]
   p.chain=p.cut+.3;p.hits.clear();p.swing=p.dir
  }
- if(p.cut<=0||p.duration-p.cut<.052||p.cut<.038)return
+ if(p.cut<=0||p.cut>p.duration*.69||p.cut<p.duration*.24)return
  const spin=p.combo===3,range=p.style==='rush'?66:spin?54:46
  for(const o of enemies){
   if(o.hp<=0||(o.boss&&!locked)||p.hits.has(o))continue
@@ -1113,6 +1257,7 @@ function sword(){
 let traps=[],stageTime=0
 function mechanisms(dt){
  stageTime+=dt
+ districtUpdate(dt)
  for(const s of blocks){
   if(!s.lift)continue
   const y=s.base+Math.sin(stageTime*1.9+s.x)*18
@@ -1165,14 +1310,28 @@ function aimed(o,speed,angle=0){
 function bossAI(o,dt,dir){
  if(o.rest>0){o.rest-=dt;o.y=floor;o.kick=0;return}
  const angry=o.hp<o.max*.5
+ if(angry&&!o.enraged&&stage<4){
+  o.enraged=true;notice(names[stage]+'　猛攻')
+  o.wait=Math.min(o.wait,.8)
+ }
+ if(o.echo>0){
+  o.echo-=dt
+  if(o.echo<=0){
+   if(stage===0)bolt(o.x,185,Math.sign(p.x-o.x)*168,0,7)
+   if(stage===1)for(const a of [-.21,0,.21])aimed(o,147,a)
+   if(stage===2)for(const side of [-1,1])bolt(o.x,182,side*197,0,10)
+   if(stage===3){o.dir=dir;o.rush=.23;o.swing=.24}
+  }
+ }
  const list=patterns[stage],move=list[o.phase%list.length]
  const wind=.57
  if(o.wait<=wind&&o.wait>0&&!o.prep){
   o.prep=true;o.target=clamp(p.x,gate+25,end-25);o.dir=dir
  }
  if(o.wait<=0){
-  o.wait=[1.85,1.75,2.05,1.48,1.64][stage]*(angry?.85:1)
+  o.wait=[1.72,1.55,1.78,1.33,1.64][stage]*(angry?.85:1)
   o.phase++;o.prep=false;o.swing=.34
+  if(angry&&stage<4)o.echo=[.58,.51,.85,.62][stage]
   switch(move){
    case '突進':case '影走り':case '交差斬り':
     o.rush=stage===0?.42:.34
@@ -1251,19 +1410,25 @@ function monsters(dt){
   }
   o.stride+=Math.abs(o.x-old)*.13
   o.kick*=Math.exp(-12*dt)
-  if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.boss?14+stage*2:7+stage)
+  if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.boss?15+stage*2:7+stage)
  }
 
  shots=shots.filter(s=>{
+  if(s.volley&&(s.life-=dt)<=0)return false
   s.x+=s.vx*dt;s.y+=s.vy*dt
   const touches=o=>Math.abs(s.x-o.x)<s.r+10&&Math.abs(s.y-o.y+16)<s.r+14
   if(s.dmg){
    for(const o of enemies){
     if(o.hp<=0||(o.boss&&!locked)||s.hits.has(o)||!touches(o))continue
+    if(s.volley){
+     const hits=s.volley.get(o)||0
+     if(hits>=3)return false
+     s.volley.set(o,hits+1)
+    }
     s.hits.add(o);strike(o,s.dmg,Math.sign(s.vx))
     if(!s.through)return false
    }
-  }else if(touches(p)){hurt(14);return false}
+  }else if(touches(p)){hurt(locked?14+stage*2:14);return false}
   return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>tower.top-180
  })
 }
@@ -1273,7 +1438,7 @@ function update(dt){
  p.buffer=p.buffer.map(t=>t-dt).filter(t=>t>0)
  fx=fx.filter(f=>(f.life-=dt)>0)
  p.shield=Math.max(0,p.shield-dt)
- p.arcs=p.arcs.filter(a=>(a.t-=dt)>0)
+
  mechanisms(dt);motion(dt);sword();monsters(dt)
  for(const i of items){
   if(i.used||Math.abs(i.x-p.x)>16||Math.abs(i.y-p.y)>17)continue
@@ -1311,7 +1476,7 @@ function joint(x,y,kx,ky,ex,ey,color,w){
  rect(kx-2,ky-2,4,2,'#ffe3a4')
 }
 const tunic=['...aiiiiiaaa...','..ajjjhhjjja...','.ajiiijjjiiia..','.aiiaijjjiaia..','..aaaiiiiiaa...','...aihhhhiia...','...abbhhbba....','...aibaaabia...']
-const helm=['......gggf.....','.....ggff......','....aeeedca....','...aedddccca...','..acchhhhccca..','..accaa....ca..','..aca......ca..']
+const helm=['...gggggg......','..ff...ggf.....','.....aeeeda....','....aeddddca...','...aedcccccda..','..ahhhhhhhhhha.','..acccaaaaaaca.','..acda......ha.','...aca......a..']
 const buckler=['..ahhha..','.ahdddha.','ahclllcha','ahhlkllha','achhhchha','.aclllha.','..achda..','...aha...','....a....']
 function castEffects(){
  if(p.shield>0){
@@ -1321,27 +1486,22 @@ function castEffects(){
    if(i%15<11)rect(p.x+25*Math.cos(a),p.y-18+25*Math.sin(a),2,2,i%15<4?'#d7fffa':'#45ffd5')
   }
  }
- for(const a of p.arcs){
-  g.beginPath();g.moveTo(a.x,a.y-240)
-  for(let j=15;j>0;j--)g.lineTo(a.x+Math.sin(j*9+clock*62)*8,a.y-15-j*14)
-  g.lineTo(a.x,a.y-12);g.strokeStyle='#8d5cff';g.lineWidth=6;g.stroke()
-  g.strokeStyle='#ffffeb';g.lineWidth=2;g.stroke()
- }
 }
-
 function hero(){
  const attack=p.cut>0,dir=attack?p.swing:p.dir
- const step=!p.on?4:p.dash>0?6:Math.sin(p.walk)*5
+ const step=!p.on?3:p.dash>0?5:Math.sin(p.walk)*4
  const rise=p.on&&p.vx?Math.abs(step)*.42:Math.sin(clock*3)
  const tilt=p.hurt>0?-.22:p.dash>0?.45:!p.on?.12:Math.abs(p.lean)*.10
  const progress=attack?1-p.cut/p.duration:0
- const thrust=Math.sin(Math.PI*progress)**2
- const shift=p.lean*dir*2+thrust*(p.combo===3?6:4)
+ const sweep=clamp((progress-.18)/.56,0,1)
+ const thrust=Math.sin(Math.PI*clamp((progress-.1)/.9,0,1))**2
+ const coil=attack?Math.sin(Math.PI*clamp(progress/.33,0,1)):0
+ const shift=p.lean*dir*2+thrust*(p.combo===3?7:3)-coil*2
  if(p.on)disk(p.x,p.y,2,'#08091eaa',7)
  if(p.dash>0)for(let i=0;i<6;i++)rect(p.x-p.dir*(20+i*4)-12,p.y-3-i*5,25,2,'#74f9ffc0')
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(dir,1)
  if(p.inv>0&&Math.floor(clock*16)%2)g.globalAlpha=.6
- const hip=-13-rise+(p.dash>0?5:0)+thrust*2
+ const hip=-11-rise+(p.dash>0?5:0)+thrust*2
  for(const side of [-1,1]){
   const foot=side*5+(p.on?side*step*Math.abs(p.lean):side*4)+thrust*side*2
   const lift=p.on?Math.max(0,Math.cos(p.walk)*side*5)*Math.abs(p.lean):side===1?6:1
@@ -1356,23 +1516,38 @@ function hero(){
   rect(-9-drift,yy,2,1,'#ff9963')
  }
  stamp(gear.has(2)?armor:tunic,cloth,-15,-12,2)
- stamp(faces[0],cloth,-15,-26,2)
- if(gear.has(1))stamp(helm,cloth,-15,-31,2)
+ g.save();g.translate(-1,-11);g.scale(1.25,1.25)
+ stamp(faces[0],cloth,-15,-15,2)
+ if(gear.has(1))stamp(helm,cloth,-15,-20,2)
+ g.restore()
  if(gear.has(3))stamp(buckler,cloth,-21,-12,2)
  if(attack){
-  const t=progress*progress*(3-2*progress)
-  const angle=p.style==='rush'?-.42+t*.62:p.combo===3?(t-.5)*7:p.style==='air'?-1.3+3.3*t:(p.combo===2?-1:1)*(t-.5)*3.7
-  const r=p.style==='rush'?58:p.combo===3?49:43
-  const handX=Math.cos(angle)*13,handY=Math.sin(angle)*13-4
-  joint(3,-9,handX*.46+2,handY*.38+2,handX,handY,'#9eb3d8',6)
+  // Wind up, accelerate through contact, settle into the next guard.
+  const t=sweep*sweep*(3-2*sweep)
+  const rush=p.style==='rush',air=p.style==='air',reverse=p.combo===2
+  const pivot=rush?-.19:reverse?1.18:p.combo===3?-3.95:air?-1.45:-1.86
+  const travel=rush?.27:reverse?-2.72:p.combo===3?6.55:air?3.25:2.66
+  const angle=pivot+travel*t-Math.sign(travel)*coil*.22
+  const reach=10+thrust*(rush?11:6)
+  const handX=5+Math.cos(angle)*reach,handY=-6+Math.sin(angle)*reach*.74
+  const elbowX=handX*.46+4-coil*4,elbowY=handY*.38+2+coil*3
+  joint(2,-9,elbowX,elbowY,handX,handY,'#9eb3d8',6)
   stamp(['aaa','ada','aha','aba'],cloth,handX-2,handY-4,2)
-  const sign=p.combo===2&&p.style==='ground'?-1:1
-  for(let j=0;j<44;j++){
-   const a=angle-j*sign*(p.style==='rush'?.008:.036)
-   for(let k=0;k<8-j*.18;k++)
-    rect(Math.cos(a)*(r-k),Math.sin(a)*(r-k)-4,2,2,k<2?'#fffde1':p.combo===3?'#ffa83fbb':'#41deffb3')
+  const length=rush?34:p.combo===3?33:29
+  const fade=Math.max(0,Math.min(1,(1-progress)*4))
+  const end=Math.min(1,t+.01)
+  for(let j=0;j<40*fade;j++){
+   const u=end-j*.009
+   if(u<=0)break
+   const a=pivot+travel*u
+   const r=reach+length
+   for(let k=0;k<6-j*.15;k++){
+    const x=5+Math.cos(a)*(r-k),y=-6+Math.sin(a)*(r-k-reach*.26)
+    rect(x,y,2,2,k<2?'#fff9cd':p.combo===3?'#ff9747bd':reverse?'#aea1ffbd':'#4cf7ffab')
+   }
   }
-  blade(handX,handY,angle,r-13)
+  blade(handX,handY,angle,length)
+
  }else if(p.release>0||p.charge!==null){
   rect(8,-8,12,7,'#727fb2');rect(17,-8,6,6,'#ffdb86')
  }else blade(10,1,p.wall&&!p.on?-1.6:-.93,gear.has(0)||gear.has(4)?26:17)
@@ -1413,11 +1588,15 @@ function paint(){
  g.save();g.translate(0,H-240)
  backdrop()
  g.translate(0,Math.round(riseCam))
- g.translate(-Math.round(cam),0);scenery();drawTower();drawTraps();treasures()
+ g.translate(-Math.round(cam),0);scenery();drawDistrict();drawTower();drawTraps();treasures()
  for(const o of enemies){
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
   const scale=o.boss?(stage===4?4:3):2
   sprite({...o,y:o.y-9},o.id,scale,o.x>p.x)
+  if(o.echo>0){
+   g.fillStyle='#ffbd56';g.font='bold 12px sans-serif';g.textAlign='center'
+   g.fillText('追撃',o.x,o.y-54)
+  }
   if(o.rest>0){g.fillStyle='#fff4ac';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('隙あり',o.x,o.y-104)}
   if(o.boss&&locked&&o.prep){
    const move=patterns[stage][o.phase%patterns[stage].length]
@@ -1432,10 +1611,17 @@ function paint(){
  }
  hero()
  if(mode==='title'){
-  const y=240-H*.34+Math.sin(clock*2)*4
-  sprite({x:187,y},5,H/115,true)
+  const y=240-H*.315+Math.sin(clock*2)*4
+  sprite({x:187,y},5,H/126,true)
  }
  for(const s of shots){
+  if(s.volley){
+   const dx=s.vx*.034,dy=s.vy*.034
+   g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-dx,s.y-dy+3)
+   g.lineTo(s.x-dx*.8,s.y-dy-2);g.lineTo(s.x-2*dx,s.y-2*dy)
+   g.lineWidth=4;g.strokeStyle='#824dff';g.stroke()
+   g.lineWidth=1.5;g.strokeStyle='#d6ffff';g.stroke();continue
+  }
   const c=!s.dmg?'#eb394a':s.through?'#ffc541':'#ff762e'
   for(let j=4;j>=0;j--)disk(s.x-j*s.vx*.025,s.y-j*s.vy*.025,Math.ceil(s.r*(1-j*.14)),c+'77')
   disk(s.x,s.y,s.r,c);disk(s.x,s.y,Math.ceil(s.r*.69),'#fffed4')
@@ -1448,8 +1634,17 @@ function paint(){
  }
  g.restore()
  if(mode==='play'){
+
   const bar=locked?boss.hp/boss.max:p.x/gate
   rect(0,0,W,4,'#161323');rect(0,0,W*clamp(bar,0,1),4,locked?'#ff5448':'#f7c45d')
+  if(locked){
+   for(let i=1;i<4;i++)rect(W*i/4,0,1,5,'#ffda87')
+  }else{
+   for(const x of [tower.x,district.start,gate-12]){
+    const u=x/gate*W
+    for(let j=0;j<5;j++)rect(u-3+Math.abs(j-2),j,6-2*Math.abs(j-2),1,'#fff3b0')
+   }
+  }
   if(p.noticeTime>0){
    rect(94,11,172,22,'#0b091bc9');g.font='bold 12px sans-serif';g.textAlign='center'
    g.fillStyle='#ffedb8';g.fillText(p.notice,180,26)
@@ -1458,7 +1653,7 @@ function paint(){
  const text=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val}
  $('#descent').hidden=mode!=='play'||!p.on||!blocks.some(s=>s.thin&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
- text('#zone',locked?names[stage]+' '+Math.max(0,boss.hp):areas[stage]+'　HP薬'+stock[0]+' MP薬'+stock[1])
+ text('#zone',locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(p.x>=district.start?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
  $('#hp').style.width=Math.max(0,p.hp/(100)*100)+'%'
  $('#mp').style.width=Math.floor(p.mp)+'%'
  $('#dash').classList.toggle('cool',p.cool>0)
