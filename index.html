@@ -132,6 +132,20 @@ footer{width:100%;gap:1.4cqw;line-height:1.4}
 #actions button::before{content:"⟡";color:#fff0ac;font-size:12px}
 #attack{font-size:clamp(15px,5cqw,21px)}
 @media(orientation:landscape){#party button{width:24%;padding:1% 0;font-size:3cqw}#party small{font-size:2.5cqw}}
+#party{background:radial-gradient(ellipse at top,#413154f5,#11132afa 63%,#180e20)}
+#party button{border-radius:44% 44% 9px 9px;position:relative;padding:0 0 3%;overflow:hidden;border:2px solid #f6d393;box-shadow:0 0 0 2px #875331,0 9px 20px #070518}
+#party button:before{content:"";display:block;aspect-ratio: .65;background:url(heroes.webp) left top / 300% auto;margin-bottom:9%;mask-image:linear-gradient(black 77%,transparent);-webkit-mask-image:linear-gradient(black 77%,transparent)}
+#party button:nth-of-type(2):before{background-position:center top}
+#party button:last-child:before{background-position:right top}
+#party canvas{position:absolute;bottom:20%;right:-3%;width:53%;filter:drop-shadow(0 1px 3px #080619)}
+#party strong{top:9%}
+#party button:active{filter:brightness(1.25)}
+@media(orientation:landscape){
+ #party button{width:22%;padding-bottom:1.5%;margin-top:7%}
+ #party button:before{aspect-ratio:.8}
+ #party strong{top:3%;font-size:4cqw}
+}
+#zone{white-space:pre-line}
 </style>
 <main>
 <section>
@@ -704,15 +718,56 @@ function landscape(){
    }
   }
  })
- return {sky,middle,land}
+ const grove=layer(720,420,()=>{
+  g.drawImage(middle,0,0)
+  g.globalCompositeOperation='destination-in'
+  const mist=g.createLinearGradient(0,278,0,362)
+  mist.addColorStop(0,'transparent');mist.addColorStop(1,'black')
+  rect(0,0,720,420,mist)
+ })
+ return {sky,middle,land,grove}
+}
+const panorama=new Image()
+panorama.src='realms.webp'
+function vistas(){
+ const w=panorama.naturalWidth,h=panorama.naturalHeight/5
+ if(!w||!panorama.complete)return false
+ const top=Math.ceil(stage*h)+3,height=Math.floor(h)-6
+ const width=height*W/H
+ // The landscape travels continuously from one end of its painting to the other.
+ const progress=(room?outside.cam:cam)/gate
+ const sx=(w-width)*(.16+.78*progress)
+ g.drawImage(panorama,sx,top,width,height,0,240-H,W,H)
+ const veil=g.createLinearGradient(0,240-H,0,240)
+ veil.addColorStop(0,'#170e362b')
+ veil.addColorStop(.44,'#19134104')
+ veil.addColorStop(.78,'#0c102952')
+ veil.addColorStop(1,'#090c21c9')
+ rect(0,240-H,W,H,veil)
+ const tint=['#fff8ba','#ffccad','#71faff','#d4beff','#ff9548'][stage]
+ for(let j=0;j<28;j++){
+  const x=(j*71+Math.sin(clock*.5+j)*14-cam*.25+3600)%390-15
+  const y=240-(j*49+clock*(stage===4?23:8))%H
+  const k=Math.sin(clock*2+j)
+  if(k<0)continue
+  disk(x,y,2,tint+'37')
+  if(k>.8){rect(x-2,y,5,1,tint);rect(x,y-2,1,5,tint)}
+  else rect(x,y,1,1,tint)
+ }
+ return true
 }
 function backdrop(){
  const belt=(img,speed)=>{
   const left=-Math.floor(cam*speed)%img.width
   g.drawImage(img,left,-180);g.drawImage(img,left+img.width,-180)
  }
- belt(art.sky,.14);belt(art.middle,.49)
- rect(0,240-H,W,H,'#100e263d')
+ if(vistas()){
+  g.save()
+  g.translate(0,Math.min(54,riseCam*.3))
+  g.globalAlpha=.46
+  belt(art.grove,.49);g.restore()
+ }else{belt(art.sky,.14);belt(art.middle,.49)}
+ if(mode==='title'||room)rect(0,240-H,W,H,'#100e2670')
  if(riseCam>42)return
  const water=stage===4
  rect(0,217,W,24,water?'#951b29':'#122646')
@@ -914,7 +969,7 @@ function insignia(x,y){
  g.restore()
 }
 function fabric(){
- const c=[['#9b1733','#ff5145','#ffae45','#88411e','#ffe586'],['#145552','#2baf84','#75da81','#206055','#d8ffa2'],['#472660','#a960e1','#9fbfff','#485591','#fff4ff']][job]
+ const c=[['#9b1733','#ff5145','#ffae45','#88411e','#ffe586'],['#145552','#2baf84','#75da81','#206055','#d8ffa2'],['#3c215c','#9759dc','#d2bbff','#745499','#fff4ff']][job]
  return {...cloth,f:c[0],g:c[1],h:c[2],i:c[3],m:c[4],n:'#ffdcad',o:'#ffffff',q:'#38728c'}
 }
 function headpiece(){
@@ -965,9 +1020,9 @@ function gallery(x){
  })
  return x
 }
-const nearby=()=>p.on&&(room?(p.x<48?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<22&&Math.abs(p.y-d.y)<3))
+const nearby=()=>p.on&&(room?(p.x<48?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=32&&Math.abs(p.y-d.y)<3))
 function doorway(d){
- cancelAll();shots=[];fx=[];p.cut=p.dash=p.vx=p.vy=p.lock=p.noticeTime=0;p.on=true;p.inv=.7
+ cancelAll();shots=[];fx=[];p.award=p.cut=p.dash=p.vx=p.vy=p.lock=p.noticeTime=0;p.on=true;p.inv=.7
  if(room){
   ;({blocks,enemies,items,cam,riseCam}=outside)
   p.x=d.x;p.y=d.y;room=null;outside=null
@@ -999,7 +1054,28 @@ function arch(x,y,color){
   rect(x+u,y-34,1,34,'#ffe2a3')
   for(const v of [-35,-6])rect(x+u-2,y+v,8,4,'#edbf78')
  }
- for(let k=0;k<3;k++)rect(x-7+k,y-39+k*2,14-k*2,1,color)
+ for(let j=0;j<12;j++){
+  const u=16-j
+  rect(x-u,y-42-j,u*2,1,color+'54')
+  rect(x-u,y-42-j,2,1,'#ffd897')
+  rect(x+u-2,y-42-j,2,1,'#ffd897')
+ }
+ for(const side of [-1,1]){
+  for(let j=0;j<6;j++){
+   const u=x+side*(14-j*2)
+   rect(u,y-40-j,1,36+j,color+'49')
+   rect(u,y-39+j,2,1,'#fff6b6')
+  }
+  for(let j=0;j<7;j++){
+   const u=x+side*(19+Math.sin(j)*2)
+   rect(u,y-29+j*4,2,3,'#346150')
+   rect(u+side*2,y-29+j*4,3,2,'#9bc883')
+   if(j%3===0)disk(u,y-28+j*4,2,color)
+  }
+ }
+ disk(x,y-22,15,color+'2f')
+ for(let j=0;j<8;j++)rect(x-12+j*3,y-4-(j*13+clock*10)%32,1,2,color)
+ for(let k=0;k<3;k++)rect(x-19+k*2,y-2-k*2,38-k*4,2,k===1?color:'#76434a')
  disk(x,y-51,4,color);disk(x,y-52,2,'#fff9df')
 }
 function hall(){
@@ -1092,6 +1168,7 @@ function garden(){
   disk(x,y,3,hue+'24');rect(x,y,1,1,hue)
  }
  for(const d of doors){
+  if(d.x<cam-32||d.x>cam+W+32)continue
   arch(d.x,d.y,d.used?'#766379':['#ff7296','#69dfff','#ffcd64'][d.kind])
   if(!d.used){
    if(d.kind===2)insignia(d.x,d.y-23)
@@ -1383,7 +1460,7 @@ function showKit(){
   el.disabled=!stock[i]||p[stat]>=100
   el.onclick=()=>{
    if(mode!=='pause'||!stock[i]||p[stat]>=100)return
-   stock[i]--;p[stat]=100;showKit()
+   stock[i]--;p[stat]=100;claimReward();showKit()
   }
  }
  document.querySelectorAll('#spells button').forEach((el,i)=>{
@@ -1682,6 +1759,44 @@ function monsters(dt){
   return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>tower.top-180
  })
 }
+// A cleared chamber owns its reward until it has been credited once.
+function claimReward(){
+ if(!room||room.used||p.hp<=0||sealed())return
+ const i=items[0],slot=room.kind
+ if(slot===2){
+  gear.add(stage)
+  power=10*gear.has(0)+9*gear.has(4)
+  notice(relics[stage]+'　装備！')
+ }else{
+  const name=slot?'MP薬':'HP薬'
+  if(stock[slot]>=3){
+   if(!i.full)notice(name+'　満杯 3/3')
+   i.full=true
+   return
+  }
+  stock[slot]++
+  if(slot)loot++
+  notice(name+'　'+stock[slot]+'/3')
+ }
+ i.used=room.used=true
+ p.noticeTime=2.1
+ p.award=.95
+ shots=shots.filter(s=>s.dmg)
+}
+function rewardLight(){
+ if(!(p.award>0))return
+ const t=1-p.award/.95
+ g.save();g.globalAlpha=Math.min(1,(1-t)*3)
+ const x=p.x,y=p.y-53-12*t
+ disk(x,y,19,'#ffd36537')
+ for(let j=0;j<12;j++){
+  const a=j*Math.PI/6+t*2,r=10+t*25
+  rect(x+Math.cos(a)*r,y+Math.sin(a)*r,2,3,'#fff3a5')
+ }
+ if(room.kind===2)insignia(x,y)
+ else stamp(['.ggg.','..e..','.eee.','ehhhe','ehhhe','.eee.'],{g:'#ffcb71',e:'#fff8e5',h:room.kind?'#298eff':'#ff245a'},x-5,y-6,2)
+ g.restore()
+}
 function update(dt){
  if(freeze>0){freeze-=dt;return}
  for(const k of ['jump','lock','grace','dash','cool','inv','hurt','chain','cut','release','noticeTime'])p[k]-=dt
@@ -1691,24 +1806,8 @@ function update(dt){
 
  if(!room)mechanisms(dt)
  motion(dt);sword();monsters(dt)
- for(const i of items){
-  if(sealed()||i.used||Math.abs(i.x-p.x)>16||Math.abs(i.y-p.y)>17)continue
-  if(i.relic){
-   if(!gear.has(stage)){
-    gear.add(stage);power=gear.has(0)?10:0
-    if(gear.has(4))power+=9
-    notice(relics[stage]+' 入手！');p.noticeTime=2.1
-   }
-   i.used=room.used=true;continue
-  }
-  const slot=i.chest?1:0
-  if(stock[slot]>=3)continue
-  i.used=room.used=true
-  stock[slot]++
-  if(i.chest)loot++
-  notice((slot?'MP':'HP')+' ボトル　'+stock[slot]+'/3')
-
- }
+ if(p.award>0)p.award-=dt
+ claimReward()
  if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
  else if(boss.hp<=0){
   if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
@@ -1736,6 +1835,43 @@ function castEffects(){
    if(i%15<11)rect(p.x+25*Math.cos(a),p.y-18+25*Math.sin(a),2,2,i%15<4?'#d7fffa':'#45ffd5')
   }
  }
+}
+function portrait(c){
+ // Split locks, shaded jaw and bright irises share the portrait palettes.
+ const skin={...c,s:'#d48165',r:'#ffac88',t:'#ffeabe',z:'#ffc197',
+  v:['#c46620','#1f9865','#7343b9'][job],u:['#ffd63f','#81ff9a','#dcabff'][job]}
+ if(job===1)stamp(['aa.......','ana......','.anna....','..arnnaa.','...asnna.','....aaa..'],skin,-21,-10,2)
+ stamp(['....aaaaaaa....','...aihhhhhia...','..aihnnnnnnia..','.aihnttttttnna.','.ainnnnnnntnna.','.aihnsnnnnnnna.','.aihnnnnnnnnna.','..aihrnnnnnnra.','...aisnnnnnns..','....aasssssa...'],skin,-14,-14,2)
+ const blink=mode==='play'&&clock%3.9<.11
+ for(const x of [0,10]){
+  rect(x-1,-7,5,1,c.i)
+  rect(x-1,-5,5,2,c.a)
+  if(!blink){
+   rect(x-1,-3,5,4,'#fff5db');rect(x,-4,4,5,c.a)
+   rect(x+1,-2,3,3,skin.v);rect(x+1,0,2,1,skin.u)
+   rect(x+1,-4,2,2,'white')
+  }
+ }
+ rect(5,2,3,1,'#a55858');rect(-4,0,3,1,skin.r)
+ const bangs=[
+  ['......a...a.....','....aamahaa.a...','..aahhmhhmmaa...','ahhmhmhhmhmhha..','.aimmhmmhhhhmha.','ahhihhhhmhhhihha','.aihhiihhhihiiha','aihiihaihhi.a.ia','.aihha.aih..a...','..aiha..i.......','...ai...........'],
+  ['.....aaaaaa.....','...aammmmmhaa...','..ahmmhmhhmmha..','.ahmhmmhmhhhha..','.amhmhmmhhhhmha.','ahhihmhhmhhihha.','ahihhhiihihaaiha','.aihhia.ih...ai.','.aihia...i......','..aiha..........','...ai...........'],
+  ['.....aaaaaa.....','...aammmmmmaa...','..ammmhhmmhmma..','.amhmhmmhmmhmha.','.ahhmhhmmhhhmha.','ahmhihhihmhhhha.','aihhhaihhihiihi.','aihhia.ih.a..ih.','aihia...i.....a.','aihia...........','.aiha...........']
+ ][job]
+ stamp(bangs,skin,-16,-22,2)
+ for(let j=0;j<5;j++)rect(-11+j*3,-15-Math.sin(j)*2,2,1,'#fffbdc')
+ if(job===1){
+  for(let j=0;j<6;j++){
+   const x=-12+Math.sin(clock*4+j*.8)*2-j*.75
+   disk(x,-3+j*3,3,c.i);rect(x-1,-5+j*3,3,2,c.h)
+  }
+  stamp(['..e.e..','eh.h.he','.hhkhh.','..hkh..','..e.e..'],cloth,-18,-14,2)
+ }
+ if(job===2){
+  stamp(['.h..h.','hhhmmm','.mkmh.','mhmhmh','.m..m.'],c,-18,-14,2)
+  if(gear.has(3))stamp(['.aha.','ahkha','.aha.'],c,-18,1,2)
+ }
+ if(gear.has(1))headpiece()
 }
 function hero(){
  const attack=p.cut>0,dir=attack?p.swing:p.dir
@@ -1772,20 +1908,26 @@ function hero(){
  }
  if(job===2)stamp(['...affffffa...','..afggggfffa..','.afgcchhccfga.','ahhhheeeehhhha'],gear.has(2)?{...c,f:'#354db3',g:'#edf8ff'}:c,-14,-1,2)
  stamp(gear.has(2)?armor:['...affffffa....','..ahggggeega...','.aefccchccfea..','.adcffkhffcda..','..aaffeeffaa...','...ahhhkhha....','...acbffbca....'],gear.has(2)&&job?{...c,c:c.g,d:c.m}:c,-15,-12,2)
- g.save();g.translate(0,-12)
- if(job===1)stamp(['na........an','anna....anna','.aina..ania.'],c,-22,-8,4)
- stamp(['.....aa..aa.....','...aammaamhaa...','..amhmmmhmmha...','.amhmmhhhmhhha..','ahhmhhmhhhmhmha.','.ahhhmhnhhnnhia.','aihhihnninnnnia.','.aiinnoannnoana.','..ainnaqnannaqa.','..ainnoknnnokna.','...ainnnnnnnna..','....aainnnnaa...','......aaaaa.....'],c,-15,-20,2)
- if(job===2){
-  stamp(['.h..h.','hhhmmm','.mkmh.','mhmhmh','.m..m.'],c,-18,-14,2)
-  if(gear.has(3))stamp(['.aha.','ahkha','.aha.'],c,-18,1,2)
+ // Clasps, layered scarf and metal edges.
+ for(let j=-8;j<=8;j++){
+  const u=-7-Math.floor(Math.abs(j)*.38)
+  rect(j,u,1,3,c.f);rect(j,u,1,1,c.g)
+  rect(j,u+3,1,1,'#f6c071')
  }
- if(gear.has(1))headpiece()
+ disk(1,-4,3,'#5d2a42');disk(1,-4,2,'#ffdf87')
+ rect(1,-5,2,2,['#e53d31','#0c9462','#804df8'][job])
+ g.save();g.translate(0,-13)
+ portrait(c)
  g.restore()
  if(!job&&gear.has(3))stamp(buckler,cloth,-21,-12,2)
  if(job){
   const draw=attack?Math.sin(progress*Math.PI):p.charge!==null?1:0
   joint(1,-6,9,-1,13+draw*4,-4,c.g,5)
   weapon(12+draw*4,-3,draw)
+  if(job===1){
+   joint(-5,-7,-7-draw*4,0,9-draw*9,-4,c.f,4)
+   rect(7-draw*9,-6,4,4,c.j)
+  }
  }else if(attack){
   // Wind up, accelerate through contact, settle into the next guard.
   const t=sweep*sweep*(3-2*sweep)
@@ -1862,6 +2004,10 @@ function paint(){
   const scale=o.boss?(stage===4?4:3):2
   sprite({...o,y:o.y-9},o.id,scale,o.x>p.x)
   if(o.guardian){
+   for(const side of [-1,1]){
+    const x=o.x+side*15,y=o.y-42+Math.sin(clock*3)
+    stamp(['...heh...','..heeeh..','.hcdddch.','hcllcllch','.hchhhch.','..hhh.h..'],cloth,x-8,y-6,2)
+   }
    const x=o.x,y=o.y-68
    for(const side of [-1,1])for(let k=0;k<14;k++){
     rect(x+side*(7+k*.7)-2,y-k,5-k*.25,2,'#ffce69')
@@ -1888,6 +2034,7 @@ function paint(){
 
  }
  hero()
+ if(room)rewardLight()
  if(mode==='title'){
   const y=240-H*.315+Math.sin(clock*2)*4
   sprite({x:187,y},5,H/126,true)
@@ -1902,11 +2049,22 @@ function paint(){
   }
   if(s.type==='arrow'){
    const d=Math.sign(s.vx)
-   rect(s.x-d*10-10,s.y,21,2,'#ffd77d')
+   for(let k=0;k<6;k++)rect(s.x-d*(18+k*3),s.y+Math.sin(k+clock*14),3,2,'#73ffbd90')
+   g.save();g.translate(s.x,s.y);g.rotate(Math.atan2(s.vy,s.vx))
+   rect(-21,-1,21,3,'#1c1429');rect(-21,0,21,1,'#ffe293')
+   for(let j=0;j<4;j++)rect(-20+j,j-2,4,2,'#6bfcc8')
+   g.restore()
    for(let j=-3;j<=3;j++)rect(s.x-Math.abs(j)*d,s.y+j,3,1,'#cafffe')
    continue
   }
-  if(s.type==='orb'){disk(s.x,s.y,10,'#943fff66');disk(s.x,s.y,7,'#a980ff');disk(s.x,s.y,4,'#fff');continue}
+  if(s.type==='orb'){
+   for(let j=0;j<16;j++){
+    const a=j*.6+clock*14
+    rect(s.x-j*s.vx*.009,s.y+Math.sin(a)*5,2,2,j%2?'#ffaefa':'#6fdffd')
+   }
+   disk(s.x,s.y,11,'#943fff66');disk(s.x,s.y,7,'#a980ff')
+   disk(s.x,s.y,5,'#96e9ff');disk(s.x,s.y,3,'#fff');continue
+  }
   if(s.volley){
    const dx=s.vx*.034,dy=s.vy*.034
    g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-dx,s.y-dy+3)
