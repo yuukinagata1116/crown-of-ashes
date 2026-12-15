@@ -144,81 +144,94 @@ function sprite(o,id,size,flip=false){
  disk(o.x,o.base??o.y+9,3,'#08051c77',id===5?10:stone?5:3)
  g.save();g.translate(Math.round(o.x),Math.round(o.y+9));g.scale(flip?-scale:scale,scale)
  if(id===5){
-  // Obsidian scales, ember membranes and a crown of swept horns.
-  const coal='#21152f',steel='#4b3353',ruby='#9c2341',fire='#ff5929',sun='#ffbd49'
-  const beat=Math.sin(clock*5),jaw=Math.round(wind*6+swing*5+(o.breath>0?8:0))
-  const glow=o.breath>0||o.prep||o.hp<o.max*.5
-  function spike(x,y,u,v,w){
-   poly(ink,x-w,y+2,x+w,y+2,u,v)
-   poly(gold,x-w+2,y,x+w-1,y,u,v+1)
-   line(ivory,1,x+w-2,y-1,u,v)
+  // Long swept pinions, layered night-blue armour and a luminous throat.
+  const night='#0b0b21',blue='#222045',slate='#47457b',silver='#9fa6ed'
+  const frost='#dbfbff',aqua='#54eaff',violet='#874bff'
+  const beat=Math.sin(clock*4.3),flare=o.breath>0||o.prep||o.hp<o.max*.5
+  const pulse=flare?'#fff6ca':aqua
+  function lance(x,y,u,v,w,c=silver){
+   const d=Math.hypot(u-x,v-y)||1,dx=(y-v)*w/d,dy=(u-x)*w/d
+   poly(night,x-dx,y-dy,u,v,x+dx,y+dy,x+(x-u)*.12,y+(y-v)*.12)
+   poly(slate,x-dx*.8,y-dy*.8,u,v,x,y)
+   poly(c,x+dx*.65,y+dy*.65,u,v,x,y)
   }
-  function wing(x,y,tip,far){
-   const elbow=x-22,shade=far?'#65203e':ruby
-   const ribs=[[x-86,tip+43],[x-68,tip+52],[x-47,tip+58],[x-26,y+6],[x,y]]
-   for(let i=0;i<4;i++){
-    const [a,b]=ribs[i],[c,d]=ribs[i+1]
-    const m=(a+c)/2,h=(b+d)/2-14
-    poly(ink,elbow,tip,a,b,m,h,c,d)
-    poly(shade,elbow,tip+3,a+2,b-4,m,h-2,c-2,d-4)
-    poly(far?ruby:fire,elbow,tip+6,a+5,b-10,m,h-5)
-    poly(far?'#bb3445':sun,elbow,tip+8,a+8,b-16,a+12,b-21)
-    line(ink,4,elbow,tip,a,b);line(steel,2,elbow,tip,a,b)
-    line(edge,1,elbow+1,tip,a+1,b-3)
+  function wing(x,y,far){
+   const a=x-20,b=-87+Math.round(beat*9)+(far?7:0)
+   const reach=far?.79:1
+   const tips=[[-96,b+4],[-87,b+28],[-73,b+51],[-51,b+69],[-23,-20],[0,y]]
+   for(let j=0;j<5;j++){
+    const u=x+tips[j][0]*reach,v=tips[j][1],s=x+tips[j+1][0]*reach,t=tips[j+1][1]
+    const m=(u+s)*.5+15,n=(v+t)*.5-10
+    poly(night,a,b,u,v,m,n,s,t)
+    poly(far?blue:'#3c206b',a,b+3,u+5,v,m+1,n-2,s+5,t-6)
+    poly(far?slate:'#7437af',a,b+3,u+11,v+1,m+2,n-5)
+    line(far?slate:violet,1,a,b+4,m,n-4)
+    lance(a,b+2,u,v,5,far?slate:silver)
    }
-   limb(x,y,elbow,tip,x-63,tip+12,6)
-   line(ink,5,x-63,tip+12,x-86,tip+43)
-   line(lit,2,x-64,tip+11,x-86,tip+42)
-   spike(elbow,tip,elbow+6,tip-13,5)
-   for(let i=0;i<3;i++)spike(x-36-i*10,tip+4+i*3,x-43-i*10,tip-5+i*3,4)
+   line(night,8,x,y,a,b);line(slate,5,x,y,a,b)
+   line(silver,2,x+2,y,a+2,b)
+   lance(a,b+3,a+7,b-16,5,frost)
+   lance(a-3,b,a-49,b-9,4,frost)
+   for(let j=1;j<4;j++)lance(a+j*5,b+j*13,a+j*5-17,b+j*13-7,3,aqua)
   }
-  wing(21,-31,-77+beat*9,true)
-  for(let i=69;i>=0;i--){
-   const r=1+Math.floor((69-i)/8),y=-22+Math.sin(i*.072+clock*2)*i*.25
-   dot(-16-i,y-r,3,r*2+1,ink);dot(-16-i,y-r+1,2,r*2-2,steel)
-   dot(-16-i,y+r-2,2,1,fire)
-   if(i%7===0)spike(-16-i,y-r+1,-23-i,y-r-5,3)
+  wing(14,-36,true)
+  function tail(i){return -19+Math.sin(i*.066+clock*2)*i*.19+i*.2}
+  lance(-85,tail(68),-104,tail(68)-13,4,aqua)
+  for(let i=68;i>=0;i--){
+   const y=tail(i),r=1+Math.floor((68-i)/12)
+   dot(-18-i,y-r,3,2*r+2,night);dot(-18-i,y-r+1,2,r+1,slate)
+   dot(-18-i,y-r+1,1,1,silver)
+   if(i%8===0)lance(-18-i,y-r,-27-i,y-r-5,2)
   }
-  wing(-4,-26,-85+beat*12,false)
-  poly(ink,-38,-24,-21,-43,0,-38,21,-61,33,-47,21,-18,-4,-6,-28,-13)
-  poly(coal,-36,-24,-19,-41,0,-35,20,-57,29,-45,20,-20,-5,-9,-26,-15)
-  for(let i=0;i<6;i++){
-   const x=-27+i*7,y=-32-Math.sin(i*.61)*4
-   spike(x,y-2,x-9,y-13,5)
-   poly(steel,x-6,y,x,y-5,x+6,y,x+3,y+8,x-3,y+6)
-   line(edge,1,x-5,y,x,y-4);line(fire,1,x-3,y+5,x+2,y+8)
+  wing(-7,-30,false)
+  // Narrow waist rising into the curved neck.
+  poly(night,-36,-19,-16,-32,-4,-43,7,-49,11,-62,23,-66,30,-56,19,-45,16,-29,1,-15,-14,-13)
+  poly(blue,-30,-21,-12,-31,-4,-40,10,-47,13,-61,24,-62,26,-55,17,-46,14,-31,0,-18,-16,-16)
+  for(let i=0;i<8;i++){
+   const x=3+Math.sin(i*.4)*6+i*2,y=-22-i*4.65
+   line(night,5,x-7,y-3,x+1,y)
+   line(silver,3,x-7,y-3,x,y)
+   line(frost,1,x-4,y-3,x+1,y-1)
+   dot(x-1,y,2,1,aqua)
   }
-  for(let j=0;j<8;j++){
-   const x=7+j*2,y=-17-j*4
-   line(ink,6,x-3,y,x+7,y+2);line(gold,3,x-3,y,x+6,y+1)
-   line(sun,1,x+1,y-1,x+7,y);dot(x+5,y,3,1,ivory)
+  for(let j=0;j<5;j++){
+   const x=-21+j*6,y=-22-j*4
+   lance(x,y,x-14,y-10,5);lance(x+2,y,x-7,y+4,3,slate)
   }
-  for(const x of [-23,7]){
-   limb(x,-25,x+9,-15,x+4,-6,8)
-   poly(steel,x-5,-27,x+4,-30,x+10,-18,x+3,-14,x-4,-19)
-   line(edge,1,x-5,-27,x+4,-30)
-   for(let k=0;k<3;k++)spike(x+5+k*3,-4,x+8+k*4,0,2)
+  for(const [x,y,u,v] of [[-18,-21,-25,-3],[6,-34,16,-14]]){
+   limb(x,y,x+5,y+9,u,v,4)
+   line(slate,4,x,y,x+5,y+9);line(silver,2,x+5,y+9,u,v)
+   lance(x+2,y+3,x-10,y-8,6)
+   lance(u,v,u-5,v-9,3)
+   for(let k=0;k<3;k++)lance(u+k*2,v,u+2+k*4,v+7-k,1.6,frost)
   }
+  lance(1,-33,-18,-54,8)
+  poly(violet,-4,-38,2,-44,6,-35,1,-27)
+  poly(pulse,-2,-37,2,-42,4,-35,1,-30)
   g.translate(lean,bob)
-  for(let i=0;i<4;i++){
-   const y=-55+i*6
-   spike(20-i*2,y,-9-i*3,y-21+i*4,6)
-   line(ink,3,15-i*2,y,-5-i*3,y-17+i*4)
+  const jaw=Math.round(wind*4+swing*4+(o.breath>0?8:0))
+  for(let j=0;j<4;j++){
+   lance(20-j*2,-62+j*5,-13-j*2,-91+j*12,5,j===0?frost:silver)
   }
-  spike(22,-56,13,-81,6);spike(29,-57,28,-74,4)
-  poly(ink,5,-51,17,-65,32,-62,40,-53,56,-49,55,-41,32,-42,16,-36)
-  poly(steel,8,-51,18,-63,31,-60,39,-51,54,-48,53,-43,31,-45,16,-39)
-  poly(mid,13,-53,21,-62,33,-58,38,-52,25,-48)
-  poly(ink,13,-56,36,-51,30,-46,18,-46)
-  line(fire,4,22,-52,32,-50);line(ivory,2,24,-52,31,-50);dot(28,-53,1,5,ink)
-  line(gold,2,15,-58,35,-53);line(edge,2,38,-51,53,-48);dot(48,-48,4,2,ink)
-  poly(ruby,25,-43,51,-42,49,-39+jaw,29,-35)
-  line(ink,7,26,-38,49,-39+jaw);line(steel,4,26,-38,49,-39+jaw)
-  line(gold,1,30,-35,49,-36+jaw)
-  for(let k=0;k<6;k++)poly(ivory,30+k*4,-44,33+k*4,-44,31+k*4,k%3===1?-36:-40)
-  if(glow){
-   disk(48,-39,11,'#ff60283d');disk(48,-39,5,fire);disk(48,-39,3,ivory)
-   for(let j=0;j<9;j++)dot(50+(clock*47+j*9)%21,-42+Math.sin(clock*7+j)*9,2,2,sun)
+  lance(27,-63,17,-88,4,frost)
+  lance(23,-60,2,-87,4,aqua)
+  poly(night,7,-62,19,-71,31,-67,40,-58,57,-52,51,-48,31,-52,14,-48)
+  poly(slate,11,-62,22,-69,30,-66,39,-57,55,-52,49,-51,30,-56,16,-52)
+  poly(blue,15,-59,24,-66,35,-60,31,-56,19,-53)
+  lance(28,-64,7,-73,4)
+  lance(25,-57,3,-51,4,silver)
+  line(frost,1,34,-62,54,-52)
+  line(night,4,19,-63,34,-59)
+  line(aqua,2,21,-63,32,-59);dot(27,-62,3,2,'white')
+  line(silver,2,14,-69,35,-62)
+  dot(46,-54,3,1,ink)
+  poly(violet,27,-55,48,-50,45,-49+jaw,28,-49)
+  line(night,4,26,-51,48,-48+jaw)
+  line(silver,1,26,-50,48,-47+jaw)
+  for(let j=0;j<5;j++)lance(32+j*4,-54+j,32+j*4,-51+j+(j===3?3:0),1.5,frost)
+  if(flare){
+   disk(47,-48,11,'#6e51ff55');disk(47,-48,5,violet);disk(47,-48,3,pulse)
+   for(let i=0;i<10;i++)dot(49+(i*13+clock*37)%24,-50+Math.sin(i+clock*8)*8,2,1,aqua)
   }
   g.restore();return
 
