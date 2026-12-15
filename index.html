@@ -59,19 +59,107 @@ aside{display:none}
 }
 @media(max-height:320px) and (orientation:landscape){nav{--size:min(10.8vw,25vh)}}
 
+#kit{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(3px,1.4cqw,10px);background:#100e20f7;color:#ffe9b0;font-size:clamp(11px,3.5cqw,16px);text-align:center}
+#kit strong{font-size:1.2em;letter-spacing:.09em}
+#kit div{display:flex;gap:5px;width:95%;justify-content:center}
+#kit button{flex:1;max-width:175px;padding:4px;box-shadow:none}
+#kit .chosen{background:#235878;border-color:#8cffff;color:white}
+#kit button:disabled{opacity:.52}
+#kit #continue{flex:none;width:60%;background:#783344}
+#kit #useHP{color:#ff9594}
+#kit #useMP{color:#86efff}
+#kit #details{color:#c6c2da;font-size:.92em}
+#kit #gear{color:#ffc968}
+section:has(#kit:not([hidden])) header{visibility:hidden}
+#descent{position:absolute;bottom:0;left:30%;width:40%;height:24%;min-height:34px;border-radius:16px;font-size:14px;z-index:1;background:#302847}
+@media(orientation:landscape) and (max-height:600px){#descent{bottom:1%}}
+@media(max-height:330px){#kit{gap:2px;font-size:11px}#kit strong{display:none}}
+/* Gilt edges and inset enamel for the adventurer's journal. */
+html,body{height:100%;background-color:#090914}main{background:radial-gradient(ellipse at center,#22172f,#090914 76%)}
+section{background:#100c23;box-shadow:0 0 0 1px #1c1224,0 0 0 3px #856035,0 0 0 4px #352334}
+header{background:linear-gradient(#342539,#171324 55%,#261926);border-bottom:2px solid #a88051;color:#ffe6b0}
+i{border-radius:4px;box-shadow:0 0 0 1px #936c48;overflow:hidden}
+#hp{background:linear-gradient(#ffc291,#f24a52 45%,#9b1d38)}
+#mp{background:linear-gradient(#daffff,#50dce9 45%,#256cc5)}
+#crest{display:block;width:97%;height:47%;filter:drop-shadow(0 3px 0 #150e24) drop-shadow(0 4px 8px #0008)}
+article{padding:4% 2% 4%;justify-content:space-between;background:linear-gradient(#10091cda,transparent 53%,#090719ed 85%);box-shadow:inset 0 0 0 2px #f9d38a,inset 0 0 0 5px #402037,inset 0 0 0 6px #b88748}
+article::after,#kit::after{content:"";inset:0;position:absolute;pointer-events:none;border:8px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 0H30L14 4L4 14L0 30ZM60 0H30L46 4L56 14L60 30ZM60 60H30L46 56L56 46L60 30ZM0 60H30L14 56L4 46L0 30Z' fill='%23ffda82'/%3E%3C/svg%3E") 29 / 25px}
+article>div:first-child{margin-top:5%}
+footer{width:100%;gap:1.4cqw;line-height:1.4}
+#hint{font-size:.89em;color:#eac897}
+#start,#revisit,#kit button,#pause{border:1px solid #ffe3a5;outline:1px solid #875631;outline-offset:-4px;background:linear-gradient(#533541,#211934 58%,#392033);border-radius:6px;color:#fff2cb;font-weight:bold;text-shadow:1px 2px #1b1121}
+#start,#kit #continue{background:linear-gradient(#c56c46,#952938 42%,#5b1628 52%,#92243b);box-shadow:inset 0 0 0 3px #5a1822,0 3px #170d1e;outline-color:#efac64;padding:7px 13px;letter-spacing:.08em}
+#start::before,#start::after,#continue::before,#continue::after{content:'✦';color:#ffde84;margin:0 .45em}
+#kit{padding:10px 2%;background:radial-gradient(ellipse at top,#38243c,#121122 80%);box-shadow:inset 0 0 0 2px #ffdb8e,inset 0 0 0 5px #472532,inset 0 0 0 6px #ba9359}
+#kit strong{color:#ffe3a0;font-family:serif;text-shadow:1px 2px #9b4a30}
+#kit strong::before,#kit strong::after{content:' ❖ ';color:#86dcdb}
+#kit .chosen{background:linear-gradient(#306477,#162842);outline-color:#67daca;border-color:#bbffed}
+#actions button{border-style:double;border-width:4px;box-shadow:inset 0 0 0 2px #2c1929,inset 0 5px 5px #fff5,inset 0 -7px 4px #15091d88,0 3px 0 #070515}
+#actions button::before,#actions button::after{content:'◆';position:absolute;top:4%;left:0;width:100%;font-size:10px;color:#ffdfa3;pointer-events:none}
+#actions button::after{top:auto;bottom:4%}
+#knob{display:grid;place-items:center;border:3px double #edc578}
+#knob::after{content:'✥';font-size:27px;color:#ffdb91;text-shadow:0 2px #342131}
+#pad #descent{height:23%;width:38%;left:31%;border:1px solid #e2b86a;border-radius:14px;bottom:0;background:#28213e;color:#ffdc9e}
+@media(max-height:380px) and (orientation:landscape){
+ #kit{gap:3px;font-size:11px}#kit strong{display:none}
+ footer{font-size:11px;gap:3px}article{padding:2% 2% 3%}
+}
+@media(max-height:300px) and (orientation:landscape){
+ #kit{gap:1px;font-size:10px}#kit button{min-height:37px}
+}
 </style>
 <main>
 <section>
 <header><div id="bars"><span id="stats"></span><i><b id="hp"></b></i><i><b id="mp"></b></i></div><div id="zone"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
 <canvas width="360" height="240"></canvas>
-<article><div><h1>CROWN <small>OF</small> ASHES</h1><div id="subtitle">◆ 灰の王冠 ◆</div></div>
+<article><svg id="crest" viewBox="0 0 640 254" role="img" aria-label="CROWN OF ASHES 灰の王冠" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="gilt" x2="0%" y2="100%">
+  <stop stop-color="#ffe1a2"/><stop offset=".29" stop-color="#ba7635"/><stop offset=".51" stop-color="#fff3ba"/><stop offset="1" stop-color="#a25c2c"/>
+ </linearGradient>
+ <linearGradient id="letters" x2="0%" y2="100%">
+  <stop stop-color="#fffce3"/><stop offset=".4" stop-color="#ffeab5"/><stop offset=".56" stop-color="#dc9852"/><stop offset=".61" stop-color="#ffe5a0"/><stop offset="1" stop-color="#ce7637"/>
+ </linearGradient>
+ <linearGradient id="ember"><stop stop-color="#962946"/><stop offset="1" stop-color="#ec7741"/></linearGradient>
+ <path id="leaf" d="M0 0Q-2-15 21-17Q18-3 0 0" fill="#6cbfb1" stroke="#ffdf8c" stroke-width="1.6"/>
+ <g id="half">
+  <path d="M311 111Q253 43 177 46L203 54Q156 54 105 93Q179 69 189 110Q221 81 241 110Q258 85 311 111Z" fill="url(#ember)" stroke="#eca954" stroke-width="2"/>
+  <path d="M289 93Q243 54 171 72M241 108Q230 86 196 72M187 105L170 84" fill="none" stroke="#50152a" stroke-width="5"/>
+  <path d="M292 108Q219 83 178 95T82 97Q62 87 79 76Q98 70 95 87M295 216Q245 195 153 208T33 187Q19 159 34 133" fill="none" stroke="url(#gilt)" stroke-width="4"/>
+  <path d="M300 220Q163 182 54 220L111 210Q201 202 300 220" fill="url(#gilt)"/>
+  <use href="#leaf" x="88" y="103"/><use href="#leaf" x="116" y="101"/><use href="#leaf" transform="translate(79,98) scale(-1,1)"/>
+  <use href="#leaf" transform="translate(69,209) rotate(173)"/><use href="#leaf" transform="translate(102,206) rotate(173)"/>
+  <path d="M18 152l6-25 6 25-6 19Z" fill="#6ef2d9" stroke="#fff1a4" stroke-width="2"/>
+  <path d="M145 222Q183 214 205 231T249 239Q267 232 253 222Q243 217 239 226" fill="none" stroke="url(#gilt)" stroke-width="3"/>
+ </g>
+</defs>
+<use href="#half"/><use href="#half" transform="translate(640 0) scale(-1 1)"/>
+<path d="M291 96C260 49 341 51 306 14L328 24 319 4 344 23 369 25 382 37 349 36 336 45 356 46 367 42 354 54 332 52Q292 69 349 95Z" fill="#a23530" stroke="#ffd17c" stroke-width="3"/>
+<path d="M341 27l14 3-12 2Z" fill="#b9fff7"/>
+<path d="M278 109L262 62 295 84 320 46 345 84 378 62 362 109Z" fill="url(#gilt)" stroke="#462038" stroke-width="4"/>
+<path d="M279 102Q320 90 361 102M287 110Q320 102 353 110" fill="none" stroke="#fff1bc" stroke-width="4"/>
+<path d="M320 61l13 22-13 22-13-22Z" fill="#11a6a3" stroke="#5f3443" stroke-width="3"/>
+<path d="M320 65v30l-9-13Z" fill="#94fff0"/>
+<g text-anchor="middle" font-family="Georgia,serif" font-weight="900" fill="url(#letters)" stroke="#180e22" stroke-width="10" paint-order="stroke">
+<text x="320" y="180" font-size="82" textLength="558" lengthAdjust="spacingAndGlyphs">CROWN<tspan font-size="42"> OF </tspan>ASHES</text>
+<text x="320" y="239" font-size="34" fill="#fff3c2" letter-spacing="4">灰の王冠</text>
+</g></svg>
+<div hidden><h1></h1><div id="subtitle"></div></div>
 <footer><span id="note">四人の守護者を越え、竜の財宝を取り戻せ</span>
-<div><button id="start">▶︎　冒険開始</button> <button id="choice" hidden>体力 +25</button></div>
-<span id="hint">同じ方向に素早く2回で回避 ・ 魔法は離して発射</span></footer></article>
+<div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
+<span id="hint">塔の上に装備の部屋　Ⅱ で回復・魔法変更</span></footer></article>
+<div id="kit" hidden>
+<strong>旅の支度　／　一時停止</strong>
+<span id="gear"></span>
+<div><button id="useHP"></button><button id="useMP"></button></div>
+<div id="spells"><button>炎弾</button><button>雷撃</button><button>風の盾</button></div>
+<span id="details"></span>
+<button id="continue">冒険に戻る</button>
+</div>
 </section>
-<nav><div id="pad"><button id="left">&#9666;</button><button id="right">&#9656;</button><b id="knob"></b></div>
+<nav><div id="pad"><button id="left">&#9666;</button><button id="right">&#9656;</button><b id="knob"></b><button id="descent" hidden>▼</button></div>
 <div id="actions"><button id="dash">回避</button><button id="magic">魔法</button><button id="attack">剣</button><button id="jump">JUMP</button></div></nav>
-<aside>移動 ← →　 ジャンプ ↑　 剣 Z　 魔法 X　 ダッシュ C</aside>
+<aside>移動 ← →　跳 ↑　降 ↓　剣 Z　魔法 X　回避 C　支度 Esc</aside>
 </main>
 <script>
 'use strict'
@@ -86,7 +174,9 @@ function resize(){
  else $('nav').style.removeProperty('--size')
  const width=Math.min(960,w-(wide?2*$('#pad').offsetWidth:0),space*1.8)
  $('section').style.width=width+'px'
- H=canvas.height=Math.max(200,Math.min(408,Math.floor(W*space/width)))
+ H=Math.max(200,Math.min(408,Math.floor(W*space/width)))
+ if(canvas.height!==H)canvas.height=H
+ if(p)paint()
 }
 const names=['骸骨騎士','森の魔女','石の巨人','黒騎士','灰のドラゴン']
 const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -147,7 +237,7 @@ function sprite(o,id,size,flip=false){
   // Copper hide and lapis wings. Coordinates are relative to the hind claws.
   const deep='#210e24',wine='#441129',red='#7f1f30',rust='#af3831',copper='#de5b3a'
   const peach='#ff9960',sand='#dda071',cream='#ffe1ab',boneTip='#fff5d1'
-  const flight=Math.sin(clock*4.3),roar=o.breath>0||o.prep
+  const flight=o.rest>0?.95:Math.sin(clock*4.3),roar=o.breath>0||o.prep
   const jaw=6+Math.round(2*Math.sin(clock*3)+wind*6+swing*6+(o.breath>0?9:0))
   function horn(x,y,u,v,w){
    const d=Math.hypot(u-x,v-y)||1,dx=(y-v)*w/d,dy=(u-x)*w/d
@@ -243,7 +333,7 @@ function sprite(o,id,size,flip=false){
   poly(red,-9,-34,1,-37,6,-20,20,-26,19,-22,6,-16,-3,-21)
   scaleAt(-2,-31,7);scaleAt(1,-25,5);line(copper,2,8,-19,19,-24)
   for(let i=0;i<3;i++)horn(17+i*3,-25+i,22+i*3,-20+i*2,2)
-  g.translate(reach,lift)
+  g.translate(24+reach,-51+lift+(o.rest>0?10:0));g.scale(.78,.78);g.translate(-24,51)
   // The skull pitches up as the lower jaw drops into the roar.
   const call=clamp(wind*1.6+(o.breath>0?1:0)+swing*.7,0,1)
   g.translate(33,-52);g.rotate(.18-call*.52);g.translate(-33,52)
@@ -285,9 +375,9 @@ function sprite(o,id,size,flip=false){
   horn(67,-62,67,-68,2)
   // Ice-blue eye set into a sharply sloping orbital ridge.
   poly(deep,28,-70,48,-66,61,-59,50,-54,39,-56,33,-61)
-  poly('#096692',35,-65,57,-59,48,-55,41,-58)
-  poly('#1edefd',39,-63,54,-59,46,-57,42,-58)
-  poly('#d9ffff',43,-62,53,-59,46,-58)
+  poly('#096692',40,-63,55,-59,48,-56,43,-58)
+  poly('#1edefd',42,-62,53,-59,46,-58,43,-58)
+  poly('#d9ffff',44,-61,52,-59,46,-59)
   line('#00778e',1,47,-61,46,-57)
   poly(rust,18,-73,41,-70,54,-66,62,-59,49,-63,37,-65)
   line(copper,2,27,-71,46,-68);line(peach,1,45,-69,58,-63)
@@ -392,7 +482,8 @@ function blade(x,y,a,length){
  for(let i=0;i<=length;i++){
   const u=x+i*ca,v=y+i*sa
   rect(u-2,v-2,4,4,'#172043')
-  rect(u-1,v-1,3,3,i<5?'#b26238':'#58ceff')
+  rect(u-1,v-1,3,3,i<5?'#b26238':gear.has(4)?'#ff583c':gear.has(0)?'#58ceff':'#ac8f71')
+  if((gear.has(0)||gear.has(4))&&i>5)rect(u-2,v,2,2,gear.has(4)?'#ffab35':'#15abff')
   rect(u,v,2,2,'#fffde1')
  }
  for(let j=-5;j<=5;j++)rect(x+5*ca-j*sa,y+5*sa+j*ca,2,2,'#ffbf49')
@@ -552,7 +643,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.lift)continue
+   if(s.lift||s.tower)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -582,6 +673,7 @@ function backdrop(){
  }
  belt(art.sky,.14);belt(art.middle,.49)
  rect(0,240-H,W,H,'#100e263d')
+ if(riseCam>42)return
  const water=stage===4
  rect(0,217,W,24,water?'#951b29':'#122646')
  for(let i=0;i<100;i++){
@@ -604,7 +696,7 @@ function scenery(){
  }
  g.drawImage(art.land,0,0)
  for(const s of blocks){
-  if(s.x>cam+W||s.x+s.w<cam||s.thin)continue
+  if(s.x>cam+W||s.x+s.w<cam||s.thin||s.tower)continue
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
   }
@@ -627,15 +719,105 @@ const routes=[
  [[255,0,59],[161,35,48],[171,0,39],[186,50,58],[169,22,48],[161,60,53],[156,16,60],[162,45,0],[146,0,0]]
 ]
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-let blocks,items,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,vital=0,loot=0,stageLoot=0
+let blocks,items,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,loot=0,stageLoot=0
+const gear=new Set(),relics=['蒼晶の剣','翼の兜','白銀の鎧','獅子の盾','竜炎の剣']
+const spells=['炎弾','雷撃','風の盾']
+let stock=[1,1],checkpoint,spell=0,tower,riseCam=0
+function defense(){return 2*gear.has(1)+4*gear.has(2)+3*gear.has(3)}
+function addTower(x){
+ const levels=4+stage,step=55,top=floor-step*levels
+ tower={x,levels,top,steps:[]}
+ const slab=(offset,y,w,thin=true)=>{
+  const s={x:x+offset,y,w,thin,tower:true}
+  blocks.push(s)
+  return s
+ }
+ slab(0,floor,340,false)
+ for(let j=1;j<=levels;j++){
+  const right=(levels-j)%2===0
+  const ledge=slab(right?239:134,floor-j*step,stage<2?100:89)
+  tower.steps.push(ledge)
+ }
+ // The reliquary branches left. The rampart blocks the lower path.
+ slab(0,top,174)
+ slab(340,top,97,false)
+ slab(437,floor,256,false)
+ items.push({x:x+66,y:top,relic:true,used:gear.has(stage)})
+ for(let j=1;j<levels;j++)slab(j%2?461:563,top+j*step,88)
+ if(stage>0)items.push({x:x+497,y:top+55,heal:true})
+ if(stage>1)enemies.push(enemy(x+607,top+110,2,22,26))
+ if(stage>2)enemies.push(enemy(x+178,floor-165,1,26,25))
+ return x+693
+}
+function drawTower(){
+ const {x,top,steps}=tower
+ if(cam+W<x||cam>x+693)return
+ const tint=['#76e4a4','#fbd481','#59efed','#cd96ff','#ff8356'][stage]
+ function label(str,xx,yy){
+  g.fillStyle=tint;g.font='bold 11px sans-serif';g.textAlign='center'
+  g.fillText(str,xx,yy)
+ }
+ g.save();g.translate(x,0)
+ for(const col of [9,110,337,426,666]){
+  rect(col,top-94,16,floor-top+94,'#130f25bd')
+  for(let j=top-94;j<floor;j+=24){
+   rect(col+1,j,13,22,'#362e4999');rect(col+1,j,2,22,'#b6a5df33')
+   rect(col-2,j,20,2,'#65516c88')
+  }
+ }
+ // Vault, carved arch, hanging standards and an illuminated plinth.
+ rect(0,top-100,133,100,'#171427')
+ for(let i=0;i<8;i++)for(let j=0;j<6;j++)rect(1+j*22,top-99+i*12,21,11,(i+j)%3?'#30273f':'#382d48')
+ for(let j=0;j<88;j++){
+  const w=Math.min(40,10+j)
+  rect(66-w,top-88+j,w*2,1,tint)
+  rect(68-w,top-88+j,w*2-4,1,'#100e24')
+ }
+ for(const u of [9,108]){
+  rect(u,top-82,15,68,'#772642')
+  rect(u+2,top-82,1,67,'#eaa04d')
+  for(let j=-6;j<=6;j++)rect(u+1+Math.abs(j),top-51+j,13-2*Math.abs(j),1,'#ffdc81')
+ }
+ rect(42,top-6,48,6,'#9b775e');rect(47,top-10,38,4,'#f6d78b')
+ if(!gear.has(stage)){
+  const y=top-34+Math.sin(clock*3)*3
+  disk(66,y,21,tint+'20')
+  label(relics[stage],66,top-63)
+  if(stage===0||stage===4)blade(55,y+10,-.87,31)
+  else stamp([null,helm,armor,buckler][stage],cloth,stage===3?58:51,y-7,2)
+  for(let i=0;i<11;i++)rect(47+i*4,top-12-(i*17+clock*18)%44,1,2,tint)
+ }else label('取得済み',66,top-38)
+ for(const s of blocks){
+  if(!s.tower)continue
+  const u=s.x-x,h=s.thin?11:245-s.y
+  rect(u,s.y,s.w,h,'#110e21')
+  for(let j=2;j<h;j+=11)for(let k=0;k<s.w;k+=19){
+   rect(u+k,s.y+j,Math.min(18,s.w-k),9,(j+k)%3?'#41374e':'#342d45')
+   rect(u+k,s.y+j,Math.min(16,s.w-k),1,'#695574')
+  }
+  rect(u,s.y,s.w,3,'#7e6558');rect(u,s.y,s.w,1,tint)
+  for(let k=5;k<s.w-3;k+=17)rect(u+k,s.y+4,3,2,tint)
+ }
+ for(let j=0;j<steps.length;j++){
+  const s=steps[j]
+  const u=s.x-x+s.w/2
+  label(j===steps.length-1?'← 装備室　　出口 →':'↑',u,s.y-14)
+ }
+ label('↑ 塔を登る',173,floor-15)
+ label('↓ 降りる',487,top-5)
+ label('出口 →',624,floor-17)
+ g.restore()
+}
+
 function enemy(x,y,id,hp,range){
  return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0,time:0,stride:0,swing:0,breath:0,rush:0}
 }
 function loadStage(){
- stageLoot=loot;traps=[];stageTime=0
+ stageLoot=loot;checkpoint=[...stock];traps=[];stageTime=0
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
  routes[stage].forEach(([w,rise,gap],i)=>{
+  if(i===[2,3,2,4,3][stage])x=addTower(x)
   const y=floor-rise
   blocks.push({x,y,w})
   if(i%2===0){
@@ -670,9 +852,9 @@ function loadStage(){
  boss.boss=true
  enemies.push(boss)
  p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,lean:0,grace:.09,lock:0,jump:0,
-    hp:100+vital,mp:100,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
-    buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
- art=landscape()
+    hp:100,mp:100,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
+    shield:0,arcs:[],rest:0,buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
+ art=landscape();riseCam=0
 }
 let stick=null,lastTap=null
 // Only a fresh directional input can trigger a dodge. Never count held frames.
@@ -696,7 +878,7 @@ function moveStick(e){
 }
 function centerStick(){pointers.delete(stick);stick=null;$('#knob').style.transform=''}
 const pointers=new Map(),keys=new Set()
-const bindings={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump',KeyZ:'attack',KeyX:'magic',KeyC:'dash'}
+const bindings={ArrowDown:'descent',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump',KeyZ:'attack',KeyX:'magic',KeyC:'dash'}
 const down=id=>keys.has(id)||[...pointers.values()].includes(id)
 function cancelAll(){
  lastTap=null;pointers.clear();keys.clear();centerStick()
@@ -704,6 +886,10 @@ function cancelAll(){
  p.charge=null;p.jump=0;p.buffer=[]
 }
 function action(id,direction=0){
+ if(id==='descent'&&p.on){
+  const ledge=blocks.find(s=>s.thin&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+  if(ledge){p.on=false;p.grace=0;p.y+=3;p.vy=60}
+ }
  if(id==='jump')p.jump=.14
  if(id==='attack'&&p.buffer.length<3)p.buffer.push(.40+.25*p.buffer.length)
  if(id==='magic'&&p.charge===null)p.charge=performance.now()
@@ -728,14 +914,25 @@ function release(id,cancelled=false){
  if(cancelled||mode!=='play')return
  if(p.mp<cost){notice('MP不足');return}
  p.mp-=cost;p.release=.18
+ if(spell===2){p.shield=[2,4,7][tier];return}
+ if(spell===1){
+  const targets=enemies.filter(o=>o.hp>0&&(!o.boss||locked)&&Math.abs(o.x-p.x)<205&&Math.abs(o.y-p.y)<126)
+   .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,tier+1)
+  if(!targets.length)p.arcs.push({x:p.x+p.dir*65,y:p.y,t:.25})
+  for(const o of targets){
+   p.arcs.push({x:o.x,y:o.y,t:.25})
+   strike(o,[12,32,65][tier],Math.sign(o.x-p.x))
+  }
+  return
+ }
  shots.push({x:p.x+11*p.dir,y:p.y-17,vx:p.dir*285,vy:0,r:[5,10,18][tier],
-  dmg:[15,38,84][tier]+power,through:tier===2,hits:new Set()})
+  dmg:[15,38,84][tier],through:tier===2,hits:new Set()})
 }
 for(const el of document.querySelectorAll('nav button')){
  el.onpointerdown=e=>{
   e.preventDefault()
   if(mode!=='play')return
-  if(el.parentElement.id==='pad'){
+  if(el.parentElement.id==='pad'&&el.id!=='descent'){
    centerStick()
    stick=e.pointerId
    if(e.isTrusted)el.setPointerCapture(stick)
@@ -791,33 +988,61 @@ onpagehide=onpageshow=resetInput
 function menu(state,title,note,label){
  cancelAll();mode=state
  $('article').hidden=false
+ $('#crest').style.display='none';$('h1').parentElement.hidden=false
  $('h1').textContent=title
  $('#subtitle').textContent='◆ '+areas[stage]+' ◆'
  $('#note').textContent=note;$('#start').textContent=label
- $('#choice').hidden=state!=='level'
+ $('#kit').hidden=true
  $('#hint').textContent='魔法　通常 5 MP ・ 1秒 15 MP ・ 2.5秒 30 MP'
+ $('#revisit').hidden=!['level','win'].includes(state)||gear.has(stage)
 }
-function resume(){mode='play';$('article').hidden=true;last=performance.now()}
+function resume(){
+ mode='play';$('article').hidden=true;$('#kit').hidden=true
+ last=performance.now()
+}
+function showKit(){
+ const names=relics.filter((_,i)=>gear.has(i)&&!(i===0&&gear.has(4)))
+ $('#gear').textContent=(names.join('・')||'冒険者の服')+'　攻+'+power+' 防+'+defense()
+ for(const [i,stat] of ['hp','mp'].entries()){
+  const el=i?$('#useMP'):$('#useHP')
+  el.textContent=stat.toUpperCase()+' '+Math.ceil(p[stat])+'　全快 ×'+stock[i]
+  el.disabled=!stock[i]||p[stat]>=100
+  el.onclick=()=>{
+   if(mode!=='pause'||!stock[i]||p[stat]>=100)return
+   stock[i]--;p[stat]=100;showKit()
+  }
+ }
+ document.querySelectorAll('#spells button').forEach((el,i)=>{
+  el.classList.toggle('chosen',spell===i)
+  el.setAttribute('aria-pressed',spell===i)
+  el.onclick=()=>{spell=i;showKit()}
+ })
+ $('#details').textContent=['前方に発射。最大で貫通','近くの敵に落雷。最大3体','被ダメージを防ぐ。2 / 4 / 7秒'][spell]+'　MP 5 / 15 / 30'
+}
 function pause(){
- if(mode==='play')menu('pause','一時停止','壁に触れてジャンプで壁蹴り','再開')
- else if(mode==='pause')resume()
+ if(mode==='play'){
+  cancelAll();mode='pause';$('#kit').hidden=false;showKit()
+ }else if(mode==='pause')resume()
 }
 $('#pause').onclick=pause
+$('#continue').onclick=resume
 $('#start').onclick=()=>{
  if(mode==='pause')return resume()
- if(mode==='level'){stage++;power+=4}
- if(mode==='win'){stage=power=vital=loot=0}
- if(mode==='dead')loot=stageLoot
+ if(mode==='level')stage++
+ if(mode==='win'){stage=power=loot=spell=0;gear.clear();stock=[1,1]}
+ if(mode==='dead'){loot=stageLoot;stock=[...checkpoint]}
  if(mode!=='title')loadStage()
  resume()
 }
-$('#choice').onclick=()=>{stage++;vital+=25;loadStage();resume()}
+$('#revisit').onclick=()=>{loot=stageLoot;loadStage();resume()}
+
 function notice(text){p.notice=text;p.noticeTime=1.1}
 function spark(x,y,color,text=''){
  fx.push({x,y,color,text,life:.52})
 }
 function hurt(n){
- if(p.inv>0)return
+ if(p.inv>0||p.shield>0)return
+ n=Math.max(1,n-defense())
  p.hp-=n;p.inv=1;p.hurt=.18
  spark(p.x,p.y-38,'#ff745c',n)
 }
@@ -825,7 +1050,7 @@ function strike(o,n,dir){
  o.hp-=n;o.kick=dir*(o.boss?75:147);o.flash=.12
  freeze=.044
  spark(o.x,o.y-32,'#fff299',n)
- if(o.hp<=0)p.mp=Math.min(100,p.mp+8)
+
 }
 function motion(dt){
  const left=locked?gate+10:10
@@ -854,6 +1079,8 @@ function motion(dt){
   p.on=true;p.y=s.y;p.vy=0;p.grace=.09;p.airDash=true
   if(!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,s.y]
  }
+ const target=Math.max(0,240-H+Math.min(158,H*.50)-p.y)
+ riseCam=Math.max(0,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
  if(p.on)p.walk+=Math.abs(p.x-ox)*.111
  p.lean+=(clamp(p.vx/160,-1,1)-p.lean)*Math.min(1,dt*15)
  if(p.y>245){
@@ -936,6 +1163,7 @@ function aimed(o,speed,angle=0){
  bolt(o.x,o.y-21,Math.cos(a)*speed,Math.sin(a)*speed)
 }
 function bossAI(o,dt,dir){
+ if(o.rest>0){o.rest-=dt;o.y=floor;o.kick=0;return}
  const angry=o.hp<o.max*.5
  const list=patterns[stage],move=list[o.phase%list.length]
  const wind=.57
@@ -960,7 +1188,7 @@ function bossAI(o,dt,dir){
     for(let i=-1;i<=1;i++)bolt(o.target+i*46,30,0,207,7)
     break
    case '跳躍震撃':case '急降下':
-    o.leap=.62;o.from=o.x;break
+    o.leap=.62;o.from=o.x;o.startHeight=floor-o.y;break
    case '流星雨':case '落石':
     for(let j=-2;j<=2;j++)bolt(o.target+j*54,26,0,151+Math.abs(j)*24,9)
     break
@@ -975,10 +1203,11 @@ function bossAI(o,dt,dir){
   o.leap=Math.max(0,o.leap-dt)
   const t=1-o.leap/.62
   o.x=o.from+(o.target-o.from)*t
-  o.y=floor-4*t*(1-t)*(stage===2?78:55)-(stage===4?42*(1-t):0)
+  o.y=floor-4*t*(1-t)*(stage===2?78:55)-o.startHeight*(1-t)
   if(!o.leap){
    for(const sign of [-1,1])bolt(o.x,186,sign*159,0,9)
    o.swing=.26
+   if(stage===4){o.rest=1.55;o.wait=2.68;o.kick=0;notice('着地！ 反撃のチャンス')}
   }
  }else if(o.rush>0){
   o.rush-=dt;o.x+=dt*o.dir*(stage===0?306:472)
@@ -989,7 +1218,10 @@ function bossAI(o,dt,dir){
    o.x+=dt*dir*walk*[39,62,32,84,58][stage]
   }
   if(stage===1)o.y=floor-17-14*Math.sin(o.time*3)
-  if(stage===4)o.y=floor-41-22*Math.cos(o.time*2.8)
+  if(stage===4){
+   const target=move==='急降下'?52:0
+   o.y+=clamp(floor-target-o.y,-dt*85,dt*85)
+  }
  }
  if(o.breath>0){
   o.breath-=dt;o.pulse-=dt
@@ -1019,7 +1251,7 @@ function monsters(dt){
   }
   o.stride+=Math.abs(o.x-old)*.13
   o.kick*=Math.exp(-12*dt)
-  if(Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.boss?14+stage*2:7+stage)
+  if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.boss?14+stage*2:7+stage)
  }
 
  shots=shots.filter(s=>{
@@ -1032,7 +1264,7 @@ function monsters(dt){
     if(!s.through)return false
    }
   }else if(touches(p)){hurt(14);return false}
-  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>0
+  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>tower.top-180
  })
 }
 function update(dt){
@@ -1040,19 +1272,31 @@ function update(dt){
  for(const k of ['jump','lock','grace','dash','cool','inv','hurt','chain','cut','release','noticeTime'])p[k]-=dt
  p.buffer=p.buffer.map(t=>t-dt).filter(t=>t>0)
  fx=fx.filter(f=>(f.life-=dt)>0)
- p.mp=Math.min(100,p.mp+dt*2)
+ p.shield=Math.max(0,p.shield-dt)
+ p.arcs=p.arcs.filter(a=>(a.t-=dt)>0)
  mechanisms(dt);motion(dt);sword();monsters(dt)
  for(const i of items){
   if(i.used||Math.abs(i.x-p.x)>16||Math.abs(i.y-p.y)>17)continue
-  if(i.heal&&p.hp>=100+vital)continue
+  if(i.relic){
+   if(!gear.has(stage)){
+    gear.add(stage);power=gear.has(0)?10:0
+    if(gear.has(4))power+=9
+    notice(relics[stage]+' 入手！');p.noticeTime=2.1
+   }
+   i.used=true;continue
+  }
+  const slot=i.chest?1:0
+  if(stock[slot]>=3)continue
   i.used=true
-  if(i.chest){loot++;p.mp=Math.min(100,p.mp+30);notice('宝箱 ◆  魔力 +30')}
-  else{p.hp=Math.min(100+vital,p.hp+30);notice('回復 +30 HP')}
+  stock[slot]++
+  if(i.chest)loot++
+  notice((slot?'MP':'HP')+' ボトル　'+stock[slot]+'/3')
+
  }
- if(p.hp<=0)menu('dead','力尽きた','宝箱で魔力、赤い薬で体力を回復','再挑戦')
+ if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
  else if(boss.hp<=0){
-  if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 宝箱 '+loot+' 個','もう一度')
-  else menu('level','討伐成功','全回復！ 次のステージに向けて強化','攻撃 +4')
+  if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
+  else menu('level','討伐成功',gear.has(stage)?relics[stage]+' を装備中':'塔に未発見の装備あり','次のステージへ')
  }
 }
 function joint(x,y,kx,ky,ex,ey,color,w){
@@ -1066,6 +1310,25 @@ function joint(x,y,kx,ky,ex,ey,color,w){
  }
  rect(kx-2,ky-2,4,2,'#ffe3a4')
 }
+const tunic=['...aiiiiiaaa...','..ajjjhhjjja...','.ajiiijjjiiia..','.aiiaijjjiaia..','..aaaiiiiiaa...','...aihhhhiia...','...abbhhbba....','...aibaaabia...']
+const helm=['......gggf.....','.....ggff......','....aeeedca....','...aedddccca...','..acchhhhccca..','..accaa....ca..','..aca......ca..']
+const buckler=['..ahhha..','.ahdddha.','ahclllcha','ahhlkllha','achhhchha','.aclllha.','..achda..','...aha...','....a....']
+function castEffects(){
+ if(p.shield>0){
+  disk(p.x,p.y-18,25,'#62ffcf28')
+  for(let i=0;i<60;i++){
+   const a=clock*4+i*.105
+   if(i%15<11)rect(p.x+25*Math.cos(a),p.y-18+25*Math.sin(a),2,2,i%15<4?'#d7fffa':'#45ffd5')
+  }
+ }
+ for(const a of p.arcs){
+  g.beginPath();g.moveTo(a.x,a.y-240)
+  for(let j=15;j>0;j--)g.lineTo(a.x+Math.sin(j*9+clock*62)*8,a.y-15-j*14)
+  g.lineTo(a.x,a.y-12);g.strokeStyle='#8d5cff';g.lineWidth=6;g.stroke()
+  g.strokeStyle='#ffffeb';g.lineWidth=2;g.stroke()
+ }
+}
+
 function hero(){
  const attack=p.cut>0,dir=attack?p.swing:p.dir
  const step=!p.on?4:p.dash>0?6:Math.sin(p.walk)*5
@@ -1092,8 +1355,10 @@ function hero(){
   rect(-9-drift,yy,12,4,'#7c1837');rect(-9-drift,yy,6,2,'#e33642')
   rect(-9-drift,yy,2,1,'#ff9963')
  }
- stamp(armor,cloth,-15,-12,2)
+ stamp(gear.has(2)?armor:tunic,cloth,-15,-12,2)
  stamp(faces[0],cloth,-15,-26,2)
+ if(gear.has(1))stamp(helm,cloth,-15,-31,2)
+ if(gear.has(3))stamp(buckler,cloth,-21,-12,2)
  if(attack){
   const t=progress*progress*(3-2*progress)
   const angle=p.style==='rush'?-.42+t*.62:p.combo===3?(t-.5)*7:p.style==='air'?-1.3+3.3*t:(p.combo===2?-1:1)*(t-.5)*3.7
@@ -1110,11 +1375,12 @@ function hero(){
   blade(handX,handY,angle,r-13)
  }else if(p.release>0||p.charge!==null){
   rect(8,-8,12,7,'#727fb2');rect(17,-8,6,6,'#ffdb86')
- }else blade(10,1,p.wall&&!p.on?-1.6:-.93,22)
+ }else blade(10,1,p.wall&&!p.on?-1.6:-.93,gear.has(0)||gear.has(4)?26:17)
  if(p.hurt>0)disk(0,-6,15,'#ff524566')
  g.restore()
+ castEffects()
  if(p.charge!==null){
-  const n=chargeLevel(),color=['#81eaff','#6dffde','#ffe78d'][n]
+  const n=chargeLevel(),color=['#ff8a3c','#bcafff','#60ffe1'][spell]
   disk(p.x,p.y-18,20+n*5,['#43bbff22','#48ffdd3b','#ffe47255'][n])
   for(let i=0;i<8+n*7;i++){
    const a=clock*3+i*2.4,r=39-((clock*43+i*13)%36)
@@ -1127,10 +1393,14 @@ function treasures(){
  for(const i of items){
   if(i.x<cam-20||i.x>cam+380||i.used&&!i.chest)continue
   const x=i.x,y=i.y
+  if(i.relic)continue
   if(i.chest){
    stamp(['.aaaaaaaaaa.','abbbbbbbbbba','acdcccccddca','abdbbbbbbdba','abbbbbbbbbba','accccddcccca','aedeedd.edea','aedeedddedea','acccccccccca','aaaaaaaaaaaa'],
     {a:'#22132c',b:i.used?'#160e27':'#c24132',c:'#db8937',d:'#fff1a1',e:'#7a302d'},x-12,y-20,2)
-   if(!i.used)rect(x-1,y-12,3,5,'#fff79c')
+   if(!i.used){
+    rect(x-1,y-12,3,5,'#fff79c')
+    disk(x,y-27,4,'#3ec4ff');rect(x-1,y-29,2,3,'white')
+   }
   }else{
    const h=y-14+Math.sin(clock*4)*2
    disk(x,h,10,'#ff4e6844')
@@ -1140,13 +1410,15 @@ function treasures(){
  }
 }
 function paint(){
- g.save();g.translate(0,H-240+Math.max(0,Math.round(240-H+57-p.y)))
+ g.save();g.translate(0,H-240)
  backdrop()
- g.translate(-Math.round(cam),0);scenery();drawTraps();treasures()
+ g.translate(0,Math.round(riseCam))
+ g.translate(-Math.round(cam),0);scenery();drawTower();drawTraps();treasures()
  for(const o of enemies){
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
   const scale=o.boss?(stage===4?4:3):2
   sprite({...o,y:o.y-9},o.id,scale,o.x>p.x)
+  if(o.rest>0){g.fillStyle='#fff4ac';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('隙あり',o.x,o.y-104)}
   if(o.boss&&locked&&o.prep){
    const move=patterns[stage][o.phase%patterns[stage].length]
    const x=['落石','流星雨','転移雷','跳躍震撃','急降下'].includes(move)?o.target:o.x
@@ -1160,11 +1432,11 @@ function paint(){
  }
  hero()
  if(mode==='title'){
-  const y=128-Math.round(H*.27+Math.sin(clock*2)*4)
-  sprite({x:187,y},5,Math.floor(H/90)+1,true)
+  const y=240-H*.34+Math.sin(clock*2)*4
+  sprite({x:187,y},5,H/115,true)
  }
  for(const s of shots){
-  const c=!s.dmg?'#ff542a':s.through?'#ffc541':'#37caff'
+  const c=!s.dmg?'#eb394a':s.through?'#ffc541':'#ff762e'
   for(let j=4;j>=0;j--)disk(s.x-j*s.vx*.025,s.y-j*s.vy*.025,Math.ceil(s.r*(1-j*.14)),c+'77')
   disk(s.x,s.y,s.r,c);disk(s.x,s.y,Math.ceil(s.r*.69),'#fffed4')
  }
@@ -1184,16 +1456,17 @@ function paint(){
   }
  }
  const text=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val}
- text('#stats','Lv.'+(stage+1)+'  HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
- text('#zone',locked?names[stage]+' '+Math.max(0,boss.hp):'0'+(stage+1)+'  '+areas[stage]+'  ◆ '+loot)
- $('#hp').style.width=Math.max(0,p.hp/(100+vital)*100)+'%'
+ $('#descent').hidden=mode!=='play'||!p.on||!blocks.some(s=>s.thin&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+ text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
+ text('#zone',locked?names[stage]+' '+Math.max(0,boss.hp):areas[stage]+'　HP薬'+stock[0]+' MP薬'+stock[1])
+ $('#hp').style.width=Math.max(0,p.hp/(100)*100)+'%'
  $('#mp').style.width=Math.floor(p.mp)+'%'
  $('#dash').classList.toggle('cool',p.cool>0)
  const tier=p.charge===null?-1:chargeLevel()
  $('#magic').classList.toggle('charged',tier>0)
  const fill=tier<0?0:Math.min(100,(performance.now()-p.charge)/25)
  $('#magic').style.backgroundImage=tier<0?'':'radial-gradient(closest-side,#284886 86%,transparent 88%),conic-gradient('+(tier===2?'#ffe171':'#7dffff')+' '+fill+'%,#172443 0)'
- text('#magic',tier<0?'魔法':['5 MP','15 MP','MAX'][tier])
+ text('#magic',tier<0?spells[spell]:['5 MP','15 MP','MAX'][tier])
 }
 function frame(now){
  let dt=Math.min(.08,Math.max(0,(now-last)/1000))
@@ -1207,7 +1480,7 @@ function frame(now){
  }
  paint();requestAnimationFrame(frame)
 }
-resize();loadStage()
+resize();loadStage();paint()
 new ResizeObserver(resize).observe($('main'))
 requestAnimationFrame(frame)
 </script>
