@@ -14,13 +14,23 @@
    resume()
    check(new Set(doors.map(d=>d.kind)).size===3,'missing room')
    for(const d of doors){
-    p.x=d.x;p.y=d.y;p.on=true
+    if(d.kind===2){
+     p.x=keep.x+134;p.y=keepY(134);p.on=true;p.inv=3
+     keys.add('right')
+     for(let tick=0;tick<190;tick++)update(1/120)
+     cancelAll()
+     paint()
+     check(!vaultButton.hidden&&vaultButton.textContent.includes(relics[stage]),'visible entrance')
+    }else{
+     p.x=d.x;p.y=d.y;p.on=true
+    }
     if(d.kind<2){
      p.x+=16
      update(.005);update(.005)
      check(d.taken&&stock[d.kind]===1,'outside pickup')
     }
-    action('descent')
+    if(d.kind===2)vaultButton.click()
+    else action('descent')
     check(room===d,'entry')
     update(.005)
     check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===1),'locked reward')

@@ -146,11 +146,17 @@ footer{width:100%;gap:1.4cqw;line-height:1.4}
  #party strong{top:3%;font-size:4cqw}
 }
 #zone{white-space:pre-line}
+#vault{position:absolute;transform:translateX(-50%);z-index:3;white-space:nowrap;min-height:44px;
+ font:bold clamp(12px,3.3cqw,17px) serif;color:#fff0bb;background:linear-gradient(#743625,#36192a 50%,#200e1c);
+ border:1px solid #ffdd88;box-shadow:0 0 12px #ffae3477,inset 0 0 0 3px #2a1320,inset 0 0 0 4px #9c6b42;
+ padding:8px 14px;border-radius:14px 3px;text-shadow:0 1px #210d12}
+#vault:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-9px;border:7px solid transparent;border-top-color:#ffdb86;border-bottom:0}
 </style>
 <main>
 <section>
 <header><div id="bars"><span id="stats"></span><i><b id="hp"></b></i><i><b id="mp"></b></i></div><div id="zone"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
 <canvas width="360" height="240"></canvas>
+<button id="vault" hidden></button>
 <article><svg id="crest" viewBox="0 0 720 310" role="img" aria-label="Crown of Ashes 灰の王冠 竜骸の継承者" xmlns="http://www.w3.org/2000/svg">
 <defs>
  <linearGradient id="metal" x2="0%" y2="100%">
@@ -251,7 +257,7 @@ function disk(x,y,r,c,scale=1){
 // Rectangles include the foot pivot so different poses stay on the same ground line.
 const champions=new Image(),foes=new Image()
 champions.onload=()=>{if(mode==='choose')selectHero()}
-champions.src='champions.webp';foes.src='foes.webp'
+champions.src='armed.webp';foes.src='foes.webp'
 const foeFrames=[
  [[14,10,286,313,148],[350,10,280,310,499],[689,45,397,272,838]],
  [[24,334,277,345,155],[333,334,329,328,511],[662,359,424,316,852]],
@@ -277,10 +283,15 @@ function paintedEnemy(o,id,flip){
  }
  g.restore()
 }
+// The weapon and fingers are painted together. Each frame has a foot and crown pivot.
 const poses=[
- // source left, width, body pivot, glove x, distance above soles, crown x, crown height
- [42,260,207,265,137,207,299],[400,299,554,675,176,621,266],
- [801,257,955,1025,186,977,307],[1178,342,1340,1490,190,1382,273]
+ [38,315,207,207,299],[369,395,554,621,266],
+ [779,344,955,977,307],[1146,390,1340,1382,273]
+]
+const weaponTips=[
+ [[217,280],[380,209],[794,209],[1161,219]],
+ [[291,391],[714,405],[1062,379],[1498,393]],
+ [[307,734],[724,760],[1080,745],[1500,765]]
 ]
 const techniques=new Image()
 techniques.src='techniques.webp'
@@ -292,7 +303,7 @@ const keyframes=[
 ]
 function techniquePose(t){
  const cast=p.charge!==null,release=p.release>0
- if(p.cut<=0&&!cast&&!release&&!(!p.on||job===2&&Math.abs(p.vx)>2))return false
+ if(p.cut<=0&&!cast&&!release&&p.on&&!(job===2&&Math.abs(p.vx)>2))return false
  let k=0
  if(!job){
   const order=p.combo===2?[2,1,3]:p.combo===3?[3,0,1,2]:[0,1,2]
@@ -343,7 +354,7 @@ function paintedHero(progress){
  const cycle=job===1?[2,1,2,0,1]:[1,2,1,0]
  const frame=striking&&progress<.8?3:p.dash>0?1:!p.on?(p.vy>0?1:2):
   Math.abs(p.vx)>2?cycle[Math.floor(p.walk*(job===1?1.16:.88))%cycle.length]:0
- const [sx,w,center,hand,hx,crown,cy]=poses[frame]
+ const [sx,w,center,crown,cy]=poses[frame]
  const top=[0,337,682][job],bottom=[[324,319,324,322],[668,651,667,667],[1021,1013,1020,1020]][job][frame]
  const scale=.153,breath=frame?0:Math.sin(clock*3)*.85
  const px=x=>Math.round((x-center)*scale),py=h=>Math.round(-h*scale-breath)
@@ -352,7 +363,7 @@ function paintedHero(progress){
  if(p.hurt>0)g.rotate(-.15)
  if(p.dash>0)g.rotate(.13)
  g.drawImage(champions,sx,top,w,bottom-top,px(sx),-height,Math.round(w*scale),height)
- const x=px(hand),y=py(hx)
+ const y=py(137)
  if(gear.has(1)){
   g.save();g.translate(px(crown),py(cy)+7);g.scale(.68,.68)
   if(job===1)g.translate(0,4)
@@ -363,25 +374,16 @@ function paintedHero(progress){
   stamp(['..aeea..','.aeddda.','aedcccda','ahhkchha','.aaeeaa.'],job?{...cloth,c:job===1?'#148667':'#7046b2'}:cloth,u-6,v,1.4)
  }
  if(gear.has(3)){
-  if(!job)stamp(buckler,cloth,-16,y-6,1.7)
+  if(!job)stamp(buckler,cloth,frame?7:4,y-7,1.6)
   else if(job===1){
    const u=[5,-16,-6,16][frame]
    stamp(['.heh..','hkkha.','.heehh','..aaaa'],cloth,u-3,-7,1.3)
   }else for(let k=0;k<15;k++)rect(-7-k,y+Math.sin(clock*6+k*.3)*2+k*.55,2,2,k%4?'#9049cd':'#ffe888')
  }
- if(job)weapon(x,y,striking?Math.sin(progress*Math.PI)||1:0)
- else{
-  const t=clamp((progress-.14)/.62,0,1),s=t*t*(3-2*t)
-  const rush=p.style==='rush',reverse=p.combo===2,spin=p.combo===3
-  const start=rush?-.45:reverse?1.07:spin?-4.65:-1.83
-  const arc=rush?.62:reverse?-2.7:spin?6.6:2.62
-  const angle=striking?start+arc*s:frame?-.24:-.82
-  const length=striking?29:gear.has(4)||gear.has(0)?26:21
-  if(striking&&s<1)for(let j=0;j<26&&j<s*80;j++){
-   const a=angle-arc*j/80
-   for(let k=0;k<5-j/6;k++)rect(x+(length-k)*Math.cos(a),y+(length-k)*Math.sin(a),2,2,k<1?'#fffec4':spin?'#ff9b52b0':'#60eaffac')
-  }
-  blade(x,y,angle,length)
+ if(gear.has(0)||gear.has(4)){
+  const [tx,ty]=weaponTips[job][frame]
+  const u=px(tx),v=py(bottom-ty),color=gear.has(4)?'#ff8148':'#62efff'
+  disk(u,v,4,color+'44');rect(u-1,v-1,2,2,color)
  }
  if(p.hurt>0)disk(0,-21,17,'#ff524566')
 }
@@ -839,7 +841,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.interior||s.lift||s.tower||s.ferry||s.rail)continue
+   if(s.interior||s.lift||s.ferry||s.rail)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -933,7 +935,7 @@ function scenery(){
  }
  g.drawImage(art.land,0,0)
  for(const s of blocks){
-  if(s.x>cam+W||s.x+s.w<cam||s.thin||s.tower)continue
+  if(s.interior||s.x>cam+W||s.x+s.w<cam||s.thin)continue
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
   }
@@ -1184,7 +1186,7 @@ function stairY(u){
  return floor-4*Math.floor((n+east)/8)
 }
 function addAbbey(x){
- abbey={x,y:floor,w:960,interior:true}
+ abbey={x,y:floor,w:960,interior:true,surface:stairY}
  blocks.push(abbey)
  const balconies=[
   [[345,139,92],[530,129,99]],
@@ -1274,15 +1276,20 @@ canvas.addEventListener('pointerdown',e=>{
  const b=canvas.getBoundingClientRect()
  const x=(e.clientX-b.left)*W/b.width+Math.round(cam)
  const y=(e.clientY-b.top)*H/b.height+240-H-Math.round(riseCam)
- const d=room?room:doors.find(d=>Math.abs(x-d.x)<32&&y>=d.y-67&&y<=d.y+8)
+ const d=room||doors.find(d=>Math.abs(x-d.x)<(d.kind===2?50:32)&&y>=d.y-(d.kind===2?130:67)&&y<=d.y+8)
  if(!d)return
  const dx=room?25:d.x,dy=room?floor:d.y
+ if(!room&&d.kind===2){
+  if(d.used)return notice('取得済み')
+  if(Math.abs(p.x-d.x)<=104)return doorway(d)
+  return notice('扉のそばへ')
+ }
  if(Math.abs(x-dx)>32||y<dy-67||y>dy+8)return
  if(!room&&d.used){notice(d.pending?'満杯 ・ 使用時に補充':'取得済み');return}
  if(Math.abs(p.x-dx)>50||Math.abs(p.y-dy)>29){notice('扉のそばへ');return}
  e.preventDefault();doorway(d)
 })
-const nearby=()=>p.on&&(room?(p.x<48?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=32&&Math.abs(p.y-d.y)<3))
+const nearby=()=>p.on&&(room?(p.x<48?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=(d.kind===2?68:32)&&Math.abs(p.y-d.y)<3))
 function doorway(d){
  cancelAll();shots=[];fx=[];p.award=p.cut=p.dash=p.vx=p.vy=p.lock=p.noticeTime=0;p.on=true;p.inv=.7
  if(room){
@@ -1295,7 +1302,8 @@ function doorway(d){
  room=d;cam=riseCam=0;p.x=42;p.y=floor;p.dir=1
  blocks=[{x:0,y:floor,w:W}]
  const vault=d.kind===2
- if(!vault)blocks.push({x:105,y:144,w:78,thin:true},{x:230,y:91,w:100,thin:true})
+ if(vault)blocks.push({x:0,y:125,w:81,thin:true},{x:279,y:125,w:81,thin:true})
+ else blocks.push({x:105,y:144,w:78,thin:true},{x:230,y:91,w:100,thin:true})
  if(!d.foes){
   const guard=enemy(226,floor,vault?4:1,vault?98+stage*24:38+stage*6,110)
   guard.guardian=vault
@@ -1342,6 +1350,20 @@ function arch(x,y,color){
  disk(x,y-51,4,color);disk(x,y-52,2,'#fff9df')
 }
 function hall(){
+ if(room.kind===2&&sanctuary.complete&&sanctuary.naturalWidth){
+  rect(0,-240,W,500,'#0d0913')
+  g.drawImage(sanctuary,690,0,792,724,0,-133,W,329)
+  rect(0,-133,W,329,'#2d111a64')
+  for(const s of blocks)masonry(s.x,s.y,s.w)
+  for(const u of [0,283]){
+   rect(u,-155,77,166,'#100d18')
+   for(let j=0;j<22;j++)rect(u+j,11+j,77-j*2,1,'#100d18')
+  }
+  for(let j=0;j<42;j++)rect((j*37+clock*8)%360,196-(j*29+clock*17)%230,1,2,'#ffdfa9')
+  arch(25,floor,'#a3f8d4')
+  return
+ }
+
  const hue=['#f36f92','#63dafa','#ffcf74'][room.kind]
  // Luminous lancet windows and tracery behind the vault.
  for(let x=60;x<W;x+=80){
@@ -1406,7 +1428,7 @@ function hall(){
 function garden(){
  const hue=['#9affaa','#ffca72','#75edff','#ddabff','#ff855a'][stage]
  for(const s of blocks){
-  if(s.interior||s.x>cam+W||s.x+s.w<cam||s.tower)continue
+  if(s.interior||s.x>cam+W||s.x+s.w<cam)continue
   for(let j=10;j<s.w-7;j+=27){
    const x=s.x+j,y=s.y,seed=Math.floor(x*17)%13
    if(stage===0||stage===1){
@@ -1431,13 +1453,12 @@ function garden(){
   disk(x,y,3,hue+'24');rect(x,y,1,1,hue)
  }
  for(const d of doors){
-  if(d.x<cam-32||d.x>cam+W+32)continue
-  arch(d.x,d.y,d.used?'#766379':['#ff7296','#69dfff','#ffcd64'][d.kind])
+  if(d.kind===2||d.x<cam-32||d.x>cam+W+32)continue
+  arch(d.x,d.y,d.used?'#766379':['#ff7296','#69dfff'][d.kind])
   if(d.used){
    stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#8effcd'},d.x-7,d.y-27,2)
   }else{
-   if(d.kind===2)insignia(d.x,d.y-23)
-   else if(!d.taken){
+   if(!d.taken){
     const yy=d.y-28+Math.sin(clock*4)*2
     disk(d.x,yy+7,12,d.kind?'#33ceff77':'#ff667777')
     stamp(['..ggg..','..eee..','..ehe..','.ehhhe.','eeohhhe','eohhhhe','.eeeee.'],{g:'#ffcb71',e:'#fff8e5',o:'#caffff',h:d.kind?'#298eff':'#ff245a'},d.x-7,yy,2)
@@ -1447,83 +1468,98 @@ function garden(){
   }
  }
 }
-let stock=[1,1],checkpoint,spell=0,tower,riseCam=0
+let stock=[1,1],checkpoint,spell=0,riseCam=0
 function defense(){return 2*gear.has(1)+4*gear.has(2)+3*gear.has(3)}
-function addTower(x){
- const levels=4+stage,step=55,top=floor-step*levels
- const [rx,level]=[[66,4],[626,3],[66,1],[66,5],[626,7]][stage]
- tower={x,levels,top,steps:[],rx,level,ry:floor-level*step}
- const slab=(offset,y,w,thin=true)=>{
-  const s={x:x+offset,y,w,thin,tower:true}
-  blocks.push(s)
-  return s
- }
- slab(0,floor,340,false)
- for(let j=1;j<=levels;j++){
-  const right=(levels-j)%2===0
-  const ledge=slab(right?239:134,floor-j*step,stage<2?100:89)
-  tower.steps.push(ledge)
- }
- // The reliquary branches left. The rampart blocks the lower path.
- if(rx===66)slab(0,tower.ry,174)
- else slab(554,tower.ry,139)
- if(level!==levels)slab(0,top,115)
- slab(340,top,97,false)
- slab(437,floor,256,false)
- doors.push({x:x+rx,y:tower.ry,kind:2,used:gear.has(stage)})
- for(let j=1;j<levels;j++)slab(j%2?461:563,top+j*step,88)
-
- if(stage>1&&tower.ry!==top+110)enemies.push(enemy(x+607,top+110,2,22,26))
- if(stage>2){const s=tower.steps[2];enemies.push(enemy(s.x+s.w/2,s.y,1,26,25))}
- return x+693
+const keepArt=new Image()
+keepArt.src='keep.webp'
+let keep
+// Raised side corridors descend to the door. Both balconies are optional.
+function keepY(u){
+ const edge=Math.min(u,864-u)
+ return floor-4*Math.floor(Math.max(0,Math.min(edge-24,330-edge,112))/8)
 }
-function drawTower(){
- const {x,top}=tower
- if(cam+W<x||cam>x+693)return
- const tint=['#76e4a4','#fbd481','#59efed','#cd96ff','#ff8356'][stage]
+function addKeep(x){
+ keep={x,y:floor,w:864,interior:true,surface:keepY}
+ blocks.push(keep)
+ const sides=[[-196,88,74],[108,88,88]]
+ for(const [offset,width,y] of sides){
+  const block={x:x+432+offset,y,w:width,thin:true,interior:true,balcony:true}
+  blocks.push(block)
+  if(stage>1)blocks.push({...block,x:block.x+(offset<0?-94:94),y:y-55,w:78})
+ }
+ const door={x:x+432,y:floor,kind:2,used:gear.has(stage)}
+ doors.push(door)
+ keep.door=door
+ enemies.push(enemy(x+176,keepY(176),stage>2?4:1,28+stage*5,29))
+ enemies.push(enemy(x+688,keepY(688),stage>1?3:1,30+stage*5,29))
+ return x+864
+}
+function masonry(x,y,w){
+ rect(x,y,w,10,'#170f19');rect(x,y,w,2,'#eba962')
+ for(let k=0;k<w-4;k+=9){
+  rect(x+k,y+3,8,4,'#674040')
+  rect(x+k+2,y+8,5,3,'#452634')
+  rect(x+k+3,y+11,3,2,'#2a1a25')
+ }
+}
+function drawKeep(){
+ const {x,door}=keep
+ if(cam+W<x||cam>x+864)return
  g.save();g.translate(x,0)
- for(const col of [9,110,337,426,666]){
-  rect(col,top-94,16,floor-top+94,'#130f25bd')
-  for(let y=top-68;y<floor;y+=110){
-   rect(col-5,y,26,3,'#986642')
-   rect(col+1,y+4,14,32,'#561631')
-   for(let k=-5;k<=5;k++)rect(col+3+Math.abs(k),y+19+k,11-Math.abs(k)*2,1,tint)
+ rect(0,-360,864,620,'#090710')
+ if(keepArt.complete&&keepArt.naturalWidth)g.drawImage(keepArt,0,-92,864,288)
+ else arch(432,floor,'#ffcf74')
+ // Mass of the cutaway ceiling, with a tall opening over the nave.
+ for(let j=0;j<864;j+=8){
+  const edge=Math.min(j+4,860-j)
+  const y=keepY(j+4)
+  const ceiling=8-Math.max(0,edge-190)*1.65
+  if(ceiling>-100){
+   rect(j,-100,8,100+ceiling,'#090710')
+   rect(j,ceiling,8,4,'#2d1d25')
   }
-  for(let j=top-94;j<floor;j+=24){
-   rect(col+1,j,13,22,'#362e4999');rect(col+1,j,2,22,'#b6a5df33')
-   rect(col-2,j,20,2,'#65516c88')
+  rect(j,y,8,254-y,'#0c0911')
+  rect(j,y,8,1,'#ffcf86')
+  rect(j,y+1,8,2,'#9c6750')
+  for(let k=0;k<3;k++)rect(j,y+4+6*k,7,5,['#4f3232','#32212a','#1c151e'][k])
+ }
+ for(const s of blocks)if(s.balcony)masonry(s.x-x,s.y,s.w)
+ for(const u of [370,494]){
+  disk(u,157,19+Math.round(Math.sin(clock*5+u)*2),'#ffac2919')
+  for(let i=0;i<9;i++)rect(u+Math.sin(clock*3+i)*3,165-(clock*19+i*7)%33,1,2,'#fff6ad')
+ }
+ if(!door.used){
+  // A physical brass escutcheon distinguishes the door seal from a pickup.
+  disk(432,148,21,'#261423');disk(432,148,20,'#bd8343')
+  disk(432,148,18,'#482735');disk(432,148,16,'#231927')
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4
+   disk(432+Math.cos(a)*19,148+Math.sin(a)*19,1,'#ffeba5')
   }
- }
- g.save();g.translate(tower.rx-66,tower.ry-top)
- // Vault, carved arch, hanging standards and an illuminated plinth.
- rect(0,top-100,133,100,'#171427')
- for(let i=0;i<8;i++)for(let j=0;j<6;j++)rect(1+j*22,top-99+i*12,21,11,(i+j)%3?'#30273f':'#382d48')
- for(let j=0;j<88;j++){
-  const w=Math.min(40,10+j)
-  rect(66-w,top-88+j,w*2,1,tint)
-  rect(68-w,top-88+j,w*2-4,1,'#100e24')
- }
- for(const u of [9,108]){
-  rect(u,top-82,15,68,'#772642')
-  rect(u+2,top-82,1,67,'#eaa04d')
-  for(let j=-6;j<=6;j++)rect(u+1+Math.abs(j),top-51+j,13-2*Math.abs(j),1,'#ffdc81')
- }
- rect(42,top-6,48,6,'#9b775e');rect(47,top-10,38,4,'#f6d78b')
- g.restore()
- for(const s of blocks){
-  if(!s.tower)continue
-  const u=s.x-x,h=s.thin?11:245-s.y
-  rect(u,s.y,s.w,h,'#110e21')
-  for(let j=2;j<h;j+=11)for(let k=0;k<s.w;k+=19){
-   rect(u+k,s.y+j,Math.min(18,s.w-k),9,(j+k)%3?'#41374e':'#342d45')
-   rect(u+k,s.y+j,Math.min(16,s.w-k),1,'#695574')
-  }
-  rect(u,s.y,s.w,3,'#7e6558');rect(u,s.y,s.w,1,tint)
-  for(let k=5;k<s.w-3;k+=17)rect(u+k,s.y+4,3,2,tint)
+  g.save();g.translate(432,148);g.scale(.86,.86)
+  insignia(stage%4===0&&job?9:0,stage%4===0&&job?-4:0)
+  g.restore()
+  for(let j=0;j<18;j++)rect(407+(j*17)%51,193-(clock*25+j*19)%76,1,2,'#ffe792')
+ }else{
+  stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#a6ffdb'},425,142,2)
  }
  g.restore()
 }
-
+const vaultButton=$('#vault')
+function vaultControl(){
+ const d=keep.door
+ const exit=room===d&&d.used
+ const show=mode==='play'&&(exit||(!room&&!d.used&&Math.abs(p.x-d.x)<=104))
+ vaultButton.hidden=!show
+ if(!show)return
+ const label=exit?'回廊へ戻る':relics[stage]+'の間に入る'
+ if(vaultButton.textContent!==label)vaultButton.textContent=label
+ vaultButton.style.left=(exit?50:clamp((d.x-Math.round(cam))*100/W,30,70))+'%'
+ vaultButton.style.bottom=clamp((240-floor+87-Math.round(riseCam))*100/W,21,43)+'cqw'
+}
+vaultButton.onclick=()=>{
+ if(mode==='play'&&(room===keep.door&&room.used||!room&&Math.abs(p.x-keep.door.x)<=104&&!keep.door.used))doorway(keep.door)
+}
 function enemy(x,y,id,hp,range){
  return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0,time:0,stride:0,swing:0,breath:0,rush:0}
 }
@@ -1533,7 +1569,7 @@ function loadStage(){
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
  routes[stage].forEach(([w,rise,gap],i)=>{
-  if(i===[2,3,2,4,3][stage])x=addTower(x)
+  if(i===[2,3,2,4,3][stage])x=addKeep(x)
   const y=floor-rise
   blocks.push({x,y,w})
   if(i%2===0){
@@ -1565,7 +1601,7 @@ function loadStage(){
  blocks.push({x,y:floor,w:W})
  for(const o of enemies){
   if(o.id===2)continue
-  if(o.x>=abbey.x&&o.x<abbey.x+960)continue
+  if([abbey,keep].some(s=>o.x>=s.x&&o.x<s.x+s.w))continue
   const s=blocks.find(b=>b.y===o.base&&o.x>=b.x&&o.x<=b.x+b.w&&!b.lift&&!b.ferry)
   o.range=Math.max(0,Math.min(o.range,o.x-s.x-10,s.x+s.w-o.x-10))
  }
@@ -1809,8 +1845,8 @@ function motion(dt){
  p.y+=p.vy*dt;p.on=false
  for(const s of blocks){
   if(p.x+6<=s.x||p.x-6>=s.x+s.w||p.vy<0)continue
-  const y=s===abbey?stairY(p.x-s.x):s.y
-  const walking=s===abbey&&oy===stairY(ox-s.x)
+  const y=s.surface?s.surface(p.x-s.x):s.y
+  const walking=s.surface&&oy===s.surface(ox-s.x)
   if(!walking&&(oy>y||p.y<y))continue
   p.on=true;p.y=y;p.vy=0;p.grace=.09;p.airDash=true
   if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
@@ -1826,7 +1862,10 @@ function motion(dt){
  }
  if(room)return
  if(!locked&&p.x>=gate+56){locked=true;p.safe=[gate+35,floor];notice(names[stage])}
- cam=locked?Math.min(gate,cam+dt*452):clamp(p.x-122,0,gate)
+ // Hold the doorway in view while crossing the chamber.
+ const distance=Math.abs(p.x-keep.door.x)
+ const framing=clamp((280-distance)/165,0,1)
+ cam=locked?Math.min(gate,cam+dt*452):clamp(p.x-122-58*framing,0,gate)
 }
 function sword(){
  if(p.cut<=0&&(p.buffer.length||down('attack'))){
@@ -2035,7 +2074,7 @@ function monsters(dt){
     if(!s.through)return false
    }
   }else if(touches(p)){hurt(locked?14+stage*2:14);return false}
-  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>tower.top-180
+  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>-360
  })
 }
 // A cleared chamber owns its reward until it has been credited once.
@@ -2100,7 +2139,7 @@ function update(dt){
  if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
  else if(boss.hp<=0){
   if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
-  else menu('level','討伐成功',gear.has(stage)?relics[stage]+' を装備中':'塔に未発見の装備あり','次のステージへ')
+  else menu('level','討伐成功',gear.has(stage)?relics[stage]+' を装備中':'大広間に未取得の装備あり','次のステージへ')
  }
 }
 function joint(x,y,kx,ky,ex,ey,color,w){
@@ -2269,7 +2308,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  if(room)hall()
- else{scenery();drawDistrict();drawTower();drawTraps();garden();drawBoughs();drawAbbey()}
+ else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep()}
  if(room&&sealed()){
   const remaining=enemies.filter(o=>o.hp>0).length
   for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
@@ -2359,7 +2398,7 @@ function paint(){
   if(locked){
    for(let i=1;i<4;i++)rect(W*i/4,0,1,5,'#ffda87')
   }else{
-   for(const x of [tower.x,district.start,gate-12]){
+   for(const x of [keep.door.x,district.start,gate-12]){
     const u=x/gate*W
     for(let j=0;j<5;j++)rect(u-3+Math.abs(j-2),j,6-2*Math.abs(j-2),1,'#fff3b0')
    }
@@ -2370,6 +2409,7 @@ function paint(){
   }
  }
  const text=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val}
+ vaultControl()
  $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
  text('#descent',nearby()?(room?'戻る':'入る'):'▼')
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
