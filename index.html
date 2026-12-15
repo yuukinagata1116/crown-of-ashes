@@ -1,249 +1,327 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CROWN OF ASHES</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CROWN OF ASHES ｜ 灰の王冠</title>
 <style>
-*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
-body{margin:0;background:#101419;color:#e6c68b;overflow:hidden;font-family:serif}
-#world{position:fixed;inset:0 0 145px}
-canvas{width:100%;height:100%;display:block}
-#hud{position:absolute;top:0;left:0;right:0;padding:14px;background:#111c;font:bold 15px sans-serif}
-#controls{position:fixed;bottom:0;height:145px;width:100%;display:flex;align-items:center;justify-content:space-around;background:#171c22;padding-bottom:env(safe-area-inset-bottom)}
-#stick{width:110px;height:110px;border:2px solid #aa9366;border-radius:50%;position:relative;background:#30383d}
-#knob{position:absolute;left:32px;top:32px;width:42px;height:42px;border-radius:50%;background:#c5b38c;pointer-events:none}
-button{border:1px solid #bca26e;border-radius:18px;background:#34313a;color:#ffe4ab;padding:18px;font:bold 17px sans-serif}
-#overlay{position:fixed;inset:0;background:radial-gradient(ellipse,#394044,#101014 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
-h1{font-size:clamp(28px,7vw,54px);letter-spacing:3px}
-p{line-height:1.8}
-#start{background:#80633c}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#090918;color:#ffe3a2;font:bold clamp(11px,3.5vw,14px) system-ui;overflow:hidden}
+main{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center;justify-content:center}
+section{position:relative;flex:1;width:min(100%,100vh,840px);max-height:165vw;overflow:hidden;container-type:inline-size}
+canvas{width:100%;height:100%;image-rendering:pixelated}
+#panel{position:absolute;inset:0;text-align:center;background:linear-gradient(#100c2455,transparent 56%,#090718ed)}
+h1{margin: min(7cqw,6vh) 0 0;font:900 9cqw/.98 Georgia,serif;color:#fff1bc;text-shadow:0 .5cqw #d68846,0 1cqw #541f36,0 1.4cqw #120d24}
+small{font-size:50%}
+#sub{letter-spacing:.35em;font-size:3.5cqw;margin:2cqw}
+footer{position:absolute;bottom:5%;width:100%;display:grid;justify-items:center;gap:9px}
+button{font:inherit;color:inherit;background:#26182e;border:2px solid #efb960;box-shadow:inset 0 0 0 3px #412941,0 4px #100918;padding:10px 22px;min-height:44px}
+button:active,.held{filter:brightness(1.6);transform:translateY(2px)}
+nav{height:clamp(136px,23vh,186px);width:min(100%,680px);display:flex;align-items:center;justify-content:space-around;background:linear-gradient(#26223b,#100f22);border-top:3px ridge #997158}
+#pad,.action{border-radius:50%;display:grid;place-items:center}
+#pad{width:124px;height:124px;background:radial-gradient(circle,#574667 24%,#171529 26%,#28233b 65%,#131327 66%);text-align:center;position:relative;color:#c8b5a2}
+#pad b{position:absolute;border-radius:50%;width:54px;height:54px;border:3px outset #907692;background:#493850;pointer-events:none}
+.action{padding:0;width:68px;height:68px;background:#972f46;font-size:20px}
+#magic{background:#23578d;margin-top:38px;border-color:#8de9ff}
+#attack{margin-bottom:32px}
+header{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:6px 3%;background:#0d0924d9;font-size:clamp(11px,3.3cqw,16px)}
+header button{padding:0;width:44px}
+meter{display:block;width:30cqw;height:12px;appearance:none;-webkit-appearance:none}
+meter::-webkit-meter-bar{background:#422841;border:0}
+meter::-webkit-meter-optimum-value{background:var(--ink,#ff5763)}
+[hidden]{display:none!important}
+@media(min-aspect-ratio:6/5) and (max-height:540px){
+section{width:min(145vh,100% - 242px)}
+nav{position:absolute;inset:0;width:100%;height:100%;background:none;justify-content:space-between;border:0;pointer-events:none}
+nav>*{pointer-events:auto}
+#magic,#attack{position:absolute;right:22px;margin:0;top:53%}
+#attack{top:calc(53% - 84px)}
+#pad{transform:scale(.9)}
+}
 </style>
-</head>
-<body>
-<div id="world">
-<canvas id="c"></canvas>
-<div id="hud"></div>
-</div>
-<div id="controls">
-<div id="stick"><div id="knob"></div></div>
-<button id="sword">⚔ 剣</button>
-<button id="magic">✦ 魔法</button>
-</div>
-<div id="overlay">
-<h1>CROWN OF ASHES</h1>
-<h2>灰の王冠</h2>
-<p id="story">灰に覆われた王国。<br>魔法剣士よ、四人の守護者を倒し、<br>竜に奪われた財宝を取り戻せ。</p>
-<button id="start">冒険開始</button>
-</div>
+<main>
+<section>
+<canvas width="320" height="300"></canvas>
+<header hidden><div id="stats"></div><div id="enemy"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
+<div id="panel"><h1>CROWN <small>OF</small> ASHES</h1><div id="sub">◆ 灰の王冠 ◆</div>
+<footer><span id="note">四人の守護者を倒し、竜から財宝を奪還せよ</span>
+<div><button id="start">▶︎　冒険開始</button> <button id="choice" hidden></button></div>
+<span>移動 ←↑↓→　 剣 Z　 魔法 X</span></footer></div>
+</section>
+<nav><div id="pad"><span>▲</span><span>◀︎　　　　　▶︎</span><span>▼</span><b></b></div>
+<button class="action" id="magic">魔法</button><button class="action" id="attack">剣</button></nav>
+</main>
 <script>
-const c=document.getElementById('c');
-const g=c.getContext('2d');
-const hud=document.getElementById('hud');
-const overlay=document.getElementById('overlay');
-const story=document.getElementById('story');
-const stick=document.getElementById('stick');
-const knob=document.getElementById('knob');
-let W,H,p,enemy,stage=0,run=false;
-let dx=0,dy=0,joy=null,fx=[];
-let last=0,cd=0,mc=0,inv=0,next=0;
-const names=['骸骨騎士','森の魔女','石の巨人','黒騎士','灰のドラゴン'];
-const colors=['#c5c4ae','#9d75ba','#87918a','#9b4558','#b94c35'];
+'use strict'
+const $=s=>document.querySelector(s), canvas=$('canvas'), g=canvas.getContext('2d')
+const names=['骸骨騎士','森の魔女','石の巨人','黒騎士','灰のドラゴン']
+const tips=['突進の赤い線を避けよう','放射状の魔弾をすり抜けよう','赤い円から逃げよう','連続突進に注意','炎の扇と隕石を避けよう']
+let H,topY,mode='title',stage=0,p,b,shots=[],timer,aim,clock=0,power=0,vital=0
 function resize(){
-let r=c.getBoundingClientRect();
-W=r.width;H=r.height;
-let d=Math.min(devicePixelRatio||1,2);
-c.width=W*d;c.height=H*d;
-g.setTransform(d,0,0,d,0,0);
+ const old=H
+ H=Math.round(320*canvas.clientHeight/canvas.clientWidth)
+ if(canvas.height!==H)canvas.height=H
+ topY=Math.max(56,Math.ceil(320*$('header').offsetHeight/canvas.clientWidth)+12)
+ if(p&&old!==H){
+   for(const o of [p,b,...shots,aim].filter(Boolean))o.y*=H/old
+   for(const o of [p,b])bounds(o)
+ }
+ draw()
 }
-window.addEventListener('resize',resize);
-resize();
-function spawn(){
-enemy={x:W/2,y:H*.25,hp:70+stage*35,max:70+stage*35,r:stage===4?31:20,hit:0};
-p.x=W/2;p.y=H*.77;next=0;
+const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function disk(x,y,r,c,scale=1){
+ for(let i=-r;i<=r;i++){
+  const a=Math.round(Math.sqrt(r*r-i*i)*scale)
+  rect(x-a,y+i,2*a+1,1,c)
+ }
 }
-function start(){
-resize();
-stage=0;
-p={x:W/2,y:H*.77,hp:100,mp:100,angle:-Math.PI/2};
-fx=[];cd=mc=inv=0;
-dx=dy=0;joy=null;
-knob.style.transform='';
-spawn();
-overlay.style.display='none';
-run=true;
+function scene(){
+ const horizon=Math.floor(H*(mode==='title' ? .68 : .36))
+ const sky=['#422960','#195269','#433f78','#302249','#692345'][stage]
+ for(let i=0;i<24;i++){
+  rect(0,i*horizon/24,320,Math.ceil(horizon/24)+1,sky)
+  rect(0,i*horizon/24,320,Math.ceil(horizon/24)+1,'rgba(255,147,93,'+i/26+')')
+ }
+ let seed=111
+ const rnd=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
+ for(let i=0;i<75;i++)rect(rnd(320),rnd(horizon),1,1,'#ffdfa4')
+ const sun=horizon*.63
+ disk(211,sun,37,'#ffad6155');disk(211,sun,30,'#ffe6a3')
+ for(let i=0;i<35;i++)rect(rnd(320),rnd(horizon*.55)+horizon*.45,rnd(53),rnd(3)+1,'#ff967888')
+ for(let j=0;j<3;j++){
+  let v=0
+  for(let x=0;x<320;x++){
+   v=v*.91+rnd(5)-2
+   const h=12+(2-j)*10+Math.sin(x/18+j*4)*10+v
+   rect(x,horizon-h,1,Math.ceil(h)+2,['#a34c64','#603659','#28203e'][j])
+  }
+ }
+ for(let i=-3;i<=3;i++){
+  const x=206+i*13,y=horizon-83+Math.abs(i)*12+rnd(10)
+  rect(x,y,14,horizon-y,'#211930')
+  rect(x,y,3,horizon-y,'#48264a')
+  for(let k=0;k<19;k++)rect(x-2+k/2,y-k,19-k,1,'#211930')
+  for(let k=6;k<horizon-y-5;k+=10)rect(x+6,y+k,2,5,'#ffb453')
+ }
+ for(let y=horizon;y<H;y+=12){
+  for(let x=-24+(y-horizon)%24;x<320;x+=24){
+   rect(x,y,24,12,'#17152b')
+   rect(x,y,23,11,['#37304a','#44354e','#322d47','#392e47'][rnd(4)])
+   rect(x,y,23,1,'#59425c');rect(x+rnd(19),y+rnd(8),4,1,'#29253c')
+  }
+ }
+ for(const x of [6,310]){
+  rect(x-5,horizon-26,13,31,'#20182f')
+  rect(x-7,horizon-28,17,5,'#775067')
+  disk(x,horizon-33,6,'#ff5733');disk(x,horizon-34,3,'#ffe681')
+ }
+ for(let i=0;i<38;i++)rect((rnd(320)+clock*8)%320,H-(rnd(H)+clock*17)%H,1,2,'#ffaf60')
 }
-document.getElementById('start').onclick=start;
+// Each digit is a palette index. Sprites share highlights and outlines.
+const knight=[
+'......6666.....','.....665..66..3','....133321....3','...13222321..33','...14444441..32','...11115151..32','...61222216..32','..6666444661434','.6613322233114.','.661232442211..','661112222211...','66..1444441....','6..122111221...','...1331.1331...']
+const sprites=[knight,[
+'....133331.....','...13333331..2.','...13113131..3.','...15513151..3.','....133331...3.','.....1313....3.','..1221444122141','..131331331134.','..131133311.14.','..13.14441.....','....13..13.....','...133..133....'],[
+'......66.......','.....6666......','....666266...4.','...6666626..454','..666444466..4.','....151151...4.','...66133166..4.','..661644461664.','.66.1662661..4.','....6622666..4.','...662266666.4.','..66666666666..'],[
+'....122221....','...12333221...','...11511511...','.221122221122.','23322144122332','32222255222222','22112244221122','33112222221133','221.122221.122','...12211221...','..1332112331..'],knight,[
+'4.........4.....4.........4','64.......44.....44.......46','646......46.....64......646','6566.....166666661.....6656','65566...16626662661...66556','665566..16156165161..665566','616556616655666556616655616','6.1655661666444661665561..6','...16556611311131166551....','....166666633333666661.....','..66..166664444466661..66..','..16666666433433466666661..','...166666644444446666661...','....1666664333334666661....','...166661664444466166661...','..144441..1666661..144441..']]
+const colors=['','#151124','#8390b1','#fff6d7','#ffbd48','#70ffff','#bb2245']
+function sprite(o,id,size,flip=false){
+ const rows=sprites[id],pal=colors.slice()
+ if(id===2)pal[6]='#a055ed'
+ if(id===3)pal[2]='#968697'
+ if(id===4){pal[2]='#433a60';pal[3]='#a69abc'}
+ if(id===5){pal[2]='#ff8062';pal[6]='#ae2840'}
+ if(id)pal[5]='#ff532e'
+ disk(o.x,o.y+8,4,'#100c2199',size*1.8)
+ if(o.inv>0&&Math.floor(clock*14)%2)return
+ g.save()
+ g.translate(Math.round(o.x),Math.round(o.y+9+Math.sin(clock*6)*1.4))
+ g.scale(flip?-size:size,size)
+ rows.forEach((row,y)=>[...row].forEach((n,x)=>{
+  if(n!=='.')rect(x-Math.floor(row.length/2),y-rows.length,1,1,o.flash>0?'white':pal[n])
+ }))
+ g.restore()
+}
+let stick=null,dx=0,dy=0,keys=new Set()
+const held=new Map()
+function clearInput(){
+ stick=null;dx=dy=0;keys.clear();held.clear()
+ $('#pad b').style.transform=''
+ document.querySelectorAll('.held').forEach(el=>el.classList.remove('held'))
+}
 function move(e){
-let r=stick.getBoundingClientRect();
-let x=e.clientX-r.left-r.width/2;
-let y=e.clientY-r.top-r.height/2;
-let l=Math.max(38,Math.hypot(x,y));
-dx=x/l;dy=y/l;
-knob.style.transform='translate('+dx*35+'px,'+dy*35+'px)';
+ if(e.pointerId!==stick)return
+ const r=$('#pad').getBoundingClientRect()
+ const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ const d=Math.max(28,Math.hypot(x,y))
+ dx=x/d;dy=y/d
+ $('#pad b').style.transform='translate('+dx*31+'px,'+dy*31+'px)'
 }
-stick.onpointerdown=e=>{
-joy=e.pointerId;
-stick.setPointerCapture(joy);
-move(e);
-};
-stick.onpointermove=e=>{
-if(e.pointerId===joy)move(e);
-};
-function release(e){
-if(e.pointerId===joy){
-joy=null;dx=dy=0;
-knob.style.transform='';
+for(const el of document.querySelectorAll('nav>*')){
+ el.onpointerdown=e=>{
+  if(mode!=='play')return
+  el.setPointerCapture(e.pointerId)
+  if(el.id==='pad'){stick=e.pointerId;move(e)}
+  else{held.set(e.pointerId,el.id);el.classList.add('held')}
+ }
+ el.onpointermove=move
+ el.onlostpointercapture=el.onpointercancel=el.onpointerup=e=>{
+  if(stick===e.pointerId){stick=null;dx=dy=0;$('#pad b').style.transform=''}
+  held.delete(e.pointerId)
+  el.classList.remove('held')
+ }
 }
+onkeydown=e=>{
+ if(e.repeat)return
+ if(e.code==='Escape')pauseGame()
+ else if(e.code==='Enter'&&mode!=='play'){e.preventDefault();$('#start').click()}
+ else keys.add(e.code)
 }
-stick.onpointerup=release;
-stick.onpointercancel=release;
-stick.onlostpointercapture=release;
-function attack(m){
-if(!run||next>0)return;
-if(m){
-if(mc>0||p.mp<25)return;
-mc=.7;p.mp-=25;
-}else{
-if(cd>0)return;
-cd=.32;
+onkeyup=e=>keys.delete(e.code)
+const pressed=(code,id)=>keys.has(code)||[...held.values()].includes(id)
+function menu(state,title,note,label){
+ clearInput()
+ mode=state
+ $('#panel').hidden=false
+ $('header').hidden=true
+ $('h1').textContent=title
+ $('#sub').textContent='◆ '+names[stage]+' ◆'
+ $('#note').textContent=note
+ $('#start').textContent=label
+ $('#choice').hidden=state!=='level'
+ $('#choice').textContent='体力 +25'
 }
-let dist=Math.hypot(enemy.x-p.x,enemy.y-p.y);
-fx.push({x:p.x,y:p.y,r:m?180:65,t:.35,m:m});
-if(dist<(m?190:76)+enemy.r){
-enemy.hp-=m?38:24;
-enemy.hit=.2;
-if(enemy.hp<=0){
-enemy.hp=0;next=1.2;
+function pauseGame(){
+ if(mode==='play')menu('pause','一時停止',tips[stage],'再開')
+ else if(mode==='pause')resume()
 }
+$('#pause').onclick=pauseGame
+onblur=()=>{if(mode==='play')pauseGame()}
+document.onvisibilitychange=()=>{if(document.hidden)onblur()}
+function resume(){
+ mode='play';$('#panel').hidden=true;$('header').hidden=false;resize()
 }
+function fight(){
+ shots=[];timer=1.3;aim=null
+ p={x:78,y:H*.75,hp:100+vital,mp:100,inv:0,cut:0,cast:0}
+ b={x:233,y:H*.55,hp:[90,135,190,245,360][stage],flash:0,dash:0,count:0}
+ b.max=b.hp
+ resume()
+ bounds(b);bounds(p)
 }
-document.getElementById('sword').onpointerdown=e=>{
-e.preventDefault();attack(false);
-};
-document.getElementById('magic').onpointerdown=e=>{
-e.preventDefault();attack(true);
-};
-function finish(win){
-run=false;
-overlay.style.display='flex';
-story.innerHTML=win?'財宝を取り戻した！<br>灰の王国に光が戻った。':'魔法剣士は倒れた…<br>もう一度挑戦しよう。';
-document.getElementById('start').textContent='もう一度';
+$('#start').onclick=()=>{
+ if(mode==='pause')return resume()
+ if(mode==='level'){power+=4;stage++}
+ if(mode==='win'){stage=power=vital=0}
+ fight()
 }
-function update(t){
-cd=Math.max(0,cd-t);
-mc=Math.max(0,mc-t);
-inv=Math.max(0,inv-t);
-p.mp=Math.min(100,p.mp+t*12);
-p.x=Math.max(19,Math.min(W-19,p.x+dx*155*t));
-p.y=Math.max(65,Math.min(H-19,p.y+dy*155*t));
-if(dx||dy)p.angle=Math.atan2(dy,dx);
-if(next>0){
-next-=t;
-if(next<=0){
-if(stage===4){finish(true);return}
-stage++;
-p.hp=Math.min(100,p.hp+40);
-spawn();
+$('#choice').onclick=()=>{vital+=25;stage++;fight()}
+function bounds(o){
+ o.x=Math.max(16,Math.min(304,o.x))
+ o.y=Math.max(topY,Math.min(H-14,o.y))
 }
-}else{
-let a=p.x-enemy.x,b=p.y-enemy.y;
-let d=Math.hypot(a,b)||1;
-enemy.hit=Math.max(0,enemy.hit-t);
-if(d>enemy.r+16){
-enemy.x+=a/d*(48+stage*8)*t;
-enemy.y+=b/d*(48+stage*8)*t;
-}else if(!inv){
-p.hp-=9+stage*2;inv=.9;
-if(p.hp<=0){finish(false);return}
+function hurt(n){
+ if(p.inv<=0){p.hp-=n;p.inv=.76}
 }
+function update(dt){
+ const x=dx+keys.has('ArrowRight')-keys.has('ArrowLeft')
+ const y=dy+keys.has('ArrowDown')-keys.has('ArrowUp')
+ const step=dt*112/Math.max(1,Math.hypot(x,y))
+ p.x+=x*step;p.y+=y*step;bounds(p)
+ const d=Math.hypot(p.x-b.x,p.y-b.y),a=Math.atan2(p.y-b.y,p.x-b.x)
+ p.inv-=dt;p.cut-=dt;p.cast-=dt;b.flash-=dt
+ p.mp=Math.min(100,p.mp+dt*7)
+ if(pressed('KeyZ','attack')&&p.cut<=0){
+  p.cut=.34
+  if(d<46){b.hp-=12+power;p.mp=Math.min(100,p.mp+8);b.flash=.09}
+ }
+ if(pressed('KeyX','magic')&&p.cast<=0&&p.mp>=25){
+  p.mp-=25;p.cast=.58
+  shots.push({x:p.x,y:p.y,own:true})
+ }
+ timer-=dt
+ if(b.dash>0){
+  b.dash-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt
+ }else if(timer>.68){
+  const speed=[29,20,26,43,32][stage]
+  if(d>22){b.x+=Math.cos(a)*dt*speed;b.y+=Math.sin(a)*dt*speed}
+ }else if(!aim)aim={x:p.x,y:p.y,a}
+ if(timer<=0){
+  const angle=aim.a
+  if(stage===0||stage===3){
+   b.dash=.32;b.vx=Math.cos(angle)*460;b.vy=Math.sin(angle)*460
+  }
+  if((stage===2||stage===4)&&Math.hypot(p.x-aim.x,p.y-aim.y)<43)hurt(30)
+  if(stage===1||stage===4){
+   for(let i=-5;i<=5;i++){
+    const dir=angle+i*(stage===1?Math.PI*2/11:.19)
+    shots.push({x:b.x,y:b.y,vx:Math.cos(dir)*93,vy:Math.sin(dir)*93})
+   }
+  }
+  timer=stage===3&&b.count++%2===0?1:1.9
+  aim=null
+ }
+ bounds(b)
+ if(Math.hypot(p.x-b.x,p.y-b.y)<23)hurt(b.dash>0?25:14)
+ shots=shots.filter(s=>{
+  const target=s.own?b:p
+  const dir=Math.atan2(target.y-s.y,target.x-s.x)
+  s.x+=dt*(s.own?255*Math.cos(dir):s.vx)
+  s.y+=dt*(s.own?255*Math.sin(dir):s.vy)
+  if(Math.hypot(target.x-s.x,target.y-s.y)<14){
+   if(s.own){b.hp-=22+power;b.flash=.1}else hurt(17)
+   return false
+  }
+  return s.x>0&&s.x<320&&s.y>0&&s.y<H
+ })
+ if(b.hp<=0){
+  if(stage===4)menu('win','財宝奪還','灰の王国に光が戻った','もう一度')
+  else menu('level','討伐成功','全回復！ 次の戦いに向けて強化を選ぼう','攻撃 +4')
+ }else if(p.hp<=0)menu('dead','力尽きた',tips[stage],'この戦いを再挑戦')
 }
-fx.forEach(f=>f.t-=t);
-fx=fx.filter(f=>f.t>0);
-}
-function ellipse(x,y,a,b,col){
-g.fillStyle=col;
-g.beginPath();
-g.ellipse(x,y,a,b,0,0,Math.PI*2);
-g.fill();
+function ring(o,r,color){
+ g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2)
+ g.strokeStyle=color;g.lineWidth=2;g.stroke()
 }
 function draw(){
-let bg=g.createLinearGradient(0,0,W,H);
-bg.addColorStop(0,['#28382f','#34293c','#353b3b','#32282e','#482d27'][stage]);
-bg.addColorStop(1,'#11171a');
-g.fillStyle=bg;
-g.fillRect(0,0,W,H);
-for(let i=0;i<W;i+=32){
-for(let j=0;j<H;j+=32){
-g.strokeStyle='#ffffff0b';
-g.strokeRect(i,j,32,32);
-if((i*13+j*7)%11===0)
-ellipse(i+9,j+12,7,3,'#ffffff13');
+ scene()
+ if(mode==='title'){
+  sprite({x:241,y:H*.43},5,Math.max(2,Math.floor(H/115)),true)
+  sprite({x:82,y:H*.74},0,Math.max(2,Math.floor(H/84)))
+  return
+ }
+ if(aim){
+  if(stage===0||stage===3){
+   g.beginPath();g.moveTo(b.x,b.y)
+   g.lineTo(b.x+150*Math.cos(aim.a),b.y+150*Math.sin(aim.a))
+   g.strokeStyle='#ff505499';g.lineWidth=18;g.stroke()
+  }else if(stage===1)ring(b,22+timer*17,'#fe76db')
+  else{disk(aim.x,aim.y,43,'#ff262644');ring(aim,43,'#ff8666')}
+ }
+ if(b.hp>0)sprite(b,stage+1,stage===2||stage===4?3:2,b.x>p.x)
+ sprite(p,0,2,p.x>b.x)
+ if(p.cut>.16)ring(p,Math.round(46-(p.cut-.16)*110),'#ffe7a5')
+ for(const s of shots){
+  disk(s.x,s.y,5,s.own?'#19bfff':'#ff4138')
+  disk(s.x,s.y,3,s.own?'#deffff':'#ffcf5a')
+ }
+ if(mode==='play'){
+  $('#stats').innerHTML='Lv.'+(stage+1)+'　HP '+p.hp+'　MP '+Math.floor(p.mp)+
+   '<meter max="'+(100+vital)+'" value="'+p.hp+'"></meter><meter style="--ink:#5ce2ff" max="100" value="'+p.mp+'"></meter>'
+  $('#enemy').innerHTML=(stage+1)+'/5　'+names[stage]+'<meter max="'+b.max+'" value="'+b.hp+'"></meter>'
+ }
 }
-}
-g.strokeStyle='#9a89664d';
-g.lineWidth=3;
-g.strokeRect(8,55,W-16,H-64);
-if(enemy.hp>0){
-let e=enemy;
-ellipse(e.x,e.y+12,e.r+8,10,'#0008');
-g.save();
-g.translate(e.x,e.y);
-if(stage===4){
-g.fillStyle='#77332c';
-g.beginPath();
-g.moveTo(0,0);
-g.lineTo(-55,-30);
-g.lineTo(-43,24);
-g.lineTo(0,13);
-g.lineTo(43,24);
-g.lineTo(55,-30);
-g.closePath();g.fill();
-}
-ellipse(0,0,e.r,e.r,e.hit?'#fff':colors[stage]);
-ellipse(0,-9,e.r*.65,e.r*.65,'#29252b');
-ellipse(-6,-10,3,3,'#ff9b50');
-ellipse(6,-10,3,3,'#ff9b50');
-g.restore();
-g.fillStyle='#181818';
-g.fillRect(e.x-30,e.y-e.r-14,60,5);
-g.fillStyle='#d75b53';
-g.fillRect(e.x-30,e.y-e.r-14,60*e.hp/e.max,5);
-}
-ellipse(p.x,p.y+10,18,9,'#0009');
-g.save();
-g.translate(p.x,p.y);
-g.rotate(p.angle+Math.PI/2);
-g.fillStyle='#364c72';
-g.beginPath();
-g.moveTo(-12,-5);
-g.lineTo(-17,19);
-g.lineTo(17,19);
-g.lineTo(12,-5);
-g.fill();
-ellipse(0,0,12,14,inv?'#cbd6df':'#8795a5');
-ellipse(0,-8,8,8,'#d8c4a1');
-g.fillStyle='#e2e6ed';
-g.fillRect(13,-25,4,32);
-g.fillStyle='#d6ac60';
-g.fillRect(8,2,14,4);
-g.restore();
-for(let f of fx){
-g.beginPath();
-g.arc(f.x,f.y,f.r*(1-f.t*.6),0,Math.PI*2);
-g.strokeStyle=f.m?'rgba(111,208,255,'+f.t*2.5+')':'rgba(255,224,153,'+f.t*2.5+')';
-g.lineWidth=7;g.stroke();
-}
-hud.innerHTML='第 '+(stage+1)+'/5 戦　'+names[stage]+'<br>HP '+Math.max(0,Math.ceil(p.hp))+'　魔力 '+Math.floor(p.mp)+(next>0?'　討伐成功！':'');
-}
+let last=0
 function frame(now){
-let t=Math.min(.035,(now-last)/1000||0);
-last=now;
-if(run){update(t);if(run)draw()}
-requestAnimationFrame(frame);
+ const dt=Math.min(.04,(now-last)/1000)
+ last=now
+ if(mode==='play'||mode==='title')clock+=dt
+ if(mode==='play')update(dt)
+ draw()
+ requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame);
+resize()
+new ResizeObserver(resize).observe($('section'))
+requestAnimationFrame(frame)
 </script>
-</body>
 </html>
