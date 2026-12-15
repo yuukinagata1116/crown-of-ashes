@@ -144,48 +144,84 @@ function sprite(o,id,size,flip=false){
  disk(o.x,o.base??o.y+9,3,'#08051c77',id===5?10:stone?5:3)
  g.save();g.translate(Math.round(o.x),Math.round(o.y+9));g.scale(flip?-scale:scale,scale)
  if(id===5){
-  // Swept wings, articulated tail, segmented throat and horned profile.
-  const flap=Math.round(Math.sin(clock*5)*10)
-  const jaw=Math.round(wind*5+swing*6+(o.breath>0?6:0))
-  for(let j=0;j<2;j++){
-   const dx=j?0:24,tip=-77+flap+j*6
-   poly(ink,dx,-23,dx-20,tip,dx-52,tip+10,dx-65,tip+36,dx-48,tip+28,dx-42,tip+43,dx-29,tip+34,dx-21,tip+49)
-   poly(j?mid:dark,dx-3,-25,dx-21,tip+3,dx-50,tip+12,dx-61,tip+31,dx-47,tip+25,dx-42,tip+39,dx-28,tip+31,dx-21,tip+45)
-   for(const [x,y] of [[-61,31],[-42,39],[-21,45]]){
-    line(ink,3,dx-21,tip+3,dx+x,tip+y);line(lit,1,dx-21,tip+3,dx+x,tip+y)
+  // Obsidian scales, ember membranes and a crown of swept horns.
+  const coal='#21152f',steel='#4b3353',ruby='#9c2341',fire='#ff5929',sun='#ffbd49'
+  const beat=Math.sin(clock*5),jaw=Math.round(wind*6+swing*5+(o.breath>0?8:0))
+  const glow=o.breath>0||o.prep||o.hp<o.max*.5
+  function spike(x,y,u,v,w){
+   poly(ink,x-w,y+2,x+w,y+2,u,v)
+   poly(gold,x-w+2,y,x+w-1,y,u,v+1)
+   line(ivory,1,x+w-2,y-1,u,v)
+  }
+  function wing(x,y,tip,far){
+   const elbow=x-22,shade=far?'#65203e':ruby
+   const ribs=[[x-86,tip+43],[x-68,tip+52],[x-47,tip+58],[x-26,y+6],[x,y]]
+   for(let i=0;i<4;i++){
+    const [a,b]=ribs[i],[c,d]=ribs[i+1]
+    const m=(a+c)/2,h=(b+d)/2-14
+    poly(ink,elbow,tip,a,b,m,h,c,d)
+    poly(shade,elbow,tip+3,a+2,b-4,m,h-2,c-2,d-4)
+    poly(far?ruby:fire,elbow,tip+6,a+5,b-10,m,h-5)
+    poly(far?'#bb3445':sun,elbow,tip+8,a+8,b-16,a+12,b-21)
+    line(ink,4,elbow,tip,a,b);line(steel,2,elbow,tip,a,b)
+    line(edge,1,elbow+1,tip,a+1,b-3)
    }
-   limb(dx-2,-26,dx-21,tip+2,dx-49,tip+11,4)
-   poly(gold,dx-22,tip+3,dx-17,tip-7,dx-18,tip+4)
+   limb(x,y,elbow,tip,x-63,tip+12,6)
+   line(ink,5,x-63,tip+12,x-86,tip+43)
+   line(lit,2,x-64,tip+11,x-86,tip+42)
+   spike(elbow,tip,elbow+6,tip-13,5)
+   for(let i=0;i<3;i++)spike(x-36-i*10,tip+4+i*3,x-43-i*10,tip-5+i*3,4)
   }
-  for(let i=53;i>=0;i--){
-   const r=1+Math.floor((53-i)/7),y=-19+Math.sin(i*.085+clock*2)*i*.23
-   dot(-16-i,y-r,r+2,r*2,ink);dot(-16-i,y-r+1,r+1,r*2-2,mid)
-   if(i%6===0)dot(-16-i,y-r,2,3,edge)
+  wing(21,-31,-77+beat*9,true)
+  for(let i=69;i>=0;i--){
+   const r=1+Math.floor((69-i)/8),y=-22+Math.sin(i*.072+clock*2)*i*.25
+   dot(-16-i,y-r,3,r*2+1,ink);dot(-16-i,y-r+1,2,r*2-2,steel)
+   dot(-16-i,y+r-2,2,1,fire)
+   if(i%7===0)spike(-16-i,y-r+1,-23-i,y-r-5,3)
   }
-  poly(ink,-31,-23,-16,-38,3,-36,17,-46,24,-33,12,-11,-6,-7,-26,-12)
-  poly(mid,-29,-23,-14,-36,4,-34,16,-44,20,-32,10,-13,-7,-10,-24,-14)
-  for(let i=0;i<5;i++)plate(-19+i*6,-25-Math.sin(i)*3,6,5)
-  for(let i=0;i<7;i++){
-   const x=8+i*2,y=-15-i*4
-   line(dark,5,x-3,y,x+5,y+2);line(gold,3,x-3,y-1,x+5,y+1);dot(x+3,y,3,1,ivory)
+  wing(-4,-26,-85+beat*12,false)
+  poly(ink,-38,-24,-21,-43,0,-38,21,-61,33,-47,21,-18,-4,-6,-28,-13)
+  poly(coal,-36,-24,-19,-41,0,-35,20,-57,29,-45,20,-20,-5,-9,-26,-15)
+  for(let i=0;i<6;i++){
+   const x=-27+i*7,y=-32-Math.sin(i*.61)*4
+   spike(x,y-2,x-9,y-13,5)
+   poly(steel,x-6,y,x,y-5,x+6,y,x+3,y+8,x-3,y+6)
+   line(edge,1,x-5,y,x,y-4);line(fire,1,x-3,y+5,x+2,y+8)
   }
-  for(const x of [-19,6]){
-   limb(x,-20,x+6,-12,x+1,-4,7)
-   for(let k=0;k<3;k++)line(ivory,2,x+k*3,-4,x+k*3+3,-1)
+  for(let j=0;j<8;j++){
+   const x=7+j*2,y=-17-j*4
+   line(ink,6,x-3,y,x+7,y+2);line(gold,3,x-3,y,x+6,y+1)
+   line(sun,1,x+1,y-1,x+7,y);dot(x+5,y,3,1,ivory)
+  }
+  for(const x of [-23,7]){
+   limb(x,-25,x+9,-15,x+4,-6,8)
+   poly(steel,x-5,-27,x+4,-30,x+10,-18,x+3,-14,x-4,-19)
+   line(edge,1,x-5,-27,x+4,-30)
+   for(let k=0;k<3;k++)spike(x+5+k*3,-4,x+8+k*4,0,2)
   }
   g.translate(lean,bob)
-  for(let i=0;i<3;i++){
-   poly(ink,24,-46+i*5,1-i*3,-62+i*6,10,-46+i*5)
-   line(gold,2,20,-48+i*5,4-i*3,-59+i*6)
+  for(let i=0;i<4;i++){
+   const y=-55+i*6
+   spike(20-i*2,y,-9-i*3,y-21+i*4,6)
+   line(ink,3,15-i*2,y,-5-i*3,y-17+i*4)
   }
-  poly(ink,10,-48,21,-56,33,-50,36,-45,48,-42,47,-35,28,-36,16,-31)
-  poly(lit,12,-48,22,-54,31,-49,35,-43,46,-41,46,-37,27,-39,17,-33)
-  poly(dark,15,-45,34,-48,29,-41,18,-37)
-  line(eye,2,24,-45,31,-46);dot(28,-46,1,3,ink)
-  line(edge,2,20,-50,34,-48);dot(41,-41,3,2,ink)
-  line(ink,6,24,-34,43,-33+jaw);line(mid,3,25,-34,43,-34+jaw)
-  for(let k=0;k<5;k++)poly(ivory,28+k*4,-38,31+k*4,-38,29+k*4,-33+(k%2)*2)
+  spike(22,-56,13,-81,6);spike(29,-57,28,-74,4)
+  poly(ink,5,-51,17,-65,32,-62,40,-53,56,-49,55,-41,32,-42,16,-36)
+  poly(steel,8,-51,18,-63,31,-60,39,-51,54,-48,53,-43,31,-45,16,-39)
+  poly(mid,13,-53,21,-62,33,-58,38,-52,25,-48)
+  poly(ink,13,-56,36,-51,30,-46,18,-46)
+  line(fire,4,22,-52,32,-50);line(ivory,2,24,-52,31,-50);dot(28,-53,1,5,ink)
+  line(gold,2,15,-58,35,-53);line(edge,2,38,-51,53,-48);dot(48,-48,4,2,ink)
+  poly(ruby,25,-43,51,-42,49,-39+jaw,29,-35)
+  line(ink,7,26,-38,49,-39+jaw);line(steel,4,26,-38,49,-39+jaw)
+  line(gold,1,30,-35,49,-36+jaw)
+  for(let k=0;k<6;k++)poly(ivory,30+k*4,-44,33+k*4,-44,31+k*4,k%3===1?-36:-40)
+  if(glow){
+   disk(48,-39,11,'#ff60283d');disk(48,-39,5,fire);disk(48,-39,3,ivory)
+   for(let j=0;j<9;j++)dot(50+(clock*47+j*9)%21,-42+Math.sin(clock*7+j)*9,2,2,sun)
+  }
   g.restore();return
+
  }
  const wide=stone?1.48:1
  g.scale(wide,1)
@@ -553,17 +589,16 @@ function loadStage(){
     buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
  art=landscape()
 }
-let stick=null,anchor=0
+let stick=null
 function moveStick(e){
  if(e.pointerId!==stick)return
  const r=$('#pad').getBoundingClientRect(),radius=r.width*.29
- anchor=clamp(anchor,e.clientX-radius,e.clientX+radius)
- const delta=e.clientX-anchor
- const id=Math.abs(delta)<5?'neutral':delta<0?'left':'right'
+ const delta=e.clientX-(r.left+r.width/2)
+ const id=Math.abs(delta)<=Math.max(11,r.width*.105)?'neutral':delta<0?'left':'right'
  pointers.set(stick,id)
- $('#knob').style.transform='translateX('+clamp(delta,-radius,radius)+'px)'
+ $('#knob').style.transform='translateX('+(id==='neutral'?0:clamp(delta,-radius,radius))+'px)'
 }
-function centerStick(){stick=null;$('#knob').style.transform=''}
+function centerStick(){pointers.delete(stick);stick=null;$('#knob').style.transform=''}
 const pointers=new Map(),keys=new Set()
 const bindings={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump',KeyZ:'attack',KeyX:'magic',KeyC:'dash'}
 const down=id=>keys.has(id)||[...pointers.values()].includes(id)
@@ -604,10 +639,8 @@ for(const el of document.querySelectorAll('nav button')){
   e.preventDefault()
   if(mode!=='play')return
   if(el.parentElement.id==='pad'){
-   if(stick!==null)return
+   centerStick()
    stick=e.pointerId
-   const r=$('#pad').getBoundingClientRect()
-   anchor=r.left+r.width/2
    if(e.isTrusted)el.setPointerCapture(stick)
    moveStick(e);return
   }
@@ -616,14 +649,23 @@ for(const el of document.querySelectorAll('nav button')){
   pointers.set(e.pointerId,el.id);el.classList.add('held')
   if(first)action(el.id)
  }
- el.onpointermove=moveStick
- el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
-  const id=pointers.get(e.pointerId)
-  if(!id)return
-  if(stick===e.pointerId)centerStick()
-  pointers.delete(e.pointerId);release(id,e.type!=='pointerup')
- }
 }
+// A release may land outside the original button after a drag or rotation.
+function finishPointer(e){
+ const id=pointers.get(e.pointerId)
+ if(!id)return
+ if(stick===e.pointerId)centerStick()
+ pointers.delete(e.pointerId)
+ release(id,e.type!=='pointerup')
+}
+window.addEventListener('pointermove',moveStick,true)
+for(const type of ['pointerup','pointercancel','lostpointercapture'])
+ window.addEventListener(type,finishPointer,true)
+for(const type of ['touchend','touchcancel'])
+ window.addEventListener(type,e=>{
+  if(!Array.from(e.touches).some(t=>$('#pad').contains(t.target)))centerStick()
+ },{capture:true,passive:true})
+window.addEventListener('resize',centerStick)
 for(const event of ['gesturestart','gesturechange','touchmove','dblclick','contextmenu']){
  document.addEventListener(event,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
 }
@@ -642,7 +684,7 @@ onkeyup=e=>{
  const id=bindings[e.code]
  if(id&&keys.delete(id))release(id)
 }
-onblur=()=>{keys.clear();if(!down('magic'))p.charge=null}
+onblur=()=>{centerStick();keys.clear();if(!down('magic'))p.charge=null}
 function resetInput(){cancelAll();last=performance.now()}
 document.addEventListener('visibilitychange',resetInput)
 onpagehide=onpageshow=resetInput
