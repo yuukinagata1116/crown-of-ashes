@@ -96,52 +96,159 @@ function disk(x,y,r,c,scale=1){
   rect(x-a,y+i,2*a+1,1,c)
  }
 }
-const knight=[
-'......6666.....','.....665..66..3','....133321....3','...13222321..33','...14444441..32','...11115151..32','...61222216..32','..6666444661434','.6613322233114.','.661232442211..','661112222211...','66..1444441....','6..122111221...','...1331.1331...']
-const sprites=[knight,[
-'....133331.....','...13333331..2.','...13113131..3.','...15513151..3.','....133331...3.','.....1313....3.','..1221444122141','..131331331134.','..131133311.14.','..13.14441.....','....13..13.....','...133..133....'],[
-'......66.......','.....6666......','....666266...4.','...6666626..454','..666444466..4.','....151151...4.','...66133166..4.','..661644461664.','.66.1662661..4.','....6622666..4.','...662266666.4.','..66666666666..'],[
-'....122221....','...12333221...','...11511511...','.221122221122.','23322144122332','32222255222222','22112244221122','33112222221133','221.122221.122','...12211221...','..1332112331..'],knight,[
-'4.........4.....4.........4','64.......44.....44.......46','646......46.....64......646','6566.....166666661.....6656','65566...16626662661...66556','665566..16156165161..665566','616556616655666556616655616','6.1655661666444661665561..6','...16556611311131166551....','....166666633333666661.....','..66..166664444466661..66..','..16666666433433466666661..','...166666644444446666661...','....1666664333334666661....','...166661664444466166661...','..144441..1666661..144441..']]
-const colors=['','#151124','#8390b1','#fff6d7','#ffbd48','#70ffff','#bb2245']
+// Local sprite coordinates are measured from the feet, facing right.
 function sprite(o,id,size,flip=false){
- const rows=sprites[id],pal=colors.slice()
- if(id===2)pal[6]='#a055ed'
- if(id===3)pal[2]='#968697'
- if(id===4){pal[2]='#433a60';pal[3]='#a69abc'}
- if(id===5){pal[2]='#ff8062';pal[6]='#ae2840'}
- if(id)pal[5]='#ff532e'
- disk(o.x,o.y+8,4,'#100c2199',size*1.8)
- if(o.inv>0&&Math.floor(clock*14)%2)return
- const pace=Math.sin(o.stride||0),swing=o.swing>0?Math.sin(Math.PI*o.swing/.35):0
+ const bone=id===1,mage=id===2,stone=id===3,black=id===4
+ const ink='#130f20',gold='#d69b50',ivory='#fff1bb'
+ const [dark,mid,lit,edge,eye]=[
+  ['#433642','#816859','#d5b984','#fff0c9','#ff4a24'],
+  ['#281534','#542362','#993ba1','#d895d7','#68ffcc'],
+  ['#302637','#645159','#998474','#dbbd88','#52fff1'],
+  ['#1b1930','#383656','#62638a','#acb5cc','#ff363d'],
+  ['#321328','#752036','#b83836','#f77b48','#ffdc42']
+ ][id-1]
+ const stride=Math.sin(o.stride||0),swing=o.swing>0?Math.sin(Math.PI*o.swing/.35):0
  const wind=o.prep?clamp((.57-o.wait)/.57,0,1):0
- const lean=wind*-1.6+swing*2+(o.rush>0?2:0)
- const bob=Math.sin(clock*4)*.4+wind*1.2+Math.abs(pace)*.55
- const legs=id===1||id===3||id===4
- g.save()
- g.translate(Math.round(o.x),Math.round(o.y+9))
- g.scale(flip?-size:size,size)
- if(legs)for(const sign of [-1,1]){
-  const toe=sign*(2.5+pace*1.8),lift=Math.max(0,sign*Math.cos(o.stride||0))*1.7
-  joint(sign*2,-4+bob,toe*.6+1,-2-lift,toe,-.8-lift,pal[2],1.8)
-  rect(toe-1,-1-lift,3,1,pal[3])
+ const lean=Math.round(5*swing-4*wind+(o.rush>0?5:0))
+ const bob=Math.round(Math.sin(clock*3)+wind*3+Math.abs(stride))
+ const scale=id===5?size*.28:o.boss?1.18:.78
+ const paint=c=>o.flash>0?'#fff4da':c
+ function dot(x,y,w,h,c){rect(x,y,w,h,paint(c))}
+ function line(c,w,x,y,u,v){
+  const n=Math.max(Math.abs(u-x),Math.abs(v-y),1)
+  for(let i=0;i<=n;i++)dot(x+(u-x)*i/n-(w>>1),y+(v-y)*i/n-(w>>1),w,w,c)
  }
- rows.forEach((row,y)=>[...row].forEach((n,x)=>{
-  if(n==='.'||(legs&&y>=rows.length-3)||((id===1||id===4)&&x>=12))return
-  const dx=x-Math.floor(row.length/2),dy=y-rows.length
-  const wing=id===5&&Math.abs(dx)>6&&dy< -5
-  const flap=wing?Math.sin(clock*8)*(Math.abs(dx)-6)*.49:0
-  rect(dx+lean*(-dy/rows.length),dy+bob+flap,1,1,o.flash>0?'white':pal[n])
- }))
- if(legs||id===2){
-  const hand=5+swing*3-wind*2,h=-5+swing*2-wind*4+bob
-  joint(2+lean,-7+bob,4+lean,-4+bob,hand,h,pal[2],1.6)
-  if(id===1||id===4){
-   const angle=-1.15-wind*.95+swing*1.58
-   for(let i=0;i<8;i++)rect(hand+i*Math.cos(angle),h+i*Math.sin(angle),1,1,pal[3])
-  }else disk(hand,h,id===3?2:1,pal[3])
+ function poly(c,...a){
+  const ys=a.filter((_,i)=>i%2)
+  for(let y=Math.ceil(Math.min(...ys));y<=Math.max(...ys);y++){
+   const xs=[]
+   for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){
+    if((a[i+1]>y)!==(a[j+1]>y))xs.push(Math.round(a[i]+(y-a[i+1])*(a[j]-a[i])/(a[j+1]-a[i+1])))
+   }
+   xs.sort((a,b)=>a-b)
+   for(let i=0;i<xs.length;i+=2)dot(xs[i],y,xs[i+1]-xs[i]+1,1,c)
+  }
  }
-
+ function limb(x,y,k,l,u,v,w){
+  for(const [c,r] of [[ink,w+2],[dark,w],[mid,w-2],[lit,1]]){
+   line(c,r,x,y,k,l);line(c,r,k,l,u,v)
+  }
+ }
+ function plate(x,y,w,h){
+  poly(ink,x-w,y,x-2,y-h,x+w-2,y-h+2,x+w,y+2,x+2,y+h,x-w,y+h-2)
+  poly(mid,x-w+1,y,x-1,y-h+1,x+w-3,y-h+3,x+w-1,y+1,x+2,y+h-2,x-w+2,y+h-3)
+  poly(lit,x-w+1,y,x-1,y-h+1,x+w-3,y-h+3,x+1,y+1)
+  line(edge,1,x-w+2,y-1,x-1,y-h+1)
+  line(dark,1,x+1,y+2,x+w-2,y+1)
+ }
+ disk(o.x,o.base??o.y+9,3,'#08051c77',id===5?10:stone?5:3)
+ g.save();g.translate(Math.round(o.x),Math.round(o.y+9));g.scale(flip?-scale:scale,scale)
+ if(id===5){
+  // Swept wings, articulated tail, segmented throat and horned profile.
+  const flap=Math.round(Math.sin(clock*5)*10)
+  const jaw=Math.round(wind*5+swing*6+(o.breath>0?6:0))
+  for(let j=0;j<2;j++){
+   const dx=j?0:24,tip=-77+flap+j*6
+   poly(ink,dx,-23,dx-20,tip,dx-52,tip+10,dx-65,tip+36,dx-48,tip+28,dx-42,tip+43,dx-29,tip+34,dx-21,tip+49)
+   poly(j?mid:dark,dx-3,-25,dx-21,tip+3,dx-50,tip+12,dx-61,tip+31,dx-47,tip+25,dx-42,tip+39,dx-28,tip+31,dx-21,tip+45)
+   for(const [x,y] of [[-61,31],[-42,39],[-21,45]]){
+    line(ink,3,dx-21,tip+3,dx+x,tip+y);line(lit,1,dx-21,tip+3,dx+x,tip+y)
+   }
+   limb(dx-2,-26,dx-21,tip+2,dx-49,tip+11,4)
+   poly(gold,dx-22,tip+3,dx-17,tip-7,dx-18,tip+4)
+  }
+  for(let i=53;i>=0;i--){
+   const r=1+Math.floor((53-i)/7),y=-19+Math.sin(i*.085+clock*2)*i*.23
+   dot(-16-i,y-r,r+2,r*2,ink);dot(-16-i,y-r+1,r+1,r*2-2,mid)
+   if(i%6===0)dot(-16-i,y-r,2,3,edge)
+  }
+  poly(ink,-31,-23,-16,-38,3,-36,17,-46,24,-33,12,-11,-6,-7,-26,-12)
+  poly(mid,-29,-23,-14,-36,4,-34,16,-44,20,-32,10,-13,-7,-10,-24,-14)
+  for(let i=0;i<5;i++)plate(-19+i*6,-25-Math.sin(i)*3,6,5)
+  for(let i=0;i<7;i++){
+   const x=8+i*2,y=-15-i*4
+   line(dark,5,x-3,y,x+5,y+2);line(gold,3,x-3,y-1,x+5,y+1);dot(x+3,y,3,1,ivory)
+  }
+  for(const x of [-19,6]){
+   limb(x,-20,x+6,-12,x+1,-4,7)
+   for(let k=0;k<3;k++)line(ivory,2,x+k*3,-4,x+k*3+3,-1)
+  }
+  g.translate(lean,bob)
+  for(let i=0;i<3;i++){
+   poly(ink,24,-46+i*5,1-i*3,-62+i*6,10,-46+i*5)
+   line(gold,2,20,-48+i*5,4-i*3,-59+i*6)
+  }
+  poly(ink,10,-48,21,-56,33,-50,36,-45,48,-42,47,-35,28,-36,16,-31)
+  poly(lit,12,-48,22,-54,31,-49,35,-43,46,-41,46,-37,27,-39,17,-33)
+  poly(dark,15,-45,34,-48,29,-41,18,-37)
+  line(eye,2,24,-45,31,-46);dot(28,-46,1,3,ink)
+  line(edge,2,20,-50,34,-48);dot(41,-41,3,2,ink)
+  line(ink,6,24,-34,43,-33+jaw);line(mid,3,25,-34,43,-34+jaw)
+  for(let k=0;k<5;k++)poly(ivory,28+k*4,-38,31+k*4,-38,29+k*4,-33+(k%2)*2)
+  g.restore();return
+ }
+ const wide=stone?1.48:1
+ g.scale(wide,1)
+ const hip=-15+bob
+ if(black||mage||bone){
+  const tail=-19+Math.round(Math.sin(clock*5)*3)
+  poly(ink,-6,-33,-12,-25,tail-4,-7,-11,-11,-13,-4,2,-12,5,-32)
+  poly(mage?mid:'#731e36',-6,-32,-11,-24,tail,-9,-9,-14,-11,-7,0,-13,4,-30)
+  line(mage?lit:'#be3b43',2,-7,-29,tail+4,-13)
+ }
+ for(const side of [-1,1]){
+  const foot=side*(5+stride*5),lift=Math.max(0,Math.cos(o.stride||0)*side*4)
+  limb(3*side,hip,foot*.6+3,-9-lift,foot,-3-lift,stone?7:bone?4:5)
+  plate(foot*.6+3,-9-lift,3,3)
+  dot(foot-3,-4-lift,9,4,ink);dot(foot-2,-4-lift,6,2,mid)
+ }
+ g.translate(lean,bob)
+ const hx=13+Math.round(swing*7-wind*5),hy=-21+Math.round(swing*4-wind*12)
+ limb(5,-30,10,-24,hx,hy,5)
+ if(mage){
+  line(ink,4,hx-2,-5,hx+2,-39);line(gold,2,hx-2,-5,hx+2,-39)
+  plate(hx+2,-39,5,6);dot(hx,-42,4,5,eye);dot(hx+1,-42,2,2,ivory)
+  poly(ink,-6,-28,5,-28,13,-3,5,-6,3,-1,-4,-5,-14,-2)
+  poly(mid,-5,-27,4,-25,11,-5,4,-9,2,-4,-6,-8,-11,-5)
+  line(lit,2,0,-22,4,-9);line(gold,1,-10,-6,0,-10)
+ }else if(stone)plate(hx,hy,6,7)
+ else{
+  const a=-1.22-wind*1.12+swing*1.65
+  const u=hx+Math.cos(a)*21,v=hy+Math.sin(a)*21
+  line(ink,5,hx,hy,u,v);line('#8296ba',3,hx,hy,u,v);line('#e7f6ff',1,hx,hy,u,v)
+  line(gold,2,hx-4*Math.sin(a),hy+4*Math.cos(a),hx+4*Math.sin(a),hy-4*Math.cos(a))
+ }
+ plate(0,-25,9,11)
+ if(bone){
+  dot(-5,-29,12,11,ink)
+  for(let j=0;j<4;j++)line(lit,2,-5,-29+j*3,5,-27+j*3)
+  line(edge,2,2,-29,2,-18)
+ }else{
+  plate(1,-27,6,6);dot(0,-30,3,5,stone?eye:gold)
+ }
+ line(gold,2,-6,-16,5,-16);dot(-1,-17,4,3,ivory)
+ limb(-7,-30,-11,-21,-6+swing*4,-18,stone?7:5)
+ plate(-7,-30,6,5);plate(-6+swing*4,-17,stone?6:4,5)
+ if(mage){
+  poly(ink,-9,-30,-5,-44,5,-45,9,-33,5,-29,1,-35,-5,-30)
+  line(edge,2,5,-39,6,-34);dot(3,-38,3,1,eye)
+  poly(ink,-14,-40,-6,-46,-10,-56,0,-52,8,-44,14,-42)
+  poly(mid,-11,-41,-4,-45,-8,-54,0,-50,7,-43,11,-42)
+  line(gold,1,-7,-44,7,-45)
+ }else{
+  plate(1,-39,7,7)
+  if(bone){
+   dot(-2,-40,10,7,lit);dot(-1,-39,4,4,ink);dot(6,-39,2,4,ink)
+   dot(1,-38,2,2,eye);dot(4,-35,2,2,ink)
+   for(let k=0;k<4;k++)dot(k*2,-33,1,3,edge)
+  }else{
+   line(ink,4,-2,-38,7,-40);line(eye,1,0,-38,6,-39)
+   if(black){
+    poly(gold,-6,-40,-12,-51,-4,-45,0,-40)
+    for(let j=0;j<3;j++)dot(j*2,-36,1,4,ink)
+   }else line(eye,1,-5,-31,-2,-27)
+  }
+ }
  g.restore()
 }
 const areas=['翠の森','古代遺跡','地下洞窟','亡霊城','竜の王座']
