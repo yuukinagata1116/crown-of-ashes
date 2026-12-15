@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>CROWN OF ASHES ｜ 灰の王冠</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -25,33 +25,40 @@ small{font-size:55%}
 #subtitle{font: bold 3.6cqw serif;letter-spacing:.32em;margin-top:3cqw}
 footer{display:grid;gap:1.8cqw;font-size:clamp(11px,3.4cqw,18px)}
 #start{background:#773537}
-nav{height:165px;flex:none;width:min(100%,660px);background:linear-gradient(#292038,#0e0d1c);display:flex;align-items:center;justify-content:space-between;padding:0 3%}
+html{overscroll-behavior:none;overflow:hidden;-webkit-text-size-adjust:100%}
+nav{height:clamp(166px,49vw,212px);flex:none;width:min(100%,660px);background:linear-gradient(#292038,#0e0d1c);display:flex;align-items:center;justify-content:space-around;--size:clamp(75px,22vw,94px)}
 nav div{position:relative}
-nav button{position:absolute;padding:0;text-shadow:1px 2px #18142b;font-size:15px}
-#pad{width:132px;height:72px}
-#pad button{width:48%;height:100%;border-radius:14px;font-size:24px;background:#363044;border-color:#a78d85}
-#right{right:0}
-#actions{width:166px;height:152px}
-#actions button{width:64px;height:64px;border-radius:50%}
-#actions #attack{right:0;top:6px;background:#9d263e;width:72px;height:72px;font-size:22px}
-#actions #jump{right:26px;bottom:0;width:70px;height:70px;background:#8e5325;font-size:14px}
-#magic{left:16px;top:0;background:#234e91;border-color:#65e1ff}
-#dash{bottom:15px;left:-4px;background:#19645f;border-color:#65e5c6}
+nav button{position:absolute;padding:0;text-shadow:1px 2px #18142b;font-size:16px}
+#pad{width:43%;height:96%;display:grid;place-items:center}
+#pad:before{content:'';width:88%;aspect-ratio:1;max-width:140px;background:radial-gradient(circle,#161329 38%,#302a47 39%,#1d1933 66%,#83707e 68%,#16142a 70%);border-radius:50%}
+#pad button{width:50%;height:100%;color:#d4baa0;border:none;box-shadow:none;background:none;font-size:17px}
+#left{left:0;text-align:left;padding-left:11%}
+#right{right:0;text-align:right;padding-right:11%}
+#knob{position:absolute;width:min(43%,64px);aspect-ratio:1;pointer-events:none;border-radius:50%;border:3px solid #baa18c;background:radial-gradient(at 38% 26%,#786482,#342840 72%);box-shadow:0 5px 8px #09081699}
+#actions{width:calc(var(--size)*2.1);height:calc(var(--size)*2.08)}
+#actions button{width:var(--size);height:var(--size);border-radius:50%;box-shadow:inset 0 4px #fff2,inset 0 -6px #12061d44,0 4px #090816}
+#attack{right:0;top:0;background:radial-gradient(at 42% 24%,#e6544e,#8c1f3b 72%);font-size:24px}
+#jump{right:7%;bottom:0;background:radial-gradient(at 42% 24%,#d69039,#8e4424 72%);font-weight:900}
+#magic{left:0;top:0;background:radial-gradient(at 42% 24%,#458ae3,#213d85 72%);border-color:#78e5ff}
+#actions #dash{bottom:5%;left:0;width:calc(var(--size)*.78);height:calc(var(--size)*.78);background:#19645f;border-color:#65e5c6}
 #magic.charged{box-shadow:0 0 17px #63ffff}
 #dash.cool{opacity:.55}
 aside{text-align:center;color:#c5ac93;font-size:clamp(10px,2.9vw,14px);padding:9px 0}
 [hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:600px){
-nav{position:absolute;inset:0;width:100%;height:100%;padding:0;background:none;pointer-events:none}
+nav{position:absolute;inset:0;width:100%;height:100%;background:none;pointer-events:none;justify-content:space-between;--size:clamp(62px,min(11.5vw,27vh),92px)}
 nav div{pointer-events:auto}
-#pad{width:110px}
-#actions{width:113px;height:250px}
-#actions #magic{top:0;left:12px}
-#actions #attack{top:60px;right:0}
-#actions #jump{bottom:47px;right:1px}
-#actions #dash{bottom:0;left:1px;width:50px;height:50px;font-size:12px}
+#pad{width:calc(var(--size)*1.55);height:60%;align-self:flex-end;margin-bottom:2%}
+#actions{position:static;width:calc(var(--size)*1.55);height:100%;pointer-events:none}
+#actions button{pointer-events:auto}
+#magic{top:calc(50% - var(--size)*1.48);right:calc(var(--size)*.48);left:auto}
+#attack{top:calc(50% - var(--size)*.5);right:3px}
+#jump{right:calc(var(--size)*.48);bottom:calc(50% - var(--size)*1.48)}
+#actions #dash{top:5%;left:calc(var(--size)*.38);bottom:auto}
 aside{display:none}
 }
+@media(max-height:320px) and (orientation:landscape){nav{--size:min(10.8vw,25vh)}}
+
 </style>
 <main>
 <section>
@@ -62,8 +69,8 @@ aside{display:none}
 <div><button id="start">▶︎　冒険開始</button> <button id="choice" hidden>体力 +25</button></div>
 <span id="hint">長押しで大ジャンプ ・ 魔法は離して発射</span></footer></article>
 </section>
-<nav><div id="pad"><button id="left">◀︎</button><button id="right">▶︎</button></div>
-<div id="actions"><button id="dash">回避</button><button id="magic">魔法</button><button id="attack">剣</button><button id="jump">ジャンプ</button></div></nav>
+<nav><div id="pad"><button id="left">&#9666;</button><button id="right">&#9656;</button><b id="knob"></b></div>
+<div id="actions"><button id="dash">回避</button><button id="magic">魔法</button><button id="attack">剣</button><button id="jump">JUMP</button></div></nav>
 <aside>移動 ← →　 ジャンプ ↑　 剣 Z　 魔法 X　 ダッシュ C</aside>
 </main>
 <script>
@@ -75,7 +82,9 @@ function resize(){
  const {width:w,height:h}=$('main').getBoundingClientRect()
  const wide=$('aside').offsetHeight===0
  const space=Math.max(125,h-54-$('nav').offsetHeight*(!wide)-$('aside').offsetHeight)
- const width=Math.min(960,w-(wide?232:0),space*1.8)
+ if(wide)$('nav').style.setProperty('--size',Math.min(92,h*.29,w*.121)+'px')
+ else $('nav').style.removeProperty('--size')
+ const width=Math.min(960,w-(wide?2*$('#pad').offsetWidth:0),space*1.8)
  $('section').style.width=width+'px'
  H=canvas.height=Math.max(200,Math.min(408,Math.floor(W*space/width)))
 }
@@ -104,12 +113,35 @@ function sprite(o,id,size,flip=false){
  if(id)pal[5]='#ff532e'
  disk(o.x,o.y+8,4,'#100c2199',size*1.8)
  if(o.inv>0&&Math.floor(clock*14)%2)return
+ const pace=Math.sin(o.stride||0),swing=o.swing>0?Math.sin(Math.PI*o.swing/.35):0
+ const wind=o.prep?clamp((.57-o.wait)/.57,0,1):0
+ const lean=wind*-1.6+swing*2+(o.rush>0?2:0)
+ const bob=Math.sin(clock*4)*.4+wind*1.2+Math.abs(pace)*.55
+ const legs=id===1||id===3||id===4
  g.save()
- g.translate(Math.round(o.x),Math.round(o.y+9+Math.sin(clock*6)*1.4))
+ g.translate(Math.round(o.x),Math.round(o.y+9))
  g.scale(flip?-size:size,size)
+ if(legs)for(const sign of [-1,1]){
+  const toe=sign*(2.5+pace*1.8),lift=Math.max(0,sign*Math.cos(o.stride||0))*1.7
+  joint(sign*2,-4+bob,toe*.6+1,-2-lift,toe,-.8-lift,pal[2],1.8)
+  rect(toe-1,-1-lift,3,1,pal[3])
+ }
  rows.forEach((row,y)=>[...row].forEach((n,x)=>{
-  if(n!=='.')rect(x-Math.floor(row.length/2),y-rows.length,1,1,o.flash>0?'white':pal[n])
+  if(n==='.'||(legs&&y>=rows.length-3)||((id===1||id===4)&&x>=12))return
+  const dx=x-Math.floor(row.length/2),dy=y-rows.length
+  const wing=id===5&&Math.abs(dx)>6&&dy< -5
+  const flap=wing?Math.sin(clock*8)*(Math.abs(dx)-6)*.49:0
+  rect(dx+lean*(-dy/rows.length),dy+bob+flap,1,1,o.flash>0?'white':pal[n])
  }))
+ if(legs||id===2){
+  const hand=5+swing*3-wind*2,h=-5+swing*2-wind*4+bob
+  joint(2+lean,-7+bob,4+lean,-4+bob,hand,h,pal[2],1.6)
+  if(id===1||id===4){
+   const angle=-1.15-wind*.95+swing*1.58
+   for(let i=0;i<8;i++)rect(hand+i*Math.cos(angle),h+i*Math.sin(angle),1,1,pal[3])
+  }else disk(hand,h,id===3?2:1,pal[3])
+ }
+
  g.restore()
 }
 const areas=['翠の森','古代遺跡','地下洞窟','亡霊城','竜の王座']
@@ -292,6 +324,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
+   if(s.lift)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -368,21 +401,38 @@ const routes=[
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 let blocks,items,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,vital=0,loot=0,stageLoot=0
 function enemy(x,y,id,hp,range){
- return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0}
+ return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0,time:0,stride:0,swing:0,breath:0,rush:0}
 }
 function loadStage(){
- stageLoot=loot
+ stageLoot=loot;traps=[];stageTime=0
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
  routes[stage].forEach(([w,rise,gap],i)=>{
   const y=floor-rise
   blocks.push({x,y,w})
   if(i%2===0){
-   const ox=x+(i===0?91:17)
-   blocks.push({x:ox,y:y-51,w:78,thin:true})
-   items.push({x:ox+39,y:y-51,chest:true})
+   const ox=x+(i===0?91:i%4===2?17:w-95)
+   const high=y-(i===0?51:43+stage*4)
+   const item={x:ox+39,y:high,chest:true}
+   blocks.push({x:ox,y:high,base:high,w:78,thin:true,lift:stage>=1&&i>0,item})
+   items.push(item)
   }else items.push({x:x+38,y,heal:true})
-  enemies.push(enemy(x+w*.68,y,(i+stage)%3===1?2:1,26+stage*6,Math.min(55,w*.26)))
+  const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
+  const pos=i%2?.59:.71
+  enemies.push(enemy(x+w*pos,y,type,23+stage*6,Math.min(54,w*.24)))
+  if(stage>=2&&i>0&&i%2===1)
+   traps.push({x:x+w*.36,y,height:[0,0,19,29,42][stage],period:3.8-stage*.36,phase:1})
+  // High paths let the player bypass a hazard or approach a caster from above.
+  if(i===1||i===3){
+   const peak=y-(stage===0?42:62+stage*3)
+   blocks.push({x:x+13,y:peak,w:Math.min(w-36,stage?85:61),thin:true})
+   if(stage>0){
+    blocks.push({x:x-62,y:peak+24,w:49,thin:true})
+    if(stage>=3)enemies.push(enemy(x+55,peak,1,22+stage*3,24))
+   }
+  }
+  if(stage>=3&&i===0)enemies.push(enemy(x+100,y-51,2,20+stage*4,24))
+  if(i%2===1&&gap>40)blocks.push({x:x+w-25,y:y-35,w:58,thin:true,base:y-35,lift:true})
   x+=w+gap
  })
  gate=x;end=x+W
@@ -391,22 +441,33 @@ function loadStage(){
  boss=enemy(end-80,floor,stage+1,[120,160,215,268,380][stage],145)
  boss.boss=true
  enemies.push(boss)
- p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,grace:.09,lock:0,jump:0,
+ p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,lean:0,grace:.09,lock:0,jump:0,
     hp:100+vital,mp:100,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
     buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
  art=landscape()
 }
+let stick=null,anchor=0
+function moveStick(e){
+ if(e.pointerId!==stick)return
+ const r=$('#pad').getBoundingClientRect(),radius=r.width*.29
+ anchor=clamp(anchor,e.clientX-radius,e.clientX+radius)
+ const delta=e.clientX-anchor
+ const id=Math.abs(delta)<5?'neutral':delta<0?'left':'right'
+ pointers.set(stick,id)
+ $('#knob').style.transform='translateX('+clamp(delta,-radius,radius)+'px)'
+}
+function centerStick(){stick=null;$('#knob').style.transform=''}
 const pointers=new Map(),keys=new Set()
 const bindings={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump',Space:'jump',KeyZ:'attack',KeyX:'magic',KeyC:'dash'}
 const down=id=>keys.has(id)||[...pointers.values()].includes(id)
 function cancelAll(){
- pointers.clear();keys.clear()
+ pointers.clear();keys.clear();centerStick()
  document.querySelectorAll('.held').forEach(el=>el.classList.remove('held'))
  p.charge=null;p.jump=0;p.buffer=[]
 }
 function action(id){
  if(id==='jump')p.jump=.14
- if(id==='attack'&&p.buffer.length<2)p.buffer.push(.42)
+ if(id==='attack'&&p.buffer.length<3)p.buffer.push(.40+.25*p.buffer.length)
  if(id==='magic'&&p.charge===null)p.charge=performance.now()
  if(id==='dash'&&p.cool<=0&&(p.on||p.airDash)){
   if(!p.on)p.airDash=false
@@ -420,6 +481,7 @@ function chargeLevel(){
 }
 function release(id,cancelled=false){
  if(down(id))return
+ if(id==='neutral')return
  $('#'+id).classList.remove('held')
  if(id!=='magic'||p.charge===null)return
  const tier=chargeLevel(),cost=[5,15,30][tier]
@@ -434,26 +496,30 @@ for(const el of document.querySelectorAll('nav button')){
  el.onpointerdown=e=>{
   e.preventDefault()
   if(mode!=='play')return
+  if(el.parentElement.id==='pad'){
+   if(stick!==null)return
+   stick=e.pointerId
+   const r=$('#pad').getBoundingClientRect()
+   anchor=r.left+r.width/2
+   if(e.isTrusted)el.setPointerCapture(stick)
+   moveStick(e);return
+  }
   if(e.isTrusted)el.setPointerCapture(e.pointerId)
   const first=!down(el.id)
   pointers.set(e.pointerId,el.id);el.classList.add('held')
   if(first)action(el.id)
  }
- el.onpointermove=e=>{
-  const old=pointers.get(e.pointerId)
-  if(old!=='left'&&old!=='right')return
-  const id=e.clientX<$('#right').getBoundingClientRect().left?'left':'right'
-  if(old!==id){
-   pointers.set(e.pointerId,id);release(old);$('#'+id).classList.add('held')
-  }
- }
+ el.onpointermove=moveStick
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{
   const id=pointers.get(e.pointerId)
   if(!id)return
+  if(stick===e.pointerId)centerStick()
   pointers.delete(e.pointerId);release(id,e.type!=='pointerup')
  }
 }
-$('nav').addEventListener('touchmove',e=>e.preventDefault(),{passive:false})
+for(const event of ['gesturestart','gesturechange','touchmove','dblclick','contextmenu']){
+ document.addEventListener(event,e=>{if(e.cancelable)e.preventDefault()},{passive:false})
+}
 onkeydown=e=>{
  if(e.repeat)return
  if(e.code==='Escape'){pause();return}
@@ -539,7 +605,8 @@ function motion(dt){
   p.on=true;p.y=s.y;p.vy=0;p.grace=.09;p.airDash=true
   if(!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,s.y]
  }
- if(p.on)p.walk+=Math.abs(p.x-ox)*.16
+ if(p.on)p.walk+=Math.abs(p.x-ox)*.111
+ p.lean+=(clamp(p.vx/160,-1,1)-p.lean)*Math.min(1,dt*15)
  if(p.y>245){
   p.hp-=18;p.inv=1.2;p.vy=p.dash=0
   ;[p.x,p.y]=p.safe
@@ -556,7 +623,7 @@ function sword(){
   p.duration=p.cut=p.combo===3?.37:.23
   p.chain=p.cut+.3;p.hits.clear();p.swing=p.dir
  }
- if(p.cut<=0||p.duration-p.cut<.035)return
+ if(p.cut<=0||p.duration-p.cut<.052||p.cut<.038)return
  const spin=p.combo===3,range=p.style==='rush'?66:spin?54:46
  for(const o of enemies){
   if(o.hp<=0||(o.boss&&!locked)||p.hits.has(o))continue
@@ -567,33 +634,145 @@ function sword(){
   }
  }
 }
+let traps=[],stageTime=0
+function mechanisms(dt){
+ stageTime+=dt
+ for(const s of blocks){
+  if(!s.lift)continue
+  const y=s.base+Math.sin(stageTime*1.9+s.x)*18
+  if(p.on&&Math.abs(p.y-s.y)<.01&&p.x+6>s.x&&p.x-6<s.x+s.w)p.y=y
+  s.y=y
+  if(s.item)s.item.y=y
+ }
+ for(const t of traps){
+  t.phase=(stageTime+t.x*.017)%t.period
+  if(t.phase<.74&&Math.abs(p.x-t.x)<13&&p.y<=t.y+5&&p.y>t.y-t.height)hurt(7+stage*2)
+ }
+}
+function drawTraps(){
+ for(const t of traps){
+  if(t.x<cam-18||t.x>cam+W+18)continue
+  const fire=stage===4,warning=t.period-t.phase<.69
+  rect(t.x-14,t.y-4,28,5,'#1c1227')
+  rect(t.x-11,t.y-3,22,2,warning?'#fff98c':'#b3544a')
+  if(warning){
+   rect(t.x-12,t.y-t.height,24,t.height,'#ff835138')
+   rect(t.x-1,t.y-24,3,10,'#fff3a4');rect(t.x-1,t.y-12,3,3,'#fff3a4')
+  }
+  if(t.phase>=.74)continue
+  for(let k=-1;k<=1;k++)for(let j=0;j<t.height;j++){
+   const w=4-j*3/t.height,x=t.x+8*k+(fire?Math.sin(clock*16+j*.2)*2:0)
+   rect(x-w,t.y-j,w*2,1,fire?'#ff5331':stage===3?'#ae72fa':'#49a6cd')
+   rect(x-w,t.y-j,1,1,fire?'#fff478':'#defaff')
+  }
+ }
+ for(const s of blocks)if(s.lift){
+  for(let k=0;k<s.w;k+=8){
+   rect(s.x+k,s.y,8,9,'#362d4c');rect(s.x+k,s.y,7,2,'#99ffff')
+   rect(s.x+k+2,s.y+4,4,2,'#dc9863')
+  }
+  for(const x of [s.x+7,s.x+s.w-10])disk(x,s.y+10,2,'#46e9ef')
+ }
+}
+const patterns=[
+ ['突進','骨の波'],
+ ['魔弾の扇','転移雷'],
+ ['跳躍震撃','落石'],
+ ['影走り','月牙','交差斬り'],
+ ['火炎放射','急降下','流星雨']
+]
+function bolt(x,y,vx,vy,r=6){shots.push({x,y,vx,vy,r})}
+function aimed(o,speed,angle=0){
+ const a=Math.atan2(p.y-o.y+5,p.x-o.x)+angle
+ bolt(o.x,o.y-21,Math.cos(a)*speed,Math.sin(a)*speed)
+}
+function bossAI(o,dt,dir){
+ const angry=o.hp<o.max*.5
+ const list=patterns[stage],move=list[o.phase%list.length]
+ const wind=.57
+ if(o.wait<=wind&&o.wait>0&&!o.prep){
+  o.prep=true;o.target=clamp(p.x,gate+25,end-25);o.dir=dir
+ }
+ if(o.wait<=0){
+  o.wait=[1.85,1.75,2.05,1.48,1.64][stage]*(angry?.85:1)
+  o.phase++;o.prep=false;o.swing=.34
+  switch(move){
+   case '突進':case '影走り':case '交差斬り':
+    o.rush=stage===0?.42:.34
+    if(move==='交差斬り')bolt(o.dir>0?end-10:gate+10,181,-o.dir*167,0,9)
+    break
+   case '骨の波':
+    bolt(o.x,186,o.dir*137,0,8);bolt(o.x,137,o.dir*105,0);break
+   case '魔弾の扇':
+    for(let i=-2;i<=2;i++)aimed(o,125,i*.27)
+    break
+   case '転移雷':
+    o.x=o.target>gate+180?gate+58:end-58
+    for(let i=-1;i<=1;i++)bolt(o.target+i*46,30,0,207,7)
+    break
+   case '跳躍震撃':case '急降下':
+    o.leap=.62;o.from=o.x;break
+   case '流星雨':case '落石':
+    for(let j=-2;j<=2;j++)bolt(o.target+j*54,26,0,151+Math.abs(j)*24,9)
+    break
+   case '月牙':
+    for(let i=-1;i<=1;i++)aimed(o,185,i*.29)
+    break
+   case '火炎放射':
+    o.breath=.77;o.pulse=0;break
+  }
+ }
+ if(o.leap>0){
+  o.leap=Math.max(0,o.leap-dt)
+  const t=1-o.leap/.62
+  o.x=o.from+(o.target-o.from)*t
+  o.y=floor-4*t*(1-t)*(stage===2?78:55)-(stage===4?42*(1-t):0)
+  if(!o.leap){
+   for(const sign of [-1,1])bolt(o.x,186,sign*159,0,9)
+   o.swing=.26
+  }
+ }else if(o.rush>0){
+  o.rush-=dt;o.x+=dt*o.dir*(stage===0?306:472)
+ }else{
+  if(!o.prep&&o.breath<=0){
+   const gap=Math.abs(o.x-p.x),range=[32,120,30,40,89][stage]
+   const walk=gap>range?1:gap<range-24&&range>60?-1:0
+   o.x+=dt*dir*walk*[39,62,32,84,58][stage]
+  }
+  if(stage===1)o.y=floor-17-14*Math.sin(o.time*3)
+  if(stage===4)o.y=floor-41-22*Math.cos(o.time*2.8)
+ }
+ if(o.breath>0){
+  o.breath-=dt;o.pulse-=dt
+  if(o.pulse<=0){o.pulse=.14;aimed(o,162,.21*Math.sin(o.time*11))}
+ }
+ o.x=clamp(o.x+o.kick*dt,gate+23,end-24)
+}
 function monsters(dt){
  for(const o of enemies){
-  if(o.hp<=0||(o.boss&&!locked)||Math.abs(o.x-p.x)>320)continue
-  o.flash-=dt;o.wait-=dt
-  const dir=Math.sign(p.x-o.x)||1
-  if(o.boss){
-   if(o.wait<=0){
-    o.phase++;o.wait=[1.8,1.55,2.05,1.22,1.6][stage]
-    o.dir=dir
-    if(stage===0||stage===3)o.rush=.38
-    if(stage===2||stage===4){
-     for(let i=-1;i<=1;i++)shots.push({x:p.x+i*57,y:26,vx:0,vy:142,r:8})
+  if(o.hp<=0||(o.boss&&!locked)||Math.abs(o.x-p.x)>(o.boss?W:300))continue
+  o.flash-=dt;o.wait-=dt;o.swing-=dt;o.time+=dt
+  const dir=Math.sign(p.x-o.x)||1,old=o.x
+  if(o.boss)bossAI(o,dt,dir)
+  else{
+   if(o.id===2){
+    o.y=o.base-12+Math.sin(o.time*3)*10
+    if(o.wait<=0&&Math.abs(p.x-o.x)<203){
+     o.swing=.3;o.wait=2.5-stage*.18;aimed(o,79+12*stage)
     }
-    if(stage===1||stage===4)for(let i=0;i<3;i++)
-     shots.push({x:o.x,y:o.y-17,vx:dir*125,vy:-i*34,r:6})
+   }else if(o.wait<=0&&Math.abs(p.x-o.x)<49){
+    o.dir=dir;o.swing=.3;o.wait=1.65
    }
-   if(o.rush>0){o.rush-=dt;o.x+=dt*o.dir*342}
-   else if(o.wait>.48&&Math.abs(o.x-p.x)>31)o.x+=dt*dir*(32+stage*6)
-   o.x=clamp(o.x+o.kick*dt,gate+23,end-24)
-  }else{
-   o.x+=dt*(o.dir*38+o.kick)
+   const speed=o.swing>0&&o.id!==2?106:32+stage*6
+   o.x+=dt*(o.dir*speed+o.kick)
    if(Math.abs(o.x-o.home)>o.range)o.dir=-Math.sign(o.x-o.home)
    o.x=clamp(o.x,o.home-o.range-1,o.home+o.range+1)
   }
+  o.stride+=Math.abs(o.x-old)*.13
   o.kick*=Math.exp(-12*dt)
-  if(Math.abs(o.x-p.x)<(o.boss?24:17)&&Math.abs(o.y-p.y)<26)hurt(o.boss?18:9)
+  if(Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.boss?14+stage*2:7+stage)
  }
+
  shots=shots.filter(s=>{
   s.x+=s.vx*dt;s.y+=s.vy*dt
   const touches=o=>Math.abs(s.x-o.x)<s.r+10&&Math.abs(s.y-o.y+16)<s.r+14
@@ -613,7 +792,7 @@ function update(dt){
  p.buffer=p.buffer.map(t=>t-dt).filter(t=>t>0)
  fx=fx.filter(f=>(f.life-=dt)>0)
  p.mp=Math.min(100,p.mp+dt*2)
- motion(dt);sword();monsters(dt)
+ mechanisms(dt);motion(dt);sword();monsters(dt)
  for(const i of items){
   if(i.used||Math.abs(i.x-p.x)>16||Math.abs(i.y-p.y)>17)continue
   if(i.heal&&p.hp>=100+vital)continue
@@ -627,20 +806,38 @@ function update(dt){
   else menu('level','討伐成功','全回復！ 次のステージに向けて強化','攻撃 +4')
  }
 }
+function joint(x,y,kx,ky,ex,ey,color,w){
+ for(const border of [2,0]){
+  const size=w+border
+  for(let j=0;j<=12;j++){
+   const t=j/12
+   for(const [a,b,u,v] of [[x,y,kx,ky],[kx,ky,ex,ey]])
+    rect(a+(u-a)*t-size/2,b+(v-b)*t-size/2,size,size,border?'#19162c':color)
+  }
+ }
+ rect(kx-2,ky-2,4,2,'#ffe3a4')
+}
 function hero(){
  const attack=p.cut>0,dir=attack?p.swing:p.dir
  const step=!p.on?4:p.dash>0?6:Math.sin(p.walk)*5
  const rise=p.on&&p.vx?Math.abs(step)*.42:Math.sin(clock*3)
- const tilt=p.hurt>0?-.22:p.dash>0?.45:!p.on?.12:p.vx?.09:0
+ const tilt=p.hurt>0?-.22:p.dash>0?.45:!p.on?.12:Math.abs(p.lean)*.10
+ const progress=attack?1-p.cut/p.duration:0
+ const thrust=Math.sin(Math.PI*progress)**2
+ const shift=p.lean*dir*2+thrust*(p.combo===3?6:4)
  if(p.on)disk(p.x,p.y,2,'#08091eaa',7)
  if(p.dash>0)for(let i=0;i<6;i++)rect(p.x-p.dir*(20+i*4)-12,p.y-3-i*5,25,2,'#74f9ffc0')
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(dir,1)
  if(p.inv>0&&Math.floor(clock*16)%2)g.globalAlpha=.6
+ const hip=-13-rise+(p.dash>0?5:0)+thrust*2
  for(const side of [-1,1]){
-  const foot=side*(5+step),lift=p.on?Math.max(0,-step*side):side===1?6:1
-  stamp(['abbba','acdca','acbba','ahhia','acdda','aaaaa'],cloth,foot-5,-12-lift,2)
+  const foot=side*5+(p.on?side*step*Math.abs(p.lean):side*4)+thrust*side*2
+  const lift=p.on?Math.max(0,Math.cos(p.walk)*side*5)*Math.abs(p.lean):side===1?6:1
+  const knee=(shift+foot)/2+3+lift*.45
+  joint(shift+3*side,hip,knee,hip*.53-lift,foot,-3-lift,side===1?'#8795bd':'#555274',5)
+  stamp(['ahhia','acdda','aaaaa'],cloth,foot-4,-6-lift,2)
  }
- g.translate(0,-12-Math.round(rise)+(p.dash>0?4:0));g.rotate(tilt)
+ g.translate(shift,hip);g.rotate(tilt+thrust*.21)
  for(let j=0;j<18;j++){
   const drift=(p.vx||!p.on?1.12:.56)*j,yy=-12+j*(p.dash>0?.25:.85)+Math.sin(j/4+clock*7)*2
   rect(-9-drift,yy,12,4,'#7c1837');rect(-9-drift,yy,6,2,'#e33642')
@@ -649,11 +846,11 @@ function hero(){
  stamp(armor,cloth,-15,-12,2)
  stamp(faces[0],cloth,-15,-26,2)
  if(attack){
-  const t=1-p.cut/p.duration
-  const angle=p.style==='rush'?-.28+t*.48:p.combo===3?(t-.5)*7:p.style==='air'?-1.3+3.3*t:(p.combo===2?-1:1)*(t-.5)*3.7
+  const t=progress*progress*(3-2*progress)
+  const angle=p.style==='rush'?-.42+t*.62:p.combo===3?(t-.5)*7:p.style==='air'?-1.3+3.3*t:(p.combo===2?-1:1)*(t-.5)*3.7
   const r=p.style==='rush'?58:p.combo===3?49:43
   const handX=Math.cos(angle)*13,handY=Math.sin(angle)*13-4
-  for(let i=0;i<12;i++)rect(handX*i/12,handY*i/12-3,6,6,'#7e8aba')
+  joint(3,-9,handX*.46+2,handY*.38+2,handX,handY,'#9eb3d8',6)
   stamp(['aaa','ada','aha','aba'],cloth,handX-2,handY-4,2)
   const sign=p.combo===2&&p.style==='ground'?-1:1
   for(let j=0;j<44;j++){
@@ -696,16 +893,21 @@ function treasures(){
 function paint(){
  g.save();g.translate(0,H-240+Math.max(0,Math.round(240-H+57-p.y)))
  backdrop()
- g.translate(-Math.round(cam),0);scenery();treasures()
+ g.translate(-Math.round(cam),0);scenery();drawTraps();treasures()
  for(const o of enemies){
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
   const scale=o.boss?(stage===4?4:3):2
   sprite({...o,y:o.y-9},o.id,scale,o.x>p.x)
-  if(o.boss&&locked&&o.wait<.48){
-   const x=stage===2||stage===4?p.x:o.x
-   rect(x-1,94,3,88,'#ff454591')
-   rect(x-5,90,11,4,'#fff4af')
+  if(o.boss&&locked&&o.prep){
+   const move=patterns[stage][o.phase%patterns[stage].length]
+   const x=['落石','流星雨','転移雷','跳躍震撃','急降下'].includes(move)?o.target:o.x
+   rect(x-10,98,20,97,'#ff612837')
+   rect(x-1,98,2,96,'#ffbb5f')
+   g.font='bold 11px sans-serif';g.textAlign='center'
+   const label=clamp(x,gate+38,end-38)
+   rect(label-35,79,70,16,'#30152ce0');g.fillStyle='#ffdd83';g.fillText(move,label,91)
   }
+
  }
  hero()
  if(mode==='title'){
@@ -740,6 +942,8 @@ function paint(){
  $('#dash').classList.toggle('cool',p.cool>0)
  const tier=p.charge===null?-1:chargeLevel()
  $('#magic').classList.toggle('charged',tier>0)
+ const fill=tier<0?0:Math.min(100,(performance.now()-p.charge)/25)
+ $('#magic').style.backgroundImage=tier<0?'':'radial-gradient(closest-side,#284886 86%,transparent 88%),conic-gradient('+(tier===2?'#ffe171':'#7dffff')+' '+fill+'%,#172443 0)'
  text('#magic',tier<0?'魔法':['5 MP','15 MP','MAX'][tier])
 }
 function frame(now){
