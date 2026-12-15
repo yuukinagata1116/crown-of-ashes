@@ -15,16 +15,21 @@
    check(new Set(doors.map(d=>d.kind)).size===3,'missing room')
    for(const d of doors){
     p.x=d.x;p.y=d.y;p.on=true
+    if(d.kind<2){
+     p.x+=16
+     update(.005);update(.005)
+     check(d.taken&&stock[d.kind]===1,'outside pickup')
+    }
     action('descent')
     check(room===d,'entry')
     update(.005)
-    check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===0),'locked reward')
+    check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===1),'locked reward')
     enemies.forEach(o=>o.hp=0)
     update(.005)
     update(.005)
     check(d.used,'unclaimed reward')
     if(d.kind===2)check(gear.has(stage),'missing equipment')
-    else check(stock[d.kind]===1,'incorrect bottle count')
+    else check(stock[d.kind]===2,'incorrect bottle count')
     action('descent')
     check(!room&&p.x===d.x,'return')
    }
@@ -44,7 +49,7 @@
   check(d.used&&d.pending&&stock[k]===3,'lost full reward')
   action('descent')
   check(!room,'leave before refill')
-  for(const expected of [3,2]){
+  for(const expected of [3,3,2]){
    p[stat]=21
    pause()
    $(k?'#useMP':'#useHP').click()
@@ -53,5 +58,25 @@
    update(.005)
   }
  }
+ // Forest MP pickup from the lower ledge, without entering the challenge room.
+ choose(1)
+ gear.clear()
+ power=stage=0
+ stock=[1,1]
+ loadStage();resume()
+ const blue=doors.find(d=>d.kind===1)
+ p.hp=9;p.mp=85
+ p.x=blue.x-90;p.y=blue.y+50
+ keys.add('right');keys.add('jump');action('jump')
+ for(let tick=0;tick<122;tick++){
+  if(p.x>=blue.x+16)keys.delete('right')
+  update(1/120)
+ }
+ cancelAll()
+ check(p.on&&p.y===blue.y&&nearby()===blue,'landing at forest MP door')
+ check(!room&&blue.taken&&!blue.used&&stock[1]===2,'MP bottle collected once')
+ pause();$('#useMP').click()
+ check(p.mp===100&&stock[1]===1,'new bottle usable')
+ resume()
  return true
 }
