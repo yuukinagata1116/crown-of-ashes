@@ -41,7 +41,9 @@
   action('descent')
   enemies.forEach(o=>o.hp=0)
   update(.005)
-  check(!d.used&&stock[k]===3,'lost full reward')
+  check(d.used&&d.pending&&stock[k]===3,'lost full reward')
+  action('descent')
+  check(!room,'leave before refill')
   for(const expected of [3,2]){
    p[stat]=21
    pause()
@@ -50,7 +52,6 @@
    resume()
    update(.005)
   }
-  action('descent')
  }
  return true
 }
