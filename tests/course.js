@@ -10,7 +10,8 @@
   for(let i=0;i<16000&&mode==='play';i++){
    if(p.hp<42&&stock[0]){pause();$("#useHP").click();resume();keys.add("attack");heals++}
    if(room&&room.kind===0){
-    if(enemies[0].hp>0){walk(Math.sign(enemies[0].x-p.x));if(i%80===0){action("magic");release("magic")}}
+    const target=enemies.find(o=>o.hp>0)
+    if(target){walk(Math.sign(target.x-p.x));if(target.species===1&&p.on){keys.add("jump");action("jump")}if(i%80===0){action("magic");release("magic")}}
     else if(room.used){
      if(nearby()){action("descent");keys.add("attack")}
      else walk(Math.sign(180-p.x))
