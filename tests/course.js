@@ -33,7 +33,27 @@
     if(i%64===0&&p.mp>=5){action('magic');release('magic')}
    }else{
     walk(1)
-    if(p.x<abbey.x){
+    const d=district
+    if(p.x>=d.start&&p.x<d.start+d.length-30){
+     const door=d.locks.find(g=>!g.open)
+     if(door?.seals){
+      const seal=door.seals.find(s=>!s.lit)
+      const dir=Math.sign(seal.x-p.x)
+      walk(Math.abs(seal.x-p.x)<4?0:dir)
+      if(p.on&&p.y>seal.y&&Math.abs(seal.x-p.x)<101){
+       keys.add('jump');action('jump')
+      }
+     }else if(door?.wave){
+      const foe=door.foes.find(o=>o.hp>0)
+      if(foe){
+       walk(Math.sign(foe.x-p.x))
+       if(foe.id===2&&p.on){keys.add('jump');action('jump')}
+      }
+     }
+     for(const b of d.boats){
+      if(p.x>=b.x+53&&p.x<b.x+b.w&&b.x<b.origin+b.travel)walk(0)
+     }
+    }else if(p.x<abbey.x){
      const s=blocks.find(s=>!s.thin&&p.x>=s.x&&p.x<s.x+s.w)
      if(s?.descending){
       if(p.on&&p.y<s.y)action("descent")
@@ -56,7 +76,7 @@
    prior=p.x
   }
   if(!gear.has(n)||boss.hp>0||mode!==(n===4?'win':'level')||falls)
-   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp}))
+   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,locks:district.locks}))
   out.push({stage,mode,heals,hp:p.hp,length:gate})
   cancelAll()
  }
