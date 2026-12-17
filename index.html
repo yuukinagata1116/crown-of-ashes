@@ -418,7 +418,7 @@ function populate(){
  const cast=[[0,1,0],[2,0,2],[1,1,2],[2,1,0],[0,2,1]][stage]
  let i=0
  for(const o of enemies){
-  if(!o.battery&&o.id!==2&&i++%2===0)o.species=cast[Math.floor(i/2)%3]
+  if(!o.scene&&!o.battery&&o.id!==2&&i++%2===0)o.species=cast[Math.floor(i/2)%3]
  }
  for(const shaft of blocks.filter(b=>b.tower)){
   const ledges=blocks.filter(b=>b.shaft===shaft)
@@ -1047,7 +1047,11 @@ function scenery(){
   if(s.interior||s.x>cam+W||s.x+s.w<cam||s.thin)continue
   if(s.track)continue
   if(s.tower){rect(s.x,s.y,s.w,250-s.y,'#100c15');continue}
-  if(s.ridge)g.drawImage(art.cliff,0,0,Math.min(400,s.w),250-s.y,s.x,s.y,s.w,250-s.y)
+  if(s.ridge)for(let j=0;j<s.w;j+=384){
+   if(s.x+j>cam+W||s.x+j+384<cam)continue
+   const width=Math.min(384,s.w-j)
+   g.drawImage(art.cliff,0,0,width,250-s.y,s.x+j,s.y,width,250-s.y)
+  }
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
   }
@@ -1700,7 +1704,9 @@ function addAbbey(x){
  abbey={x,y:floor,w:960,interior:true,surface:stairY}
  blocks.push(abbey)
  enemies.push(enemy(x+197,stairY(197),stage<2?1:4,25+stage*5,29))
- enemies.push({...enemy(x+490,stairY(490),1,33+stage*7,0),battery:true})
+ abbey.gun={...enemy(x+490,stairY(490),1,33+stage*7,0),battery:true}
+ enemies.push(abbey.gun)
+ if(stage===2)abbey.powder=[142,212,282,352,422].map(u=>({x:x+u,y:stairY(u)}))
  if(stage>=2)enemies.push(enemy(x+780,stairY(780),stage===3?1:4,35+stage*4,30))
  return x+960
 }
@@ -1833,6 +1839,251 @@ function familiar(){
 // Each itinerary starts at ground level. A paired climb and descent carries
 // the two optional pages, with a different traverse between them in each realm.
 let course
+// Chapter set pieces use ordinary inputs. All positions are in world coordinates.
+const wonderArt=new Image()
+wonderArt.src='wonders.webp'
+function adventure(x){
+ const length=[1670,0,1170,1440,2210][stage]
+ const w=course.scene={start:x,end:x+length,objects:[],streak:0,shot:0}
+ const add=(u,y,kind)=>w.objects.push({x:x+u,y,kind})
+ const ground={x,y:floor,w:length,ridge:true}
+ blocks.push(ground)
+ const foe=(u,y,id=1)=>{
+  const o=enemy(x+u,y,id,stage===4?31:25,28)
+  o.scene=true;enemies.push(o)
+ }
+ if(stage===0){
+  for(const u of [268,724,1150,1430])add(u,floor,'bramble')
+  for(const u of [458,952,1290]){add(u,floor,'trunk');add(u,floor-86,'leaf')}
+  for(const u of [372,616,830,1100,1540])foe(u,floor)
+ }else if(stage===2){
+  for(const u of [155,635]){
+   for(let j=0;j<4;j++)add(u+j*79,floor,'keg')
+   add(u+302,floor,'rock')
+   foe(u+113,floor);foe(u+215,floor);foe(u+371,floor)
+  }
+ }else if(stage===3){
+  // A pair of linked galleries above a haunted ground route.
+  for(const [u,h,width] of [[98,60,149],[446,128,198],[698,175,166],[1110,118,167]]){
+   blocks.push({x:x+u,y:floor-h,w:width,thin:true,rail:true})
+  }
+  for(const [u,h,dest,dh] of [[197,60,481,128],[812,175,1141,118]]){
+   add(u,floor-h,'portal')
+   Object.assign(w.objects.at(-1),{dest:x+dest,dy:floor-dh})
+  }
+  for(const u of [320,611,953,1150]){add(u,floor,'blade');foe(u+93,floor)}
+  foe(605,floor-128,2);add(1235,floor-26-118,'leaf')
+ }else{
+  for(let j=0;j<9;j++){
+   const u=244+j*210
+   foe(u+88,[107,166,121][j%3],2)
+   add(u,[156,83,122][j%3],'sigil')
+   if(j%2)add(u+108,floor,'vent')
+  }
+ }
+ return w.end
+}
+function mounted(){
+ const w=course?.scene
+ if(room||!w)return false
+ if(!stage&&p.x>abbey.x+24&&p.x<abbey.x+884)return true
+ if(stage===4&&w.reward&&p.x>course.fire.start&&p.x<course.fire.end-125)return true
+ return (stage===0||stage===4)&&p.x>=w.start+45&&p.x<w.end-110
+}
+function blast(x,y,r){
+ fx.push({x,y,life:.52,burst:true})
+ for(const o of enemies)if(o.scene&&o.hp>0&&Math.hypot(x-o.x,y-o.y+18)<r)strike(o,48,Math.sign(o.x-x))
+}
+// Reprise the chapter skill at the battery, without locking out normal combat.
+function siegeTick(dt){
+ const u=p.x-abbey.x
+ if(u<0||u>960)return
+ const gun=abbey.gun
+ if(stage===0){
+  if(p.dash>0&&Math.abs(u-490)<56&&Math.abs(p.y-gun.y)<48&&gun.hp>0){
+   strike(gun,gun.hp,1);p.shield=2
+  }
+ }else if(stage===1){
+  const h=stairY(255)
+  if(Math.abs(u-255)<30&&p.on&&p.y===h&&p.jump>0){
+   p.vy=-560;p.on=false;p.jump=p.grace=0
+   abbey.diving=true;spark(p.x,h-25,'#ffeb86')
+  }
+  if(abbey.diving&&p.vy>0&&p.dash>0){
+   if(gun.hp>0)strike(gun,gun.hp,1)
+   abbey.diving=false;p.shield=2
+   for(let j=0;j<10;j++)fx.push({burst:true,x:p.x+(gun.x-p.x)*j/10,y:p.y+(gun.y-p.y)*j/10,life:.52})
+  }
+  if(p.on)abbey.diving=false
+ }else if(stage===2){
+  for(const k of abbey.powder){
+   if(k.gone)continue
+   if(k.time==null&&(p.cut>0&&Math.abs(k.x-p.x)<48&&Math.abs(k.y-p.y)<44||
+    shots.some(q=>q.dmg&&Math.hypot(q.x-k.x,q.y-k.y+15)<q.r+20)))k.time=.12
+   if(k.time!=null&&(k.time-=dt)<=0){
+    k.gone=true
+    fx.push({burst:true,x:k.x,y:k.y-24,life:.52})
+    for(const next of abbey.powder)if(!next.gone&&Math.abs(next.x-k.x)<80)next.time??=.11
+    for(const foe of enemies)if(foe.hp>0&&Math.abs(foe.x-k.x)<88)strike(foe,80,1)
+   }
+  }
+ }else if(stage===3&&!abbey.shifted&&Math.abs(u-243)<19&&p.dash>0){
+  abbey.shifted=true;p.x=gun.x+64;p.y=stairY(554);p.dir=-1;p.vx=p.dash=0;p.inv=1.5
+  spark(p.x,p.y-25,'#e3b6ff')
+ }
+}
+function siegeArt(){
+ const u=abbey.x
+ if(cam+W<u||cam>u+960)return
+ if(stage===1){
+  g.save();g.translate(u+255,stairY(255)+3);g.rotate(clock*2);wonderFrame(6,-28,-28,56,56);g.restore()
+  for(let i=0;i<3;i++)for(let j=-7;j<=7;j++)rect(u+255+j,stairY(255)-43-i*8+Math.abs(j),1,3,'#fff2a2')
+ }
+ if(stage===2)for(const k of abbey.powder)if(!k.gone)wonderFrame(7,k.x-19,k.y-48,38,48)
+ if(stage===3&&!abbey.shifted)for(const j of [243,554])wonderFrame(8,u+j-26,stairY(j)-69,52,69)
+}
+function adventureTick(dt){
+ const w=course.scene
+ if(!w||p.x<w.start-220||p.x>w.end+60&&!mounted())return
+ const ride=mounted()
+ if(ride&&stage===4){
+  w.shot-=dt
+  if(w.shot<=0&&(p.cut>0||down('attack'))){
+   w.shot=.155
+   const target=forwardTarget(p.x,p.y,1)
+   const a=target?Math.atan2(target.y-p.y+4,target.x-p.x):0
+   shots.push({type:'star',x:p.x+18,y:p.y-20,vx:365*Math.cos(a),vy:365*Math.sin(a),r:6,dmg:16,hits:new Set()})
+  }
+ }
+ for(const b of w.objects){
+  if(b.gone)continue
+  const dx=b.x-p.x,dy=b.y-p.y
+  if(b.kind==='rock'){
+   if(dx>0&&dx<56&&p.cut>0)w.objects.find(k=>k.x===b.x-65).fuse??=.05
+   continue
+  }
+  if(b.kind==='keg'||b.kind==='bramble'){
+   const hit=p.cut>0&&dx*p.swing>=-10&&dx*p.swing<65&&Math.abs(dy)<41||
+    shots.some(q=>q.dmg&&Math.hypot(q.x-b.x,q.y-b.y+17)<q.r+20)
+   if(b.kind==='keg'){
+    if(hit&&b.fuse==null)b.fuse=.09
+    if(b.fuse!=null&&(b.fuse-=dt)<=0){
+     b.gone=true;blast(b.x,b.y-19,114)
+     for(const other of w.objects)if(!other.gone&&Math.abs(other.x-b.x)<94){
+      if(other.kind==='rock'){other.gone=true;blast(other.x,other.y-64,99)}
+      else other.fuse??=.14
+     }
+    }
+   }else if(hit||Math.abs(dx)<35&&p.dash>0){
+    b.gone=true;blast(b.x,b.y-20,125)
+   }else if(Math.abs(dx)<18&&dy<42){hurt(8);b.gone=true;w.streak=0}
+  }else if(b.kind==='trunk'){
+   if(Math.abs(dx)<17&&dy<33&&!b.hit){b.hit=true;hurt(9);w.streak=0}
+  }else if(b.kind==='portal'){
+   if(Math.abs(dx)<20&&Math.abs(dy)<13&&p.on){
+    spark(p.x,p.y-14,'#ca91ff')
+    p.x=b.dest;p.y=b.dy;p.vy=0;p.inv=1
+    spark(p.x,p.y-20,'#e4bbff')
+   }
+  }else if(b.kind==='blade'){
+   b.drop=.5+.5*Math.sin(stageTime*3.7+b.x)
+   if(b.drop>.74&&Math.abs(dx)<15&&dy<64)hurt(11)
+  }else if(b.kind==='vent'){
+   if(Math.abs(dx)<15&&dy<57)hurt(9)
+  }else if(Math.hypot(dx,dy+20)<29){
+   b.gone=true;w.streak++
+   const prize=stage===3||w.streak%3===0
+   spark(b.x,b.y,'#fff6a5',prize?'星嵐':'×'+w.streak)
+   if(prize){w.reward=true;blast(b.x,b.y,246);p.shield=Math.max(p.shield,3.5)}
+  }
+ }
+}
+const wonderFrames=[
+ [0,0,417,342],[423,0,400,342],[849,0,405,342],
+ [0,349,408,410],[414,350,410,410],[834,350,420,401],
+ [0,773,420,455],[452,775,356,453],[839,754,412,494]
+]
+function wonderFrame(i,x,y,w,h){
+ if(!wonderArt.naturalWidth)return
+ g.drawImage(wonderArt,...wonderFrames[i],Math.round(x),Math.round(y),w,h)
+}
+function rideArt(){
+ if(!mounted()){hero();return}
+ const flying=stage===4,phase=Math.floor(clock*9)%4
+ const k=flying?3+[0,1,2,1][phase]:p.on?phase%2:2
+ for(let i=0;i<14;i++){
+  const t=(i*.31+clock*2)%1
+  rect(p.x-22-t*82,p.y-12-14*Math.sin(i*4)-t*9,5-3*t,2,flying?'#ffbf48':'#b7ffb5')
+ }
+ if(!flying){g.save();g.translate(p.x,p.y);g.scale(p.dir,1);wonderFrame(k,-47,-68,88,70);g.restore()}
+ g.save();g.translate(p.x,p.y-(flying?13:17));g.scale(.85,.85);g.translate(-p.x,-p.y);hero();g.restore()
+ if(flying)wonderFrame(k,p.x-68,p.y-53,112,98)
+}
+function adventureArt(){
+ const w=course.scene
+ if(!w||cam>w.end||cam+W<w.start)return
+ if(stage===4){
+  const lava=g.createLinearGradient(0,135,0,229)
+  lava.addColorStop(0,'#ff491100');lava.addColorStop(1,'#ff5500e0')
+  rect(w.start,135,w.end-w.start,110,lava)
+ }
+ for(const b of w.objects){
+  const {x,y,kind}=b
+  if(b.gone||x<cam-80||x>cam+W+80)continue
+  if(kind==='keg'){
+   wonderFrame(7,x-20,y-51,40,51)
+   if(b.fuse!=null)disk(x,y-33,21,'#ffce7db0')
+  }else if(kind==='rock'){
+   for(let i=0;i<9;i++){
+    const u=x+4*Math.sin(i*35),v=y-i*15-9
+    disk(u,v,12,'#1a122c',1.6);disk(u,v-2,10,'#54426a',1.6)
+    for(let j=0;j<9;j++)rect(u-12+j,v+j-6,3,2,'#7ac5e4')
+   }
+  }else if(kind==='portal'){
+   wonderFrame(8,x-29,y-72,58,72)
+   for(let j=0;j<13;j++){
+    const a=clock*3+j*.49
+    disk(x+15*Math.cos(a),y-28+19*Math.sin(a),1,'#fff2ff')
+   }
+  }else if(kind==='blade'){
+   const v=y-147+139*(b.drop||0)
+   rect(x-2,-93,4,v+71,'#332239')
+   for(let i=v-25;i>-90;i-=6)rect(x-1,i,2,4,'#bc99c4')
+   for(let j=0;j<34;j++){
+    const r=17-j*.48
+    rect(x-r,v-34+j,2*r,1,'#3b2357');rect(x-r,v-34+j,r,1,'#ba8dd9');rect(x-r,v-34+j,2,1,'#ffdcfe')
+   }
+   disk(x,v-30,5,'#ff417e')
+  }else if(kind==='vent'){
+   for(let j=-10;j<=10;j++){
+    const h=59-2*Math.abs(j)+7*Math.sin(j+clock*15)
+    rect(x+j,y-h,2,h,j%3?'#ff5018':'#ffce44')
+   }
+  }else if(kind==='bramble'){
+   for(let k=0;k<4;k++)for(let j=0;j<44;j++){
+    const u=x-15+9*k+Math.sin(j*.19+k*2)*7,v=y-j
+    rect(u-3,v,7,2,'#19202b');rect(u-2,v,4,2,'#437039');rect(u-1,v,1,1,'#acd743')
+    if(j%11===6)for(let n=0;n<6;n++)rect(u-7+n,v+n-5,1,n+1,'#ffdf9b')
+    if(j===43){
+     disk(u,v,5,'#741531');disk(u-1,v-2,4,'#ef3457');disk(u-2,v-2,2,'#ffbf73')
+    }
+   }
+   for(let k=0;k<2;k++)for(let j=-5;j<=5;j++)rect(x-44+7*k-Math.abs(j),y-24+j,3,1,'#fff8a6')
+  }else if(kind==='trunk'){
+   for(let j=0;j<3;j++){
+    const u=x+Math.sin(j*8)*8,v=y-7-11*j
+    disk(u,v,10,'#231421',1.6);disk(u,v-2,8,'#774238',1.6)
+    disk(u-6,v-2,7,'#e3a463');disk(u-6,v-2,4,'#995b33')
+   }
+  }else{
+   for(let j=0;j<25;j++){
+    const a=clock*1.6+j*.2513
+    disk(x+16*Math.cos(a),y+19*Math.sin(a),2,j%4?'#ffba29':'white')
+   }
+   disk(x,y,7,lightColors[stage]);rect(x-1,y-9,2,18,'white')
+  }
+ }
+}
 function buildRoute(){
  course={sections:[],pads:[],lifts:[],mirrors:[]}
  let x=0
@@ -1883,23 +2134,24 @@ function buildRoute(){
   for(const [w,h,gap] of profile)ledge(w,h,gap)
  }
  if(stage===0){
-  road(0,1);x=extendPath(x)
+  road(0,1);section('白鹿の疾走',()=>x=adventure(x));x=extendPath(x)
   section('跳ね茸の小径',()=>mushrooms(0,2))
   road(1,3);roomFloor(0);shaft(false)
   section('梢の大跳躍',()=>mushrooms(high,1))
   ledge(164,high-step);roomFloor(1,high);shaft(true)
   road(3);x=addAbbey(x);x=addKeep(x)
  }else if(stage===1){
-  road(0,2);x=extendPath(x);roomFloor(0)
-  section('太陽の昇降塔',()=>{
+  road(0,2)
+  section('日輪の大歯車',()=>{
    ledge(160);elevator(0);ledge(218,145,58);ledge(177,172)
    elevator(172);ledge(248,317)
    for(const h of [260,210,155,104,52,0])ledge(134,h)
   })
-  x=addAbbey(x);shaft(false);roomFloor(1,high);shaft(true)
+  x=extendPath(x);roomFloor(0);x=addAbbey(x);shaft(false);roomFloor(1,high);shaft(true)
   ledge(160);road(2);x=addKeep(x)
  }else if(stage===2){
   road(0,2)
+  section('地底火薬庫',()=>x=adventure(x))
   section('暴走トロッコ',()=>{
    ledge(180)
    const start=x
@@ -1914,7 +2166,7 @@ function buildRoute(){
   bridge([[186,high,65],[186,high+26,80],[175,high,0]])
   shaft(true);roomFloor(1);road(5);x=addKeep(x);x=addAbbey(x)
  }else if(stage===3){
-  road(0,1);x=extendPath(x);x=addAbbey(x);roomFloor(0)
+  road(0,1);section('影渡りの回廊',()=>x=adventure(x));x=extendPath(x);x=addAbbey(x);roomFloor(0)
   section('逆さ鏡の迷宮',()=>{
    // The eastern mirror lights the western seal. Return along the balconies.
    const b=ledge(360),e=ledge(360)
@@ -1928,7 +2180,7 @@ function buildRoute(){
   road(1,4);shaft(false);roomFloor(1,high);shaft(true)
   x=addKeep(x);ledge(160);road(4)
  }else{
-  road(0,2);shaft(false)
+  road(0,2);section("火鳥の空戦",()=>x=adventure(x));shaft(false)
   bridge([[165,high,75],[172,high+32,78],[170,high,0]])
   roomFloor(0,high);shaft(true);x=extendPath(x)
   roomFloor(1);x=addAbbey(x);ledge(160);road(2);x=addKeep(x)
@@ -2021,6 +2273,8 @@ function shaftArt(s){
  }
 }
 function routeTick(dt){
+ siegeTick(dt)
+ adventureTick(dt)
  shaftTick(dt)
  for(const b of course.lifts){
   const riding=p.on&&p.y===b.y&&p.x>b.x-5&&p.x<b.x+b.w+5
@@ -2030,7 +2284,12 @@ function routeTick(dt){
   else b.wait=Math.max(0,(b.wait||0)-dt)
   const delta=clamp((b.wait?top:b.base)-b.y,-97*dt,115*dt)
   b.y+=delta
-  if(riding)p.y=b.y
+  // The platform follows the rim, carrying the rider horizontally as well.
+  const old=b.x
+  b.pivot??=b.x
+  b.angle=(b.base-b.y)*Math.PI/145
+  b.x=b.pivot+Math.sin(b.angle)*43
+  if(riding){p.y=b.y;p.x+=b.x-old}
  }
  const m=course.mirror
  if(m&&m.state<2){
@@ -2055,6 +2314,8 @@ function inCart(){
  return !room&&c&&p.x>=c.start&&p.x<c.end
 }
 function routeArt(){
+ siegeArt()
+ adventureArt()
  for(const b of course.pads){
   const {x,y}=b
   for(let j=-29;j<=29;j++){
@@ -2066,11 +2327,14 @@ function routeArt(){
  }
  for(const b of course.lifts){
   if(b.x<cam-160||b.x>cam+W)continue
-  for(const u of [b.x+7,b.x+b.w-9]){
-   rect(u-3,b.base-230,6,235,'#40223b')
-   for(let i=0;i<32;i++)rect(u-1,b.base-i*7,2,5,'#ffcb77')
-   disk(u,b.base-145,7,'#603244');disk(u,b.base-145,4,'#ffdf75')
+  g.save();g.translate((b.pivot??b.x)+76,b.base-72)
+  g.rotate(-(b.angle||0));wonderFrame(6,-81,-81,162,162)
+  g.restore()
+  for(let j=0;j<13;j++){
+   const a=j*Math.PI*2/13+clock*.55
+   disk((b.pivot??b.x)+76+85*Math.cos(a),b.base-72+85*Math.sin(a),2,'#ffe395')
   }
+  if(b.angle>1.12&&b.angle<2.85)for(let j=-7;j<=7;j++)for(let k=0;k<2;k++)rect(b.x+45+j,b.y-58+Math.abs(j)+7*k,2,3,'#fff396')
   lip(b.x,b.y,b.w);disk(b.x+76,b.y+8,10,'#502449');disk(b.x+76,b.y+8,7,'#ffda57')
  }
  const m=course.mirror
@@ -2837,15 +3101,17 @@ function motion(dt){
  const left=room?10:locked?gate+10:10
  const input=Number(down('right'))-Number(down('left'))
  if(input&&p.lock<=0&&p.dash<=0)p.dir=input
- if(p.jump>0&&(p.grace>0||p.wall)){
+ if(p.jump>0&&(p.grace>0||p.wall)&&!(mounted()&&stage===4)){
   if(p.wall&&!p.on){
    p.dir=-p.wall;p.vx=p.dir*174;p.lock=.16
   }
   const pad=!room&&p.on&&course.pads.find(b=>Math.abs(p.x-b.x)<35&&p.y===b.y)
   const spring=p.on&&!room&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
+  const launch=!room&&p.on&&course.lifts.find(b=>p.y===b.y&&p.x>b.x&&p.x<b.x+b.w&&b.angle>1.12&&b.angle<2.85)
+  if(launch){p.shield=Math.max(p.shield,2);spark(p.x,p.y-12,'#fff59c','日輪跳躍')}
   if(pad)spark(p.x,p.y-18,'#fff78c')
   const flower=!room&&!stage&&p.on&&blocks.some(b=>b.shaft&&p.y===b.y&&Math.abs(p.x-b.flower)<18)
-  p.vy=flower?-470:pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
+  p.vy=launch?-528:flower?-470:pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
   if(spring)spark(p.x,p.y-10,lightColors[stage])
   p.jump=p.grace=p.dash=p.wall=0;p.on=false
  }
@@ -2853,8 +3119,21 @@ function motion(dt){
  if(p.dash<=0)p.vy=Math.min(445,p.vy+dt*(p.vy<0&&!down('jump')?2040:850))
  if(job===2&&p.charge!==null&&down('jump')&&p.vy>52)p.vy=52
  if(inCart()&&p.dash<=0)p.vx=218+input*30
+ if(mounted()){
+  if(stage||p.x<abbey.x)p.dir=1
+  if(!stage&&p.x>=abbey.x){p.dir=input||p.dir;p.vx=p.dash>0?p.dir*390:input*240}
+  else p.vx=p.dash>0?390:stage===0?235+input*46:161+input*32
+  if(stage===4){
+   if(p.y>floor){p.y=floor;p.vy=0}
+   p.vy=clamp(p.vy+(down('jump')?-1730:0)*dt,-146,140)
+   if(p.y<=68&&p.vy<0)p.vy=0
+  }
+ }
  const ox=p.x,oy=p.y
  p.x=clamp(p.x+p.vx*dt,left,room?W-10:end-10);p.wall=0
+ if(!room&&stage===2)for(const b of course.scene.objects){
+  if(b.kind==='rock'&&!b.gone&&ox<=b.x-27)p.x=Math.min(p.x,b.x-27)
+ }
  const mirror=course.mirror
  if(!room&&mirror&&mirror.state<2&&ox<=mirror.gate-10)p.x=Math.min(p.x,mirror.gate-10)
  if(!room)for(const door of district.locks){
@@ -3178,6 +3457,7 @@ function monsters(dt){
   if(o.species===1&&p.vy>50&&Math.abs(p.x-o.x)<22&&Math.abs(p.y-o.y+32)<9){
    strike(o,23,p.dir);p.vy=-430;p.airDash=true;p.inv=.38
   }
+  if(mounted()&&!stage&&o.scene&&Math.abs(p.x-o.x)<36&&Math.abs(p.y-o.y)<35){strike(o,55,1);continue}
   if(o.species===0&&o.rush>0&&Math.abs(p.y-o.y)<27&&(p.x-o.x)*o.dir>0&&Math.abs(p.x-o.x)<45)hurt(7+stage)
   if(!room&&!o.boss&&o.species!==1&&o.id!==2&&o.home>=abbey.x&&o.home<abbey.x+960)o.y=stairY(o.x-abbey.x)
   o.stride+=Math.abs(o.x-old)*.13
@@ -3359,7 +3639,7 @@ function hero(){
  const thrust=Math.sin(Math.PI*clamp((progress-.1)/.9,0,1))**2
  const coil=attack?Math.sin(Math.PI*clamp(progress/.33,0,1)):0
  const shift=p.lean*dir*2+thrust*(p.combo===3?7:3)-coil*2
- if(p.on)disk(p.x,p.y,2,'#08091eaa',7)
+ if(p.on&&!mounted())disk(p.x,p.y,2,'#08091eaa',7)
  if(p.dash>0)for(let i=0;i<6;i++)rect(p.x-p.dir*(20+i*4)-12,p.y-3-i*5,25,2,'#74f9ffc0')
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(dir,1)
  if(p.inv>0&&Math.floor(clock*16)%2)g.globalAlpha=.6
@@ -3495,7 +3775,7 @@ function paint(){
  }
  familiar()
  if(!room&&p.bird)phoenix(p.bird.x,p.bird.y)
- hero()
+ rideArt()
  drawCart()
  rewardLight()
  for(const s of shots){
@@ -3576,6 +3856,8 @@ function paint(){
  vaultControl()
  $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&!s.elevator&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
  text('#descent',nearby()?(room?'戻る':'入る'):'▼')
+ text('#jump',mounted()&&stage===4?'上昇':'JUMP')
+ text('#dash',mounted()&&!stage?'突進':'回避')
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
  const section=course.sections.find(s=>p.x>=s.start&&p.x<s.end)
  const inTower=!room&&blocks.some(s=>s.tower&&p.x>=s.x&&p.x<s.x+s.w)
