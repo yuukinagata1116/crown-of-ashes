@@ -76,7 +76,7 @@
  loadStage();resume()
  const blue=doors.find(d=>d.kind===1)
  p.hp=9;p.mp=85
- p.x=blue.x-90;p.y=blue.y+50
+ p.x=blue.x-98;p.y=blue.y+51
  keys.add('right');keys.add('jump');action('jump')
  for(let tick=0;tick<122;tick++){
   if(p.x>=blue.x+16)keys.delete('right')

@@ -151,66 +151,35 @@ footer{width:100%;gap:1.4cqw;line-height:1.4}
  border:1px solid #ffdd88;box-shadow:0 0 12px #ffae3477,inset 0 0 0 3px #2a1320,inset 0 0 0 4px #9c6b42;
  padding:8px 14px;border-radius:14px 3px;text-shadow:0 1px #210d12}
 #vault:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-9px;border:7px solid transparent;border-top-color:#ffdb86;border-bottom:0}
+article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3),url(cover.webp) center 33%/cover;justify-content:flex-end;padding-bottom:4%}
+.cover #crest{height:33%;width:98%;filter:drop-shadow(0 2px 3px #000)}
+.cover footer{width:auto;font-size:min(3.6cqw,3.6vh)}
+.cover footer span{display:none}
+.cover #start{white-space:nowrap;padding:.38em 1.6em;background:linear-gradient(#28494e,#0c202b 56%,#16333a);box-shadow:0 2px 12px #000;letter-spacing:.25em;border-radius:20px 3px}
 </style>
 <main>
 <section>
 <header><div id="bars"><span id="stats"></span><i><b id="hp"></b></i><i><b id="mp"></b></i></div><div id="zone"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
 <canvas width="360" height="240"></canvas>
 <button id="vault" hidden></button>
-<article><svg id="crest" viewBox="0 0 720 310" role="img" aria-label="Crown of Ashes 灰の王冠 竜骸の継承者" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="metal" x2="0%" y2="100%">
-  <stop stop-color="#fffce5"/><stop offset=".26" stop-color="#ffe29b"/><stop offset=".48" stop-color="#bf722c"/><stop offset=".51" stop-color="#fff4be"/><stop offset=".73" stop-color="#f9bc54"/><stop offset="1" stop-color="#944321"/>
- </linearGradient>
- <linearGradient id="quill" x2="0%" y2="100%"><stop stop-color="#fff3bb"/><stop offset=".34" stop-color="#d18a3d"/><stop offset=".65" stop-color="#99412b"/><stop offset="1" stop-color="#4c1631"/></linearGradient>
- <linearGradient id="ruby" x2="100%" y2="100%"><stop stop-color="#ffb046"/><stop offset=".45" stop-color="#ec3426"/><stop offset="1" stop-color="#701533"/></linearGradient>
- <radialGradient id="sun"><stop stop-color="#ffcf73"/><stop offset=".46" stop-color="#b94929"/><stop offset="1" stop-color="#281224" stop-opacity="0"/></radialGradient>
- <g id="pinion" stroke="#251226" stroke-width="3" stroke-linejoin="round">
-  <path fill="url(#quill)" d="M352 126Q305 99 273 65L240 33 246 56Q169 59 73 7Q114 84 228 91L121 65Q146 99 237 110L172 101Q205 131 305 124Z"/>
-  <path fill="#562031" d="M99 27Q167 77 246 69L255 80Q157 77 99 27M148 79Q221 93 262 89L282 106Q208 104 148 79" stroke="none"/>
-  <path d="M84 15Q151 61 247 61L239 32 311 109M154 81Q207 104 259 98M208 112L284 117" fill="none" stroke="#ffe5a3" stroke-width="2"/>
-  <path fill="url(#metal)" d="M371 115L319 85 302 47 301 80 264 63 292 125 361 138Z"/>
-  <path fill="#8b3820" d="M305 92L287 82 302 111 335 119Z"/>
-  <path d="M314 100L304 88 314 81 324 94Z" fill="#29dfd0"/>
-  <g stroke="url(#metal)" fill="none">
-   <path d="M334 115Q241 145 111 117T21 183L30 159 49 167Q11 129 53 119Q84 110 103 124M79 111Q40 76 30 100Q27 114 44 106"/>
-   <path d="M342 248C280 216 162 260 89 240S13 217 36 187Q16 244 172 232C262 225 273 226 342 248Z" fill="url(#quill)"/>
-   <path d="M288 254Q198 231 156 260T85 256Q83 240 102 254M265 257L175 271 145 282 193 272"/>
-  </g>
-  <path fill="url(#metal)" d="M29 158L41 185 29 222 16 185Z"/>
-  <path fill="url(#ruby)" d="M29 170L36 185 29 209 22 185Z"/>
- </g>
- <g id="inscription" font-family="Georgia,serif" font-weight="900" text-anchor="middle">
-  <text x="186" y="211" textLength="276" lengthAdjust="spacingAndGlyphs" font-size="90"><tspan font-size="115">C</tspan>ROWN</text>
-  <text x="360" y="193" font-size="36">OF</text>
-  <text x="533" y="211" textLength="275" lengthAdjust="spacingAndGlyphs" font-size="90">ASHE<tspan font-size="111">S</tspan></text>
- </g>
-</defs>
-<circle cx="360" cy="103" r="126" fill="url(#sun)"/>
-<g fill="none" stroke="#d19355"><circle cx="360" cy="104" r="91" stroke-dasharray="1 5" stroke-width="6"/><circle cx="360" cy="104" r="83" stroke-width="2"/></g>
-<use href="#pinion"/><use href="#pinion" transform="translate(720 0) scale(-1 1)"/>
-<path d="M360 2L378 57 404 36 393 101 360 138 327 101 316 36 342 57Z" fill="url(#metal)" stroke="#351222" stroke-width="4"/>
-<path d="M360 15V118L339 82 356 56Z" fill="#fff2c1"/>
-<path d="M360 42L388 85 360 125 332 85Z" fill="#390e22" stroke="#ffcf75" stroke-width="5"/>
-<path d="M360 55L380 85 360 114 340 85Z" fill="url(#ruby)"/>
-<path d="M360 55L340 85 358 81Z" fill="#fff0ab"/>
-<path d="M331 129Q360 137 389 129L360 156Z M324 225L360 218 396 225 360 241Z" fill="url(#metal)" stroke="#36111c" stroke-width="3"/>
-<use href="#inscription" stroke="#120c1f" stroke-width="15" transform="translate(0 4)"/>
-<use href="#inscription" stroke="#f2c47b" stroke-width="8"/>
-<use href="#inscription" stroke="#341527" stroke-width="5"/>
-<use href="#inscription" fill="url(#metal)"/>
-<g text-anchor="middle" font-weight="bold" font-family="serif" stroke="#130e20" stroke-width="6" paint-order="stroke">
- <text x="360" y="272" font-size="35" fill="#fff1ca" letter-spacing="8">灰の王冠</text>
- <text x="360" y="306" font-size="26" fill="#ffcc82" letter-spacing="7">竜骸の継承者</text>
-</g></svg>
+<article class="cover">
+<svg id="crest" viewBox="0 0 700 144" role="img" aria-label="Crown of Ashes 灰の王冠">
+ <defs><linearGradient id="leaf" x2="0" y2="1">
+ <stop stop-color="#fffbd9"/><stop offset=".45" stop-color="#ffdb86"/><stop offset=".53" stop-color="#c98239"/><stop offset="1" stop-color="#fff5b7"/>
+ </linearGradient></defs>
+ <g fill="url(#leaf)" text-anchor="middle" font-family="Palatino,Georgia,serif">
+ <text x="350" y="87" font-size="69" textLength="632" lengthAdjust="spacingAndGlyphs" stroke="#562817" stroke-width="2" paint-order="stroke"><tspan font-size="97">C</tspan>ROWN<tspan font-size="36" dy="-9"> OF </tspan><tspan font-size="95" dy="9">A</tspan>SHES</text>
+ <text x="356" y="130" font-size="23" letter-spacing="12">灰の王冠</text></g>
+ <path d="M60 107Q120 138 255 120L233 115M640 107Q580 138 445 120L467 115" fill="none" stroke="#ecc077" stroke-width="2"/>
+</svg>
 <div hidden><h1></h1><div id="subtitle"></div></div>
 <footer><span id="note">五つの遺宝を探し、灰の竜に挑め</span>
 <div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
 <span id="hint">通常攻撃 MP 0　◆　必殺技 MP 5 / 15 / 30</span></footer></article>
 <div id="party" hidden><strong>✧　英雄選択　✧</strong>
 <button><canvas width="72" height="60"></canvas>勇者<small>剣士 ・ レオン</small></button>
-<button><canvas width="72" height="60"></canvas>エルフ<small>弓士 ・ リア</small></button>
-<button><canvas width="72" height="60"></canvas>魔法使い<small>魔導士 ・ セラ</small></button></div>
+<button><canvas width="72" height="60"></canvas>エルフ<small>リア ・ 空中連射</small></button>
+<button><canvas width="72" height="60"></canvas>魔法使い<small>セラ ・ 追尾爆発</small></button></div>
 <div id="kit" hidden>
 <strong>旅の支度　／　一時停止</strong>
 <span id="gear"></span>
@@ -301,6 +270,45 @@ const keyframes=[
  [[57,345,301,178,178,379,248,354],[395,342,303,544,535,377,611,347],[789,340,306,951,933,375,1016,345],[1174,345,238,1333,1344,361,1424,392]],
  [[56,693,308,195,182,715,249,729],[402,650,332,554,545,703,664,683],[782,698,297,940,946,728,1116,787],[1170,650,285,1338,1347,684,1465,680]]
 ]
+const [finery,fineryMoves,wyrm]=['finery','fineryMoves','wyrm'].map(name=>{
+ const img=new Image();img.src=name+'.webp';return img
+})
+// Pose-specific seams in a 460-unit wide atlas. Compose once per loadout.
+const costumes=new Map()
+function outfit(moving,k,x,y,w,h){
+ const mask=[0,1,2,3].map(i=>gear.has(i)||(!i&&gear.has(4)))
+ const key=[moving,job,k,...mask].join('/')
+ if(costumes.has(key))return costumes.get(key)
+ const tile=document.createElement('canvas')
+ tile.width=w;tile.height=h
+ const c=tile.getContext('2d'),base=moving?techniques:champions,rich=moving?fineryMoves:finery
+ const unit=1536/460
+ c.translate(-x,-y)
+ c.drawImage(mask[2]?rich:base,0,0)
+ function part(slot,a,b,width,height){
+  if(mask[slot]===mask[2])return
+  c.save();c.beginPath();c.rect(a*unit,b*unit,width*unit,height*unit);c.clip()
+  c.clearRect(x,y,w,h);c.drawImage(mask[slot]?rich:base,0,0);c.restore()
+ }
+ const neck=(moving?[[43,44,48,38],[138,139,142,139],[241,235,241,230]]:
+  [[33,40,33,43],[135,143,135,145],[239,240,239,243]])[job][k]
+ part(1,0,0,460,neck)
+ if(job===0){
+  const blade=(moving?[[43,0,50,30],[174,43,60,14],[280,59,60,39],[415,0,44,35]]:
+   [[31,49,41,38],[108,45,57,24],[224,44,53,26],[336,48,56,26]])[k]
+  part(0,...blade)
+  if(!moving)part(3,[69,191,297,418][k],neck+4,23,24)
+ }else{
+  const edge=(moving?[[66,175,302,405],[66,174,297,406]]:
+   [[74,191,301,416],[74,197,303,415]])[job-1][k]
+  part(0,edge,0,60,307)
+  if(job===1)part(3,0,moving&&k===3?147:175,460,29)
+  else part(3,0,neck,edge-23,64)
+ }
+ if(costumes.size>=32)costumes.clear()
+ costumes.set(key,tile)
+ return tile
+}
 function techniquePose(t){
  const cast=p.charge!==null,release=p.release>0
  if(p.cut<=0&&!cast&&!release&&p.on&&!(job===2&&Math.abs(p.vx)>2))return false
@@ -321,16 +329,10 @@ function techniquePose(t){
  g.translate(0,-lift)
  if(p.hurt>0)g.rotate(-.14)
  g.imageSmoothingQuality='high'
- g.drawImage(techniques,sx,sy,w,h,x(sx),y(sy),Math.round(w*scale),-y(sy))
- if(gear.has(1)){
-  g.save();g.translate(x(crown),y(top)+6);g.scale(.68,.68);headpiece();g.restore()
- }
- if(gear.has(2))stamp(['.aeea.','aeddda','ahkkha'],cloth,x(crown)-11,y(top)+15,1.4)
- if(gear.has(3)){
-  if(!job)stamp(buckler,cloth,-14,-27,1.45)
-  else if(job===1)stamp(['.heh.','hkkha','.heeh'],cloth,-12,-6,1.2)
-  else for(let i=0;i<14;i++)rect(-5-i,-19+Math.sin(clock*6+i*.3)*2+i*.55,2,2,'#ffc772')
- }
+ if(gear.size&&fineryMoves.naturalWidth){
+  const a=[0,390,780,1152,1536],b=[0,330,648,1000],width=a[k+1]-a[k]
+  g.drawImage(outfit(true,k,a[k],b[job],width,b[job+1]-b[job]),x(a[k]),y(b[job]),Math.round(width*scale),Math.round((b[job+1]-b[job])*scale))
+ }else g.drawImage(techniques,sx,sy,w,h,x(sx),y(sy),Math.round(w*scale),-y(sy))
  const hue=gear.has(4)?'#ff9268':gear.has(0)?'#77fcff':['#fff7a8','#bcffae','#dc9fff'][job]
  const u=x(tipX),v=y(tipY)
  disk(u,v,5,hue+'46');disk(u,v,2,hue)
@@ -362,24 +364,10 @@ function paintedHero(progress){
  g.imageSmoothingQuality='high'
  if(p.hurt>0)g.rotate(-.15)
  if(p.dash>0)g.rotate(.13)
- g.drawImage(champions,sx,top,w,bottom-top,px(sx),-height,Math.round(w*scale),height)
- const y=py(137)
- if(gear.has(1)){
-  g.save();g.translate(px(crown),py(cy)+7);g.scale(.68,.68)
-  if(job===1)g.translate(0,4)
-  headpiece();g.restore()
- }
- if(gear.has(2)){
-  const u=px(crown)-6,v=py(cy)+16
-  stamp(['..aeea..','.aeddda.','aedcccda','ahhkchha','.aaeeaa.'],job?{...cloth,c:job===1?'#148667':'#7046b2'}:cloth,u-6,v,1.4)
- }
- if(gear.has(3)){
-  if(!job)stamp(buckler,cloth,frame?7:4,y-7,1.6)
-  else if(job===1){
-   const u=[5,-16,-6,16][frame]
-   stamp(['.heh..','hkkha.','.heehh','..aaaa'],cloth,u-3,-7,1.3)
-  }else for(let k=0;k<15;k++)rect(-7-k,y+Math.sin(clock*6+k*.3)*2+k*.55,2,2,k%4?'#9049cd':'#ffe888')
- }
+ if(gear.size&&finery.naturalWidth){
+  const a=[0,350,755,1118,1536],b=[0,337,673,1024],width=a[frame+1]-a[frame]
+  g.drawImage(outfit(false,frame,a[frame],b[job],width,b[job+1]-b[job]),px(a[frame]),py(bottom-b[job]),Math.round(width*scale),Math.round((b[job+1]-b[job])*scale))
+ }else g.drawImage(champions,sx,top,w,bottom-top,px(sx),-height,Math.round(w*scale),height)
  if(gear.has(0)||gear.has(4)){
   const [tx,ty]=weaponTips[job][frame]
   const u=px(tx),v=py(bottom-ty),color=gear.has(4)?'#ff8148':'#62efff'
@@ -388,6 +376,19 @@ function paintedHero(progress){
  if(p.hurt>0)disk(0,-21,17,'#ff524566')
 }
 function sprite(o,id,size,flip=false){
+ if(id===5&&wyrm.naturalWidth){
+  const air=o.y<174,attack=o.breath>0||o.swing>0||o.prep
+  const frame=air?2+Math.floor(clock*5)%2:attack?1:0
+  const [x,y,w,h]=[[0,0,700,427],[700,0,836,427],[0,430,730,594],[730,430,806,594]][frame]
+  g.save();g.translate(o.x,o.y+9);g.scale(flip?-1:1,1)
+  const height=h*.195+(air?0:2*Math.sin(clock*3))
+  g.drawImage(wyrm,x,y,w,h,-w*.13,-height+(air?12:0),w*.195,height)
+  if(o.breath>0&&!air){
+   disk(48,-22,10,'#ff521990');disk(48,-22,4,'#fff799')
+   for(let i=0;i<12;i++)rect(45-i*4,-23+Math.sin(i+clock*20)*3,4,2,'#ff862898')
+  }
+  g.restore();return
+ }
  if(id!==5&&foes.complete&&foes.naturalWidth)return paintedEnemy(o,id,flip)
  const bone=id===1,mage=id===2,stone=id===3,black=id===4
  const ink='#130f20',gold='#d69b50',ivory='#fff1bb'
@@ -839,9 +840,21 @@ function landscape(){
    for(let x=0;x<720;x+=24)stone(x,174,24,18)
   }
  })
+ const cliff=layer(256,510,()=>{
+  rect(0,0,256,510,ink)
+  for(let y=0;y<510;y+=12)for(let x=-y%24;x<256;x+=24){
+   stone(x,y,24,12)
+   if(forest||cave)rock(x+12,y+10,9+rand(4))
+  }
+  const depth=g.createLinearGradient(0,0,0,110)
+  depth.addColorStop(0,'#100a2533');depth.addColorStop(1,'#09071af4')
+  rect(0,0,256,510,depth)
+  rect(0,0,256,3,rim);rect(0,0,256,1,glow)
+  for(let x=0;x<256;x+=3)rect(x,1,2,rand(10),forest||ruin?'#508345':rim)
+ })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.interior||s.lift||s.ferry||s.rail)continue
+   if(s.ridge||s.interior||s.lift||s.ferry||s.rail)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -869,7 +882,7 @@ function landscape(){
   mist.addColorStop(0,'transparent');mist.addColorStop(1,'black')
   rect(0,0,720,420,mist)
  })
- return {sky,middle,land,grove}
+ return {sky,middle,land,grove,cliff}
 }
 const panorama=new Image()
 panorama.src='realms.webp'
@@ -877,11 +890,11 @@ function vistas(){
  const w=panorama.naturalWidth,h=panorama.naturalHeight/5
  if(!w||!panorama.complete)return false
  const top=Math.ceil(stage*h)+3,height=Math.floor(h)-6
- const width=height*W/H
+ const view=height*.84,width=view*W/H
  // The landscape travels continuously from one end of its painting to the other.
  const progress=(room?outside.cam:cam)/gate
  const sx=(w-width)*(.16+.78*progress)
- g.drawImage(panorama,sx,top,width,height,0,240-H,W,H)
+ g.drawImage(panorama,sx,top+(height-view)*Math.max(0,1-riseCam/440),width,view,0,240-H,W,H)
  const veil=g.createLinearGradient(0,240-H,0,240)
  veil.addColorStop(0,'#170e362b')
  veil.addColorStop(.44,'#19134104')
@@ -912,13 +925,14 @@ function backdrop(){
   belt(art.grove,.49);g.restore()
  }else{belt(art.sky,.14);belt(art.middle,.49)}
  if(mode==='title'||room)rect(0,240-H,W,H,'#100e2670')
- if(riseCam>42)return
+ g.save();g.translate(0,riseCam)
  const water=stage===4
  rect(0,217,W,24,water?'#951b29':'#122646')
  for(let i=0;i<100;i++){
   const x=(i*61+Math.sin(clock*2+i)*8+720-cam*.23)%390
   rect(x-12,217+i%22,6+i%17,1,water?'#ff9149':'#3992ae')
  }
+ g.restore()
  for(let j=0;j<42;j++){
   rect((j*127+Math.sin(j+clock)*9+360)%360,220-(j*33+clock*11)%H,2,1,'#ffec98')
  }
@@ -936,9 +950,11 @@ function scenery(){
  g.drawImage(art.land,0,0)
  for(const s of blocks){
   if(s.interior||s.x>cam+W||s.x+s.w<cam||s.thin)continue
+  if(s.ridge)g.drawImage(art.cliff,0,0,s.w,250-s.y,s.x,s.y,s.w,250-s.y)
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
   }
+  if(s.ridge&&s.w<170)continue
   const x=s.x+s.w-17,y=s.y
   rect(x-2,y-25,5,25,'#41253a');rect(x-5,y-25,11,4,'#cd9058')
   disk(x,y-28,17,'#ffbd381c')
@@ -953,7 +969,7 @@ function scenery(){
 const routes=[
  [[328,0,46],[212,18,0],[184,50,54],[224,0,46],[210,32,0],[150,0,0]],
  [[266,0,43],[170,41,50],[158,10,0],[166,62,44],[211,20,62],[186,42,0],[143,0,0]],
- [[265,0,56],[158,16,42],[175,48,0],[151,0,58],[211,37,53],[210,12,32],[156,54,0],[140,0,0]],
+ [[265,0,56],[158,16,42],[175,48,0],[201,0,58],[211,37,53],[210,12,32],[156,54,0],[140,0,0]],
  [[256,0,54],[152,46,46],[164,0,0],[127,56,60],[194,34,48],[154,0,38],[170,43,64],[171,16,0]],
  [[255,0,59],[161,35,48],[171,0,39],[186,50,58],[214,22,48],[161,60,53],[156,16,60],[162,45,0],[146,0,0]]
 ]
@@ -974,15 +990,7 @@ function extendPath(x){
   const y=floor-height
   blocks.push({x,y,w})
   district.parts.push({x:x+w/2,y,index:i})
-  if(i%2===0){
-   const perch={x:x+21,y:y-53,w:74,thin:true}
-   blocks.push(perch)
-   if(stage===2){perch.ferry=true;perch.origin=perch.x}
-   if(stage===0||stage===3){
-    blocks.push({x:x+119,y:y-96,w:85,thin:true})
-    enemies.push(enemy(x+162,y-96,stage===0?1:2,24+stage*4,24))
-   }
-  }else{
+  if(i%2===1){
    enemies.push(enemy(x+w*.72,y,[1,2,3,4,4][stage],25+stage*6,31))
    if(stage===4)traps.push({x:x+42,y,phase:1,height:48,period:2.25})
   }
@@ -1133,18 +1141,6 @@ function weapon(x,y,t){
 }
 let room=null,doors=[],outside
 // Ascending conveyor route above the ground patrols. Drop through to the blue vault.
-function skyway(x,y,w,j){
- if(j===1||j===3||j===5){
-  const base=y-110
-  blocks.push({x:x+(j===5?4:w-86),y:base,base,w:70,thin:true,lift:true,drive:true})
- }
- if(j<2||j>5)return
- const level=16+Math.abs(4-j)*26-stage*3
- const deck={x:x+16,y:level,w:j===5?88:105,thin:true,rail:true}
- blocks.push(deck)
- if(j<5)blocks.push({x:x+w-88,y:level-18,w:89,thin:true,rail:true})
- if(j===3||j===4)enemies.push(enemy(deck.x+48,level,j===3?1:4,34+stage*5,29))
-}
 function drawBoughs(){
  const [bark,moss,light]=[
   ['#65382a','#39834a','#c4eb80'],['#785241','#918552','#ffe69d'],
@@ -1188,19 +1184,7 @@ function stairY(u){
 function addAbbey(x){
  abbey={x,y:floor,w:960,interior:true,surface:stairY}
  blocks.push(abbey)
- const balconies=[
-  [[345,139,92],[530,129,99]],
-  [[248,93,90],[380,117,91],[508,74,95],[629,120,78]],
-  [[162,100,84],[332,133,90],[460,79,107],[595,135,79]],
-  [[275,91,87],[379,139,84],[483,82,97],[611,113,86]],
-  [[130,91,79],[281,78,80],[401,125,80],[537,76,90],[664,101,75]]
- ][stage]
- for(const [u,y,w] of balconies)blocks.push({x:x+u,y,w,thin:true,interior:true})
  enemies.push(enemy(x+197,stairY(197),stage<2?1:4,25+stage*5,29))
- if(stage){
-  const [u,y,w]=balconies[1]
-  enemies.push(enemy(x+u+w*.5,y,2,21+stage*3,26))
- }
  enemies.push(enemy(x+490,floor,[1,3,3,4,4][stage],33+stage*7,80))
  if(stage>=2)enemies.push(enemy(x+780,stairY(780),stage===3?1:4,35+stage*4,30))
  return x+960
@@ -1237,37 +1221,21 @@ function drawAbbey(){
   rect(j,y+4,7,6,'#47303b')
   rect(j,y+11,7,5,'#2b1f2c')
  }
- for(const s of blocks)if(s.interior&&s.thin){
-  const u=s.x-x
-  rect(u,s.y,s.w,11,'#160d1b');rect(u,s.y,s.w,2,'#ffd18b')
-  rect(u,s.y+3,s.w,3,'#835344')
-  for(let k=6;k<s.w-4;k+=12)for(let t=0;t<5;t++)rect(u+k+t,s.y+8+t,10-2*t,1,'#543239')
- }
  g.restore()
 }
-function gallery(x){
- // Twin paths rise and fall before the final crossing.
- const profiles=[
-  [0,26,54,17,0,42,0],[28,0,31,63,22,55,15,0],
-  [0,44,0,36,62,13,48,0,24],[40,10,57,20,0,45,68,28,0],
-  [0,32,65,22,46,0,52,16,57,0]
- ]
- profiles[stage].forEach((h,j)=>{
-  const w=216+(j*31+stage*9)%60,y=floor-h
-  blocks.push({x,y,w})
-  const upper={x:x+18,y:y-57,w:96,thin:true}
-  blocks.push(upper)
-  skyway(x,y,w,j)
-  if(j===2||j===5){
-   blocks.push({x:x+108,y:y-107,w:79,thin:true})
-   if(j===5)doors.push({x:x+148,y:y-107,kind:1})
-   else if(stage>0)enemies.push(enemy(x+148,y-107,2,27+stage*3,23))
-  }
-  if(j%3===1)traps.push({x:x+135,y,height:25+stage*4,period:3.1-stage*.2,phase:1})
-  else enemies.push(enemy(x+w*.63,y,1+(j+stage)%4,28+stage*5,44))
-  if(j%3===0)blocks.push({x:x+w-22,y:y-32,w:76,thin:true,lift:true,base:y-32})
-  x+=w+(j===profiles[stage].length-1?0:j%3===0?48:25)
- })
+// Continuous slopes of climbable rock. Each shrine stands on the summit.
+function ridge(x,kind){
+ const count=[ [5,6],[6,5],[5,7],[7,6],[6,7] ][stage][kind]
+ const step=51+stage*2
+ for(let i=0;i<=count*2;i++){
+  const level=Math.min(i,count*2-i)
+  const w=i===count?245:144+(i*13+stage*23+kind*11)%39
+  const y=floor-step*level
+  blocks.push({x,y,w,ridge:true})
+  if(i===count)doors.push({x:x+85,y,kind})
+  else if(i===2||i===count+2)enemies.push(enemy(x+w*.62,y,1+(stage+i+kind)%4,26+stage*4,35))
+  x+=w
+ }
  return x
 }
 // Tapping the doorway is independent of the small drop-through control.
@@ -1468,12 +1436,12 @@ function garden(){
   }
  }
 }
-let stock=[1,1],checkpoint,spell=0,riseCam=0
+let stock=[0,0],checkpoint,spell=0,riseCam=0
 function defense(){return 2*gear.has(1)+4*gear.has(2)+3*gear.has(3)}
 const keepArt=new Image()
 keepArt.src='keep.webp'
 let keep
-// Raised side corridors descend to the door. Both balconies are optional.
+// Raised side corridors descend to the door.
 function keepY(u){
  const edge=Math.min(u,864-u)
  return floor-4*Math.floor(Math.max(0,Math.min(edge-24,330-edge,112))/8)
@@ -1481,12 +1449,6 @@ function keepY(u){
 function addKeep(x){
  keep={x,y:floor,w:864,interior:true,surface:keepY}
  blocks.push(keep)
- const sides=[[-196,88,74],[108,88,88]]
- for(const [offset,width,y] of sides){
-  const block={x:x+432+offset,y,w:width,thin:true,interior:true,balcony:true}
-  blocks.push(block)
-  if(stage>1)blocks.push({...block,x:block.x+(offset<0?-94:94),y:y-55,w:78})
- }
  const door={x:x+432,y:floor,kind:2,used:gear.has(stage)}
  doors.push(door)
  keep.door=door
@@ -1500,6 +1462,26 @@ function masonry(x,y,w){
   rect(x+k,y+3,8,4,'#674040')
   rect(x+k+2,y+8,5,3,'#452634')
   rect(x+k+3,y+11,3,2,'#2a1a25')
+ }
+}
+// Recess the joins inside torchlit stone arches.
+function portals(){
+ for(const x of [abbey.x,keep.x,gate]){
+  if(Math.abs(x-cam-W/2)>W/2+122)continue
+  const shade=g.createLinearGradient(x-120,0,x+120,0)
+  for(const [t,c] of [[0,'00'],[.38,'ba'],[.46,'ff'],[.54,'ff'],[.62,'ba'],[1,'00']])shade.addColorStop(t,'#100c1a'+c)
+  rect(x-120,-350,240,546,shade)
+  for(let j=0;j<26;j++){
+   const w=14+Math.floor(69*Math.pow(j/25,3))
+   rect(x-w,183-j*10,w*2,10,'#19101c')
+   rect(x-w,183-j*10,w*2,8,'#45303a')
+   rect(x-w,183-j*10,2,8,'#946044')
+   rect(x+w-2,183-j*10,2,8,'#996649')
+  }
+  for(const y of [87,95,181,188])masonry(x-20,y,40)
+  disk(x,123,26,'#ffa63f29');disk(x,123,14,'#ff992c46')
+  rect(x-6,113,12,19,'#211422');rect(x-4,115,8,14,'#dc782d')
+  rect(x-2,117,4,10,'#fff7b1')
  }
 }
 function drawKeep(){
@@ -1523,7 +1505,6 @@ function drawKeep(){
   rect(j,y+1,8,2,'#9c6750')
   for(let k=0;k<3;k++)rect(j,y+4+6*k,7,5,['#4f3232','#32212a','#1c151e'][k])
  }
- for(const s of blocks)if(s.balcony)masonry(s.x-x,s.y,s.w)
  for(const u of [370,494]){
   disk(u,157,19+Math.round(Math.sin(clock*5+u)*2),'#ffac2919')
   for(let i=0;i<9;i++)rect(u+Math.sin(clock*3+i)*3,165-(clock*19+i*7)%33,1,2,'#fff6ad')
@@ -1569,34 +1550,20 @@ function loadStage(){
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
  routes[stage].forEach(([w,rise,gap],i)=>{
-  if(i===[2,3,2,4,3][stage])x=addKeep(x)
   const y=floor-rise
   blocks.push({x,y,w})
-  if(i%2===0){
-   const ox=x+(i===0?91:i%4===2?17:w-95)
-   const high=y-(i===0?51:43+stage*4)
-   blocks.push({x:ox,y:high,base:high,w:78,thin:true,lift:stage>=1&&i>0})
-   if(i===0)doors.push({x:ox+39,y:high,kind:0})
-  }
   const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
   const pos=i%2?.59:.71
   enemies.push(enemy(x+w*pos,y,type,23+stage*6,Math.min(54,w*.24)))
   if(stage>=2&&i>0&&i%2===1)
    traps.push({x:x+w*.36,y,height:[0,0,19,29,42][stage],period:3.8-stage*.36,phase:1})
-  // High paths let the player bypass a hazard or approach a caster from above.
-  if(i===1||i===3){
-   const peak=y-(stage===0?42:62+stage*3)
-   blocks.push({x:x+13,y:peak,w:Math.min(w-36,stage?85:61),thin:true})
-   if(stage>0){
-    blocks.push({x:x-62,y:peak+24,w:49,thin:true})
-    if(stage>=3)enemies.push(enemy(x+55,peak,1,22+stage*3,24))
-   }
-  }
-  if(stage>=3&&i===0)enemies.push(enemy(x+100,y-51,2,20+stage*4,24))
-  if(i%2===1&&gap>40)blocks.push({x:x+w-25,y:y-35,w:58,thin:true,base:y-35,lift:true})
   x+=w+gap
  })
- x=extendPath(gallery(addAbbey(x)))
+ x=ridge(x,0)
+ x=extendPath(x)
+ x=ridge(x,1)
+ x=addAbbey(x)
+ x=addKeep(x)
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
  for(const o of enemies){
@@ -1746,7 +1713,7 @@ document.addEventListener('visibilitychange',resetInput)
 onpagehide=onpageshow=resetInput
 function menu(state,title,note,label){
  cancelAll();mode=state
- $('article').hidden=false
+ $('article').classList.remove('cover');$('article').hidden=false
  $('#crest').style.display='none';$('h1').parentElement.hidden=false
  $('h1').textContent=title
  $('#subtitle').textContent='◆ '+areas[stage]+' ◆'
@@ -1796,7 +1763,7 @@ $('#continue').onclick=resume
 $('#start').onclick=()=>{
  if(mode==='pause')return resume()
  if(mode==='level')stage++
- if(mode==='win'){stage=power=loot=spell=0;gear.clear();stock=[1,1]}
+ if(mode==='win'){stage=power=loot=spell=0;gear.clear();stock=[0,0]}
  if(mode==='title'||mode==='win')return selectHero()
  if(mode==='choose')return
  if(mode==='dead'){loot=stageLoot;stock=[...checkpoint]}
@@ -1833,6 +1800,7 @@ function motion(dt){
  }
  if(p.lock<=0)p.vx=p.dash>0?p.dir*335:input*160
  if(p.dash<=0)p.vy=Math.min(445,p.vy+dt*(p.vy<0&&!down('jump')?2040:850))
+ if(job===2&&p.charge!==null&&down('jump')&&p.vy>52)p.vy=52
  const ox=p.x,oy=p.y
  p.x=clamp(p.x+p.vx*dt,left,room?W-10:end-10);p.wall=0
  for(const s of blocks){
@@ -1846,7 +1814,7 @@ function motion(dt){
  for(const s of blocks){
   if(p.x+6<=s.x||p.x-6>=s.x+s.w||p.vy<0)continue
   const y=s.surface?s.surface(p.x-s.x):s.y
-  const walking=s.surface&&oy===s.surface(ox-s.x)
+  const walking=s.surface&&(oy===s.surface(ox-s.x)||oy<=s.surface(ox-s.x)&&p.y>=y)
   if(!walking&&(oy>y||p.y<y))continue
   p.on=true;p.y=y;p.vy=0;p.grace=.09;p.airDash=true
   if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
@@ -1867,6 +1835,15 @@ function motion(dt){
  const framing=clamp((280-distance)/165,0,1)
  cam=locked?Math.min(gate,cam+dt*452):clamp(p.x-122-58*framing,0,gate)
 }
+function forwardTarget(x,y,dir){
+ let best=null,range=237
+ for(const o of enemies){
+  if(o.hp<=0||o.boss&&!locked||(o.x-x)*dir<0)continue
+  const d=Math.hypot(o.x-x,o.y-y)
+  if(d<range){best=o;range=d}
+ }
+ return best
+}
 function sword(){
  if(p.cut<=0&&(p.buffer.length||down('attack'))){
   p.buffer.shift()
@@ -1874,15 +1851,19 @@ function sword(){
   p.style=p.dash>0?'rush':!p.on?'air':'ground'
   p.duration=p.cut=[0,.25,.27,.39][p.combo]
   if(job){
-   p.duration=p.cut=job===1?.33:.43
+   p.duration=p.cut=job===1?.265:.54
    p.drawn=true
   }
   p.chain=p.cut+.3;p.hits.clear();p.swing=p.dir
  }
  if(job&&p.drawn&&p.cut>0&&p.cut<=p.duration*(job===1?.72:.66)){
   p.drawn=false
-  if(job===1)shot('arrow',0,367,17+power,3,false,p.swing)
-  else shot('orb',0,243,22+power,7,false,p.swing)
+  if(job===1){
+   const target=!p.on&&forwardTarget(p.x,p.y,p.swing)
+   const angle=target?Math.atan2(target.y-p.y,Math.abs(target.x-p.x)):0
+   shot('arrow',angle,430,13+power,3,false,p.swing)
+   if(p.combo===3)shot('arrow',angle-.085,378,7+Math.floor(power/2),3,false,p.swing)
+  }else shot('orb',0,205,30+power,8,false,p.swing)
  }
  if(job||p.cut<=0||p.cut>p.duration*.69||p.cut<p.duration*.24)return
  const spin=p.combo===3,range=p.style==='rush'?66:spin?54:46
@@ -2060,6 +2041,10 @@ function monsters(dt){
  shots=shots.filter(s=>{
   if((s.volley||s.type==='cut')&&(s.life-=dt)<=0)return false
   if(s.type==='cut'){s.x=p.x+(s.spin?0:s.dir*(25+(.31-s.life)*106));s.y=p.y-17}
+  if(s.type==='orb'){
+   const target=forwardTarget(s.x,s.y+16,Math.sign(s.vx))
+   if(target)s.vy+=clamp((target.y-16-s.y)*6-s.vy,-900*dt,900*dt)
+  }
   s.x+=s.vx*dt;s.y+=s.vy*dt
   const touches=o=>Math.abs(s.x-o.x)<s.r+10&&Math.abs(s.y-o.y+16)<s.r+14
   if(s.dmg){
@@ -2071,6 +2056,13 @@ function monsters(dt){
      s.volley.set(o,hits+1)
     }
     s.hits.add(o);strike(o,s.dmg,Math.sign(s.vx))
+    if(s.type==='orb'){
+     fx.push({burst:true,x:o.x,y:o.y-16,life:.52})
+     for(const other of enemies){
+      if(other===o||other.hp<=0||other.boss&&!locked)continue
+      if(Math.hypot(other.x-o.x,other.y-o.y)<=64)strike(other,Math.round(s.dmg*.65),Math.sign(other.x-o.x))
+     }
+    }
     if(!s.through)return false
    }
   }else if(touches(p)){hurt(locked?14+stage*2:14);return false}
@@ -2308,7 +2300,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  if(room)hall()
- else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep()}
+ else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();portals()}
  if(room&&sealed()){
   const remaining=enemies.filter(o=>o.hp>0).length
   for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
@@ -2344,10 +2336,6 @@ function paint(){
  }
  hero()
  rewardLight()
- if(mode==='title'){
-  const y=240-H*.315+Math.sin(clock*2)*4
-  sprite({x:187,y},5,H/126,true)
- }
  for(const s of shots){
   if(s.type==='cut'){
    for(let k=0;k<50;k++){
@@ -2387,6 +2375,16 @@ function paint(){
  }
  for(const f of fx){
   const t=.52-f.life
+  if(f.burst){
+   g.save();g.globalAlpha=f.life/.52
+   const r=Math.min(64,260*t)
+   disk(f.x,f.y,r,'#a071ff44')
+   for(let i=0;i<48;i++){
+    const a=i*Math.PI/24+t
+    rect(f.x+r*Math.cos(a),f.y+r*Math.sin(a),2,2,i%2?'#edcaff':'#8cfaff')
+   }
+   g.restore();continue
+  }
   if(t<.24)for(let i=0;i<12;i++)rect(f.x+Math.cos(i*7)*t*99,f.y+13+Math.sin(i*7)*t*99,3,2,f.color)
   g.font='bold 12px monospace';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#170f2c'
   g.strokeText(f.text,f.x,f.y-t*38);g.fillStyle=f.color;g.fillText(f.text,f.x,f.y-t*38)
