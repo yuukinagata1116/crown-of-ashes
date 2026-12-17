@@ -4,8 +4,7 @@
  gear.clear();stage=power=loot=0;stock=[0,0]
  for(let n=0;n<5;n++){
   stage=n;loadStage();resume()
-  let prior=p.x,falls=0,heals=0
-  const {x}=keep,rx=432
+  let mirrorHeight=floor,falls=0,heals=0
   keys.add('attack')
   const walk=dir=>{keys.delete('left');keys.delete('right');if(dir)keys.add(dir>0?'right':'left')}
   for(let i=0;i<16000&&mode==='play';i++){
@@ -56,9 +55,20 @@
      for(const b of d.boats){
       if(p.x>=b.x+53&&p.x<b.x+b.w&&b.x<b.origin+b.travel)walk(0)
      }
-    }else if(p.x<abbey.x){
+    }else if(course.mirror?.state===1){
+     const m=course.mirror
+     if(p.on)mirrorHeight=p.y
+     const target=m.lit?m.west:mirrorHeight>floor-55?m.key+237:mirrorHeight>floor-106?m.key+126:m.key
+     walk(Math.abs(target-p.x)<3?0:Math.sign(target-p.x))
+     if(p.on){keys.add('jump');action('jump')}
+    }else if(inCart()){
+     if(p.on&&course.cart.breaks.some(x=>x-p.x>0&&x-p.x<54)){keys.add("jump");action("jump")}
+    }else if(p.x<gate){
      const s=blocks.find(s=>!s.thin&&p.x>=s.x&&p.x<s.x+s.w)
-     if(s?.descending){
+     const lift=course.lifts.find(b=>p.x>=b.x&&p.x<b.x+b.w)
+     if(lift){
+      if(p.x>lift.x+65&&lift.y>lift.base-144)walk(0)
+     }else if(s?.descending){
       if(p.on&&p.y<s.y)action("descent")
      }else if(s?.tower){
       const u=p.x-s.x
@@ -71,12 +81,11 @@
         walk(!level?0:level%2?1:-1)
        }
       }else if(!p.on)walk(Math.abs(u-120)<3&&p.vx===0?0:p.dir)
-     }else if(p.on&&s&&(!s.ridge||blocks[blocks.indexOf(s)+1].y<s.y)&&s.x+s.w-p.x<9&&s.x+s.w<gate){keys.add('jump');action('jump')}
+     }else if(p.on&&s&&!s.surface&&(!s.ridge||blocks[blocks.indexOf(s)+1].x>s.x+s.w||blocks[blocks.indexOf(s)+1].y<s.y)&&s.x+s.w-p.x<9&&s.x+s.w<gate){keys.add('jump');action('jump')}
     }
    }
    update(1/120)
-   if(!room&&prior-p.x>15&&p.x!==x+rx)falls++
-   prior=p.x
+   if(!room&&p.notice?.includes("落下")&&p.noticeTime===1.1)falls++
   }
   if(!gear.has(n)||boss.hp>0||mode!==(n===4?'win':'level')||falls)
    throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,locks:district.locks}))

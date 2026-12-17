@@ -950,8 +950,9 @@ function scenery(){
  g.drawImage(art.land,0,0)
  for(const s of blocks){
   if(s.interior||s.x>cam+W||s.x+s.w<cam||s.thin)continue
+  if(s.track)continue
   if(s.tower){rect(s.x,s.y,s.w,250-s.y,'#100c15');continue}
-  if(s.ridge)g.drawImage(art.cliff,0,0,s.w,250-s.y,s.x,s.y,s.w,250-s.y)
+  if(s.ridge)g.drawImage(art.cliff,0,0,Math.min(400,s.w),250-s.y,s.x,s.y,s.w,250-s.y)
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
   }
@@ -1665,40 +1666,232 @@ function familiar(){
  }
  stamp(['.d...d.','.addda.','dabbbad','dbababb','dbaaabd','.dbbbd.','..dad..'],{d:'#412754',a:'#e89a43',b:'#fff8d2'},x-7,y-7,2)
 }
-function ridge(x,kind){
- const count=[ [5,6],[6,5],[5,7],[7,6],[6,7] ][stage][kind]
- const step=51+stage*2
- for(let i=0;i<=count*2;i++){
-  const level=Math.min(i,count*2-i)
-  if(i===1||i===count+1){
-   // Reverse the galleries after the summit so the top landing meets the approach.
-   const descending=i>count
-   const shaft={x,y:floor-step*(descending?count-4:1),w:340,step,ridge:true,tower:true,descending}
-   blocks.push(shaft)
-   for(let k=1;k<=4;k++){
-    const width=descending?182:148-stage*3
-    blocks.push({x:x+((k%2===1)!==descending?0:340-width),y:shaft.y-step*k,w:width,thin:true,interior:true,shaft})
-   }
-   shaft.spring=kind===1&&!descending
-   if(!kind&&!descending){
-    const y=shaft.y-step*5
-    blocks.push({x,y,w:151,thin:true,interior:true,shaft})
-    Object.assign(shaft,{page:stage*2,pageX:x+52,pageY:y})
-   }else if(kind&&descending){
-    Object.assign(shaft,{page:stage*2+1,pageX:x+43,pageY:shaft.y})
-   }
-   x+=shaft.w
-   i+=3
-   continue
-  }
-  const w=i===count?396:144+(i*13+stage*23+kind*11)%39
-  const y=floor-step*level
-  blocks.push({x,y,w,ridge:true})
-  if(i===count)doors.push({x:x+198,y,kind})
-  else if(i===count+5)enemies.push(enemy(x+w*.62,y,1+(stage+i+kind)%4,26+stage*4,35))
-  x+=w
+// Each itinerary starts at ground level. A paired climb and descent carries
+// the two optional pages, with a different traverse between them in each realm.
+let course
+function buildRoute(){
+ course={sections:[],pads:[],lifts:[],mirrors:[]}
+ let x=0
+ const step=51+stage*2,high=4*step
+ function ledge(w,h=0,gap=0,props={}){
+  const b={x,y:floor-h,w,ridge:true,...props}
+  blocks.push(b);x+=w+gap
+  return b
  }
+ function roomFloor(kind,h=0){
+  const b=ledge(396,h)
+  doors.push({x:b.x+198,y:b.y,kind})
+ }
+ function section(name,make){
+  const start=x
+  make()
+  course.sections.push({start,end:x,name})
+ }
+ function shaft(descending){
+  const b=ledge(340,0,0,{tower:true,descending,step,spring:!descending})
+  for(let k=1;k<=(descending?4:5);k++){
+   const width=descending?182:k===5?151:148-stage*3
+   blocks.push({x:b.x+((k%2===1)!==descending?0:340-width),y:floor-step*k,w:width,thin:true,interior:true,shaft:b})
+  }
+  Object.assign(b,{page:stage*2+Number(descending),pageX:b.x+(descending?43:52),pageY:descending?floor:floor-step*5})
+ }
+ function road(from,to){
+  routes[stage].slice(from,to).forEach(([w,h,gap],j)=>{
+   const i=from+j,b=ledge(w,h,gap)
+   const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
+   enemies.push(enemy(b.x+w*(i%2?.59:.71),b.y,type,23+stage*6,Math.min(54,w*.24)))
+   if(stage>=2&&i%2)traps.push({x:b.x+w*.36,y:b.y,height:[0,0,19,29,42][stage],period:3.8-stage*.36,phase:1})
+  })
+ }
+ function mushrooms(base,n){
+  for(let i=0;i<n;i++){
+   const b=ledge(210,base+108*i,38)
+   course.pads.push({x:b.x+b.w-31,y:b.y})
+  }
+  ledge(198,base+108*n)
+  for(let i=n*2-1;i>=0;i--)ledge(133,base+i*54)
+ }
+ function elevator(base){
+  const b=ledge(152,base,0,{interior:true,thin:true,elevator:true,base:floor-base})
+  course.lifts.push(b)
+ }
+ function bridge(profile){
+  for(const [w,h,gap] of profile)ledge(w,h,gap)
+ }
+ if(stage===0){
+  road(0,1);x=extendPath(x)
+  section('跳ね茸の小径',()=>mushrooms(0,2))
+  road(1,3);roomFloor(0);shaft(false)
+  section('梢の大跳躍',()=>mushrooms(high,1))
+  ledge(164,high-step);roomFloor(1,high);shaft(true)
+  road(3);x=addAbbey(x);x=addKeep(x)
+ }else if(stage===1){
+  road(0,2);x=extendPath(x);roomFloor(0)
+  section('太陽の昇降塔',()=>{
+   ledge(160);elevator(0);ledge(218,145,58);ledge(177,172)
+   elevator(172);ledge(248,317)
+   for(const h of [260,210,155,104,52,0])ledge(134,h)
+  })
+  x=addAbbey(x);shaft(false);roomFloor(1,high);shaft(true)
+  ledge(160);road(2);x=addKeep(x)
+ }else if(stage===2){
+  road(0,2)
+  section('暴走トロッコ',()=>{
+   ledge(180)
+   const start=x
+   const breaks=[]
+   for(const w of [335,289,355,301,370]){
+    ledge(w,0,78,{track:true});breaks.push(x-78)
+   }
+   ledge(240,0,0,{track:true})
+   course.cart={start,end:x,breaks}
+  })
+  roomFloor(0);x=extendPath(x);road(2,5);shaft(false)
+  bridge([[186,high,65],[186,high+26,80],[175,high,0]])
+  shaft(true);roomFloor(1);road(5);x=addKeep(x);x=addAbbey(x)
+ }else if(stage===3){
+  road(0,1);x=extendPath(x);x=addAbbey(x);roomFloor(0)
+  section('逆さ鏡の迷宮',()=>{
+   // The eastern mirror lights the western seal. Return along the balconies.
+   const b=ledge(360),e=ledge(360)
+   course.mirror={west:b.x+84,key:b.x+358,east:e.x+262,gate:x-22,state:0}
+   for(let j=0;j<5;j++){
+    const u=b.x+46+j*130,h=56+Math.min(j,4-j)*51
+    blocks.push({x:u,y:floor-h,w:105,thin:true,rail:true})
+    if(j===2)enemies.push(enemy(u+52,floor-h,2,40,24))
+   }
+  })
+  road(1,4);shaft(false);roomFloor(1,high);shaft(true)
+  x=addKeep(x);ledge(160);road(4)
+ }else{
+  road(0,2);shaft(false)
+  bridge([[165,high,75],[172,high+32,78],[170,high,0]])
+  roomFloor(0,high);shaft(true);x=extendPath(x)
+  roomFloor(1);x=addAbbey(x);ledge(160);road(2);x=addKeep(x)
+  section('灰燼の脱出路',()=>{
+   const start=x
+   bridge([[278,0,68],[205,33,70],[199,0,78],[208,39,65],[188,60,78],[206,0,84],[255,0,0]])
+   course.fire={start,end:x}
+  })
+ }
+ for(const u of [286,610,898])district.events.push({x:abbey.x+u,roll:true,age:0,delay:.49,lead:182})
  return x
+}
+function routeTick(dt){
+ for(const b of course.lifts){
+  const riding=p.on&&p.y===b.y&&p.x>b.x-5&&p.x<b.x+b.w+5
+  const top=b.base-145
+  if(riding&&p.x>b.x+12)b.wait=1
+  else if(p.on&&p.x>=b.x+b.w&&p.x<b.x+b.w+56&&p.y===top)b.wait=1
+  else b.wait=Math.max(0,(b.wait||0)-dt)
+  const delta=clamp((b.wait?top:b.base)-b.y,-97*dt,115*dt)
+  b.y+=delta
+  if(riding)p.y=b.y
+ }
+ const m=course.mirror
+ if(m&&m.state<2){
+  if(!m.state&&p.x>=m.east-16&&p.x<m.gate+10){
+   m.state=1;spark(m.east,floor-44,'#ffbfed')
+  }else if(m.state===1&&!m.lit&&Math.abs(p.x-m.key)<31&&Math.abs(p.y-floor+158)<29){
+   m.lit=true;spark(m.key,floor-180,'#fff8aa')
+  }else if(m.lit&&Math.abs(p.x-m.west)<31&&p.y<=floor-48){
+   m.state=2;spark(m.west,p.y-18,'#ffe184')
+   p.x=m.east;p.y=floor;p.vy=0;p.on=true;p.inv=1;p.dir=1;spark(p.x,floor-24,'#c59cff')
+  }
+ }
+ const f=course.fire
+ if(f&&!f.done&&p.x>=f.start){
+  f.wall=(f.wall??f.start-94)+dt*171
+  if(p.x>=f.end-66){f.done=true;spark(p.x,p.y-25,'#fff7ad')}
+  else if(p.x<f.wall+12){hurt(14);f.wall=p.x-105}
+ }
+}
+function inCart(){
+ const c=course.cart
+ return !room&&c&&p.x>=c.start&&p.x<c.end
+}
+function routeArt(){
+ for(const b of course.pads){
+  const {x,y}=b
+  for(let j=-29;j<=29;j++){
+   const h=12-Math.floor(j*j/80)
+   rect(x+j,y+11-h,1,h+1,'#982745');rect(x+j,y+10-h,1,4,'#ff795e')
+   if(j%13===0)disk(x+j,y+12-h,2,'#ffe9ac')
+  }
+  for(let i=0;i<3;i++)for(let j=-6;j<=6;j++)rect(x+j,y-9-i*10+Math.abs(j)-Math.sin(clock*6)*2,2,2,'#fff7a5')
+ }
+ for(const b of course.lifts){
+  if(b.x<cam-160||b.x>cam+W)continue
+  for(const u of [b.x+7,b.x+b.w-9]){
+   rect(u-3,b.base-230,6,235,'#40223b')
+   for(let i=0;i<32;i++)rect(u-1,b.base-i*7,2,5,'#ffcb77')
+   disk(u,b.base-145,7,'#603244');disk(u,b.base-145,4,'#ffdf75')
+  }
+  lip(b.x,b.y,b.w);disk(b.x+76,b.y+8,10,'#502449');disk(b.x+76,b.y+8,7,'#ffda57')
+ }
+ const m=course.mirror
+ if(m&&cam+W>m.west-90&&cam<m.gate+32){
+  for(const [i,u] of [m.east,m.west].entries()){
+   const y=floor-(i?56:0)
+   arch(u,y,m.state===i?'#fed47c':'#bb94ee')
+   if(m.state===i&&(!i||m.lit)){
+    disk(u,y-30,20,'#ffd06a55',.65)
+    for(let j=0;j<18;j++)rect(u+Math.cos(clock*3+j)*10,y-30+Math.sin(clock*3+j)*19,2,2,'#fff2b5')
+   }
+  }
+  if(m.state===1&&!m.lit){
+   const y=floor-180+Math.sin(clock*5)*3
+   disk(m.key,y,17,'#ffe18160')
+   stamp(['...a...','..aba..','.abbba.','abbcbba','.abbba.','..aba..','...a...'],{a:'#652e62',b:'#ffd56f',c:'#fff'},m.key-10,y-10,3)
+   for(let j=0;j<17;j++){
+    const t=(clock*.42+j/17)%1
+    rect(m.east-t*(m.east-m.key),floor-60-t*110,3,3,'#ffe68d')
+   }
+  }
+  if(m.lit&&m.state===1)for(let j=0;j<20;j++){
+   const t=(clock*.5+j/20)%1
+   rect(m.key-t*(m.key-m.west),floor-182+t*107,3,3,'#fff1a4')
+  }
+  if(m.state<2){
+   rect(m.gate-4,-126,9,322,'#411c57')
+   for(let j=0;j<40;j++)rect(m.gate-2,floor-j*8,4,5,'#cd96ff')
+   if(p.x>m.west-90&&p.x<m.gate)for(let i=-6;i<=6;i++)rect(cam+(m.state?37:321)+(m.state?1:-1)*Math.abs(i),104+i,3,2,'#ffda77')
+  }
+ }
+ const c=course.cart
+ if(c&&cam+W>=c.start&&cam<c.end){
+  for(const b of blocks)if(b.track&&b.x<cam+W&&b.x+b.w>cam){
+   for(let j=10;j<b.w-15;j+=61){
+    rect(b.x+j,floor,7,55,'#4e3142')
+    for(let k=0;k<29;k++)rect(b.x+j+k,floor+34-k,5,4,'#694039')
+   }
+   for(let i=0;i<b.w-6;i+=14)rect(b.x+i,b.y,5,13,'#855045')
+   rect(b.x,b.y,b.w,4,'#233242');rect(b.x,b.y,b.w,2,'#a8e7ea')
+  }
+  for(const x of c.breaks)if(x>=cam&&x<cam+W){
+   for(let j=0;j<9;j++)disk(x-50+j*23,floor-16-Math.sin(j*Math.PI/8)*64,2,'#ffefad')
+  }
+ }
+ const f=course.fire
+ if(f&&!f.done&&f.wall!=null&&cam+W>f.start-180){
+  const x=f.wall
+  rect(x-400,-170,400,420,'#b12319ca')
+  for(let j=-168;j<246;j+=3){
+   const w=12+Math.sin(j*.13+clock*14)*10
+   rect(x-24,j,w+24,3,'#ff6b1c');rect(x-6,j,w,3,'#ffe262')
+  }
+ }
+}
+function drawCart(){
+ if(!inCart())return
+ const x=p.x,y=p.y
+ for(let j=0;j<13;j++)rect(x-21+j*.36,y-19+j,42-j*.72,1,j%4?'#583449':'#ce8752')
+ for(const side of [-1,1]){
+  disk(x+12*side,y-5,6,'#171329');disk(x+12*side,y-5,4,'#90bfcb')
+  const a=p.x*.18
+  disk(x+12*side+Math.sin(a)*2,y-5+Math.cos(a)*2,2,'#263343')
+ }
+ rect(x-22,y-21,44,3,'#e8c782')
 }
 // Tapping the doorway is independent of the small drop-through control.
 canvas.addEventListener('pointerdown',e=>{
@@ -1892,7 +2085,7 @@ function drawHalls(){
 function garden(){
  const hue=['#9affaa','#ffca72','#75edff','#ddabff','#ff855a'][stage]
  for(const s of blocks){
-  if(s.tower||s.interior||s.x>cam+W||s.x+s.w<cam)continue
+  if(s.track||s.tower||s.interior||s.x>cam+W||s.x+s.w<cam)continue
   for(let j=10;j<s.w-7;j+=27){
    const x=s.x+j,y=s.y,seed=Math.floor(x*17)%13
    if(stage===0||stage===1){
@@ -2010,26 +2203,7 @@ function loadStage(){
  stageLoot=loot;checkpoint=[...stock];traps=[];stageTime=0
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
- routes[stage].forEach(([w,rise,gap],i)=>{
-  if(stage===0&&i===1)x=extendPath(x)
-  const y=floor-rise
-  blocks.push({x,y,w})
-  const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
-  const pos=i%2?.59:.71
-  enemies.push(enemy(x+w*pos,y,type,23+stage*6,Math.min(54,w*.24)))
-  if(stage>=2&&i>0&&i%2===1)
-   traps.push({x:x+w*.36,y,height:[0,0,19,29,42][stage],period:3.8-stage*.36,phase:1})
-  x+=w+gap
- })
- if(stage===2)x=extendPath(x)
- x=ridge(x,0)
- if(stage!==0&&stage!==2)x=extendPath(x)
- x=ridge(x,1)
- x=addAbbey(x)
- for(const u of [286,610,898])district.events.push({
-  x:abbey.x+u,roll:true,age:0,delay:.49,lead:182
- })
- x=addKeep(x)
+ x=buildRoute()
  for(const d of doors)blocks.push(...balconies(d.x,d.y,d.kind===2))
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
@@ -2079,7 +2253,7 @@ function cancelAll(){
 function action(id,direction=0){
  if(id==='descent'&&p.on){
   if(nearby())return doorway(nearby())
-  const ledge=blocks.find(s=>s.thin&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+  const ledge=blocks.find(s=>s.thin&&!s.elevator&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
   if(ledge){p.on=false;p.grace=0;p.y+=3;p.vy=60}
  }
  if(id==='jump')p.jump=.14
@@ -2263,16 +2437,21 @@ function motion(dt){
   if(p.wall&&!p.on){
    p.dir=-p.wall;p.vx=p.dir*174;p.lock=.16
   }
+  const pad=!room&&p.on&&course.pads.find(b=>Math.abs(p.x-b.x)<35&&p.y===b.y)
   const spring=p.on&&!room&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
-  p.vy=spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
+  if(pad)spark(p.x,p.y-18,'#fff78c')
+  p.vy=pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
   if(spring)spark(p.x,p.y-10,lightColors[stage])
   p.jump=p.grace=p.dash=p.wall=0;p.on=false
  }
  if(p.lock<=0)p.vx=p.dash>0?p.dir*335:input*160
  if(p.dash<=0)p.vy=Math.min(445,p.vy+dt*(p.vy<0&&!down('jump')?2040:850))
  if(job===2&&p.charge!==null&&down('jump')&&p.vy>52)p.vy=52
+ if(inCart()&&p.dash<=0)p.vx=218+input*30
  const ox=p.x,oy=p.y
  p.x=clamp(p.x+p.vx*dt,left,room?W-10:end-10);p.wall=0
+ const mirror=course.mirror
+ if(!room&&mirror&&mirror.state<2&&ox<=mirror.gate-10)p.x=Math.min(p.x,mirror.gate-10)
  if(!room)for(const door of district.locks){
   if(door.open)continue
   if(p.x>door.x-18&&ox<=door.x-18)p.x=door.x-18
@@ -2309,12 +2488,14 @@ function motion(dt){
   }
   p.hp-=18;p.inv=1.2;p.vy=p.dash=0
   ;[p.x,p.y]=p.safe
+  if(course.fire&&!course.fire.done)course.fire.wall=p.x-130
   notice('落下 −18 HP')
  }
  if(room)return
  if(!locked&&p.x>=gate+56){locked=true;p.safe=[gate+35,floor];notice(names[stage])}
  // Hold the doorway in view while crossing the chamber.
- let focus=p.x-122
+ let focus=p.x-(inCart()?80:122)
+ if(course.mirror?.state===1)focus=p.x-230
  const arena=district.locks.find(g=>g.wave&&!g.open)
  if(arena)focus=arena.x-346
  for(const site of doors.concat(blocks.filter(b=>b.tower))){
@@ -2368,6 +2549,7 @@ function sword(){
 let traps=[],stageTime=0
 function mechanisms(dt){
  stageTime+=dt
+ routeTick(dt)
  districtUpdate(dt)
  for(const s of blocks){
   if(!s.lift)continue
@@ -2794,7 +2976,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  if(room)hall()
- else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();portals();drawHalls()}
+ else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();portals();drawHalls();routeArt()}
  if(room&&sealed()){
   const remaining=enemies.filter(o=>o.hp>0).length
   for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
@@ -2830,6 +3012,7 @@ function paint(){
  }
  familiar()
  hero()
+ drawCart()
  rewardLight()
  for(const s of shots){
   if(s.type==='cut'){
@@ -2907,11 +3090,12 @@ function paint(){
  }
  const text=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val}
  vaultControl()
- $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+ $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&!s.elevator&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
  text('#descent',nearby()?(room?'戻る':'入る'):'▼')
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
+ const section=course.sections.find(s=>p.x>=s.start&&p.x<s.end)
  const inTower=!room&&blocks.some(s=>s.tower&&p.x>=s.x&&p.x<s.x+s.w)
- text('#zone',room?['紅の泉','蒼の泉','守護騎士'][room.kind]+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1]:locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(inTower?towerNames[stage]:p.x>=district.start&&p.x<district.start+district.length?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
+ text('#zone',room?['紅の泉','蒼の泉','守護騎士'][room.kind]+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1]:locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(section?section.name:inTower?towerNames[stage]:p.x>=district.start&&p.x<district.start+district.length?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
  $('#hp').style.width=Math.max(0,p.hp/(100)*100)+'%'
  $('#mp').style.width=Math.floor(p.mp)+'%'
  $('#dash').classList.toggle('cool',p.cool>0)
