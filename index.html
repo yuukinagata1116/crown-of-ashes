@@ -1225,6 +1225,103 @@ function drawAbbey(){
  g.restore()
 }
 // Continuous slopes of climbable rock. Each shrine stands on the summit.
+// A page at the crown of the first climb and one below the last descent.
+const pages=new Set(),skyBook=new Image()
+skyBook.src='spires.webp'
+const towerNames=['樹心書庫','黄昏の星見台','晶洞の聖堂','残響の礼拝堂','竜骨の祭壇']
+const lightColors=['#a6ffbf','#ffdf87','#79efff','#ddaaff','#ff894b']
+const chapterPages=()=>Number(pages.has(stage*2))+Number(pages.has(stage*2+1))
+function towerArt(s){
+ const h=4*s.step+183,top=floor-h,w=s.w,color=lightColors[stage]
+ if(!skyBook.naturalWidth||stage===3)nave(w,h,color)
+ else{
+  const tile=stage===4?3:stage,half=skyBook.naturalWidth/2
+  rect(0,top-110,w,h+110,'#0c0a19')
+  g.drawImage(skyBook,(tile%2)*half+3,Math.floor(tile/2)*half+3,half-6,half-6,0,top,w,h)
+ }
+ const tint=g.createLinearGradient(0,0,w,0)
+ for(const [pos,alpha] of [[0,'fa'],[.2,'70'],[.5,'18'],[.8,'70'],[1,'fa']])tint.addColorStop(pos,'#0d091b'+alpha)
+ rect(0,top,w,h,tint)
+ for(const side of [0,1]){
+  g.save()
+  if(side){g.translate(w,0);g.scale(-1,1)}
+  const edge=g.createLinearGradient(-50,0,14,0)
+  edge.addColorStop(0,'#09071700');edge.addColorStop(.62,'#090717fa');edge.addColorStop(1,'#09071700')
+  rect(-50,top-50,64,h+120,edge)
+  g.restore()
+ }
+ const awake=pages.has(s.page)||s.spring&&pages.has(stage*2)
+ if(!awake&&s.page!=null)rect(0,top,w,h,'#100f2755')
+ const cy=top+h*.42
+ for(let i=0;i<(awake?58:26);i++){
+  const t=clock*(.5+i%4*.15)+i*29
+  let x=16+(i*73%307)+Math.sin(t)*11,y=floor-(i*41+clock*(14+i%12))%h
+  if(stage===1){
+   x=170+Math.cos(t*.55)*(68+i%4*8);y=cy+Math.sin(t*.55)*(67+i%4*8)
+  }
+  if(stage===3)y=top+30+(i*41+clock*26)%(h-32)
+  rect(x,y,stage===0?3:1,stage===4?4:2,color)
+  if(i%5===0)disk(x,y,4,color+'35')
+ }
+ if(awake){
+  const halo=g.createRadialGradient(170,cy,2,170,cy,135)
+  halo.addColorStop(0,color+'65');halo.addColorStop(1,color+'00')
+  rect(20,cy-135,300,270,halo)
+ }
+}
+function drawSpring(s){
+ const color=lightColors[stage],y=floor-s.step
+ disk(112,y,5,'#26182a',4)
+ disk(112,y-2,3,color,6)
+ for(let i=0;i<3;i++){
+  const h=(clock*25+i*16)%48
+  for(let j=-5;j<=5;j++)rect(112+j,y-10-h+Math.abs(j)*.7,1,2,color)
+ }
+ for(let j=0;j<9;j++)rect(96+j*4,y-8-(clock*55+j*23)%95,1,3,color+'ab')
+}
+function pageArt(s){
+ if(s.page==null)return
+ const x=s.pageX-s.x,y=s.pageY-s.y+floor
+ const color=lightColors[stage]
+ if(pages.has(s.page)){
+  stamp(['...a...','..aba..','.abbba.','..aba..','...a...'],{a:color,b:'#ffffff'},x-7,y-12,2)
+  return
+ }
+ const v=y-29+Math.sin(clock*3)*3
+ disk(x,v,19,'#ffd25530');disk(x,v,13,'#ffed8450')
+ stamp(['..aaaaaaaa.','.abbbbbbbba','.acccccccca','.acdddddcca','.acccccccca','.accececcca','.aceeececca','.accececcca','.acccccccca','.acdddddcca','abbbbbbbba.','.aaaaaaaa..'],{a:'#6f3626',b:'#ffc45a',c:'#fff5cd',d:'#b88448',e:'#169296'},x-11,v-12,2)
+ for(let i=0;i<7;i++){
+  const a=clock*1.6+i*6.28/7
+  rect(x+16*Math.cos(a),v+16*Math.sin(a),2,2,'#fff6b9')
+ }
+}
+function explore(dt){
+ if(!room)for(const s of blocks){
+  if(s.page==null||pages.has(s.page)||Math.abs(p.x-s.pageX)>23||Math.abs(p.y-s.pageY)>28)continue
+  pages.add(s.page)
+  notice(pages.size===1?'星の頁　精霊が仲間に！':'星の頁　'+pages.size+' / 10')
+  p.noticeTime=1.9
+  for(let i=0;i<5;i++)spark(p.x+Math.cos(i*1.26)*22,p.y-36+Math.sin(i*1.26)*22,lightColors[stage])
+ }
+ if(!pages.size)return
+ p.starTime-=dt
+ if(p.starTime>0||p.cut<=0)return
+ const target=forwardTarget(p.x,p.y,p.swing)
+ if(!target||Math.abs(target.y-p.y)>90)return
+ const x=p.x-22*p.dir,y=p.y-44,a=Math.atan2(target.y-16-y,target.x-x)
+ shots.push({type:'star',x,y,vx:295*Math.cos(a),vy:295*Math.sin(a),r:5,dmg:5+pages.size,hits:new Set()})
+ p.starTime=2.2-pages.size*.09
+}
+function familiar(){
+ if(!pages.size||mode==='title')return
+ const x=p.x-22*p.dir,y=p.y-44+Math.sin(clock*5)*3,c=lightColors[stage]
+ disk(x,y,12,c+'33')
+ for(const sign of [-1,1]){
+  const dy=Math.sin(clock*19)*4
+  for(let j=0;j<8;j++)rect(x+sign*(4+j),y-1+dy*j/7,2,1+Math.min(j,7-j),c)
+ }
+ stamp(['.d...d.','.addda.','dabbbad','dbababb','dbaaabd','.dbbbd.','..dad..'],{d:'#412754',a:'#e89a43',b:'#fff8d2'},x-7,y-7,2)
+}
 function ridge(x,kind){
  const count=[ [5,6],[6,5],[5,7],[7,6],[6,7] ][stage][kind]
  const step=51+stage*2
@@ -1238,6 +1335,14 @@ function ridge(x,kind){
    for(let k=1;k<=4;k++){
     const width=descending?182:148-stage*3
     blocks.push({x:x+((k%2===1)!==descending?0:340-width),y:shaft.y-step*k,w:width,thin:true,interior:true,shaft})
+   }
+   shaft.spring=kind===1&&!descending
+   if(!kind&&!descending){
+    const y=shaft.y-step*5
+    blocks.push({x,y,w:151,thin:true,interior:true,shaft})
+    Object.assign(shaft,{page:stage*2,pageX:x+52,pageY:y})
+   }else if(kind&&descending){
+    Object.assign(shaft,{page:stage*2+1,pageX:x+43,pageY:shaft.y})
    }
    x+=shaft.w
    i+=3
@@ -1400,9 +1505,24 @@ function drawHalls(){
  for(const s of blocks){
   if(!s.tower||s.x>cam+W||s.x+s.w<cam)continue
   g.save();g.translate(s.x,s.y-floor)
-  nave(s.w,4*s.step+160,'#ff853e')
-  for(const b of blocks)if(b.shaft===s)landing(b.x-s.x,b.y-s.y+floor,b.w,b.x>s.x)
+  towerArt(s)
+  for(const b of blocks)if(b.shaft===s){
+   const x=b.x-s.x,y=b.y-s.y+floor
+   landing(x,y,b.w,x>0)
+   rect(x,y,b.w,2,lightColors[stage])
+   for(let i=6;i<b.w-8;i+=13){
+    if(!stage){
+     const len=6+(i*31)%18
+     for(let j=0;j<len;j++)rect(x+i+Math.sin(j*.28)*2,y+j,2,2,j%5?'#316138':'#8dc549')
+     rect(x+i-1,y-3,3,3,'#ffc3ac')
+    }else if(stage===2){
+     for(let j=0;j<7;j++)rect(x+i-j*.4,y+3+j,j*.8,2,j%3?'#6755bf':'#86d9ff')
+    }else rect(x+i,y+4,2,3,lightColors[stage])
+   }
+  }
   foundation(s.w)
+  if(s.spring&&pages.has(stage*2))drawSpring(s)
+  pageArt(s)
   g.restore()
  }
  for(const d of doors){
@@ -1569,7 +1689,7 @@ function loadStage(){
  boss.boss=true;boss.wait=1.13-stage*.075
  enemies.push(boss)
  p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,lean:0,grace:.09,lock:0,jump:0,
-    hp:100,mp:100,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
+    hp:100,mp:100,starTime:0,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
     shield:0,rest:0,buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
  art=landscape();riseCam=0
 }
@@ -1712,8 +1832,8 @@ function menu(state,title,note,label){
  $('#subtitle').textContent='◆ '+areas[stage]+' ◆'
  $('#note').textContent=note;$('#start').textContent=label
  $('#kit').hidden=true
- $('#hint').textContent='必殺技　通常 5 MP ・ 1秒 15 MP ・ 2.5秒 30 MP'
- $('#revisit').hidden=!['level','win'].includes(state)||gear.has(stage)
+ $('#hint').textContent='星の頁　この章 '+chapterPages()+' / 2　◆　全体 '+pages.size+' / 10'
+ $('#revisit').hidden=!['level','win'].includes(state)||gear.has(stage)&&chapterPages()===2
 }
 function resume(){
  mode='play';$('article').hidden=true;$('#kit').hidden=true
@@ -1721,7 +1841,7 @@ function resume(){
 }
 function showKit(){
  const names=relics.filter((_,i)=>gear.has(i)&&!(i===0&&gear.has(4)))
- $('#gear').textContent=classes[job].name+'　'+(names.join('・')||'冒険者の服')+'　攻+'+power+' 防+'+defense()
+ $('#gear').textContent=classes[job].name+'　'+(names.join('・')||'冒険者の服')+'　攻+'+power+' 防+'+defense()+'　星の頁 '+chapterPages()+'/2'
  for(const [i,stat] of ['hp','mp'].entries()){
   const el=i?$('#useMP'):$('#useHP')
   el.textContent=stat.toUpperCase()+' '+Math.ceil(p[stat])+'　全快 ×'+stock[i]+(doors.some(d=>d.pending&&d.kind===i)?' ＋補充':'')
@@ -1756,7 +1876,7 @@ $('#continue').onclick=resume
 $('#start').onclick=()=>{
  if(mode==='pause')return resume()
  if(mode==='level')stage++
- if(mode==='win'){stage=power=loot=spell=0;gear.clear();stock=[0,0]}
+ if(mode==='win'){stage=power=loot=spell=0;gear.clear();pages.clear();stock=[0,0]}
  if(mode==='title'||mode==='win')return selectHero()
  if(mode==='choose')return
  if(mode==='dead'){loot=stageLoot;stock=[...checkpoint]}
@@ -1789,7 +1909,10 @@ function motion(dt){
   if(p.wall&&!p.on){
    p.dir=-p.wall;p.vx=p.dir*174;p.lock=.16
   }
-  p.vy=-380;p.jump=p.grace=p.dash=p.wall=0;p.on=false
+  const spring=p.on&&!room&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
+  p.vy=spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
+  if(spring)spark(p.x,p.y-10,lightColors[stage])
+  p.jump=p.grace=p.dash=p.wall=0;p.on=false
  }
  if(p.lock<=0)p.vx=p.dash>0?p.dir*335:input*160
  if(p.dash<=0)p.vy=Math.min(445,p.vy+dt*(p.vy<0&&!down('jump')?2040:850))
@@ -2122,13 +2245,14 @@ function update(dt){
  p.shield=Math.max(0,p.shield-dt)
 
  if(!room)mechanisms(dt)
- motion(dt);sword();monsters(dt)
+ motion(dt);sword();explore(dt);monsters(dt)
  if(p.award>0)p.award-=dt
  if(!room)takeBottle(doors.find(d=>d.kind<2&&!d.taken&&Math.abs(d.x-p.x)<=36&&Math.abs(d.y-p.y)<19))
  claimReward()
  if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
  else if(boss.hp<=0){
-  if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
+  if(stage===4&&pages.size===10)menu('win','星の書、完成','灰の王冠に十の星が灯った','もう一度')
+  else if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
   else menu('level','討伐成功',gear.has(stage)?relics[stage]+' を装備中':'大広間に未取得の装備あり','次のステージへ')
  }
 }
@@ -2332,6 +2456,7 @@ function paint(){
   }
 
  }
+ familiar()
  hero()
  rewardLight()
  for(const s of shots){
@@ -2341,6 +2466,10 @@ function paint(){
     rect(s.x+s.r*Math.cos(a),s.y+s.r*Math.sin(a),4,3,k<15?'#fffac4':'#6ceaffb0')
    }
    continue
+  }
+  if(s.type==='star'){
+   for(let i=0;i<7;i++)disk(s.x-i*s.vx*.011,s.y-i*s.vy*.011,4-i*.5,lightColors[stage]+'aa')
+   rect(s.x-6,s.y,13,1,'#fff');rect(s.x,s.y-6,1,13,'#fff');continue
   }
   if(s.type==='arrow'){
    const d=Math.sign(s.vx)
@@ -2409,7 +2538,8 @@ function paint(){
  $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
  text('#descent',nearby()?(room?'戻る':'入る'):'▼')
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
- text('#zone',room?['紅の泉','蒼の泉','守護騎士'][room.kind]+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1]:locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(p.x>=district.start?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
+ const inTower=!room&&blocks.some(s=>s.tower&&p.x>=s.x&&p.x<s.x+s.w)
+ text('#zone',room?['紅の泉','蒼の泉','守護騎士'][room.kind]+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1]:locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(inTower?towerNames[stage]:p.x>=district.start?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
  $('#hp').style.width=Math.max(0,p.hp/(100)*100)+'%'
  $('#mp').style.width=Math.floor(p.mp)+'%'
  $('#dash').classList.toggle('cool',p.cool>0)
