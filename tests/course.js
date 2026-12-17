@@ -50,6 +50,9 @@
        if(foe.id===2&&p.on){keys.add('jump');action('jump')}
       }
      }
+     if(p.on&&d.gaps.some(x=>x-p.x>0&&x-p.x<36)){
+      keys.add('jump');action('jump')
+     }
      for(const b of d.boats){
       if(p.x>=b.x+53&&p.x<b.x+b.w&&b.x<b.origin+b.travel)walk(0)
      }

@@ -957,13 +957,7 @@ function scenery(){
   }
   if(s.ridge&&s.w<170)continue
   const x=s.x+s.w-17,y=s.y
-  rect(x-2,y-25,5,25,'#41253a');rect(x-5,y-25,11,4,'#cd9058')
-  disk(x,y-28,17,'#ffbd381c')
-  for(let j=0;j<13;j++){
-   const u=x+Math.sin(clock*9+j*.36)*j*.28,w=Math.floor((13-j)/3)
-   rect(u-w,y-25-j,2*w+1,1,stage===3?'#4898ff':'#ff692f')
-   if(j<8)rect(u-1,y-25-j,3,1,'#fff7ad')
-  }
+  marker(x,y)
  }
 }
 // Segment widths, elevation above the waterline path, gap after the segment.
@@ -978,7 +972,7 @@ const routes=[
 let district
 function extendPath(x){
  const name=['蛍火の樹冠','双星の封門','水晶の渡し','亡霊の決闘場','崩落の竜橋'][stage]
- const d=district={start:x,name,parts:[],locks:[],boats:[],tiles:[],lights:[]}
+ const d=district={start:x,name,parts:[],events:[],locks:[],boats:[],tiles:[],gaps:[],lights:[]}
  function block(u,w,h=0,props={}){
   const b={x:x+u,w,y:floor-h,...props}
   blocks.push(b);return b
@@ -996,9 +990,11 @@ function extendPath(x){
   block(0,1120)
   for(const u of [283,470,685,853])foe(u,u===470?3:1)
   for(const [u,w,h] of [[66,122,52],[237,130,109],[429,173,138],[675,124,113],[871,130,65]]){
-   block(u,w,h,{thin:true,rail:true})
+   const limb=block(u,w,h,{thin:true,rail:true,base:floor-h})
+   if(u!==66)limb.sway=true
+   if(u!==66&&u!==871)d.events.push({x:x+u+w/2+38,base:floor,age:0,delay:.58,lead:185})
    d.parts.push({x:x+u+w/2,y:floor,index:d.parts.length})
-   d.lights.push({x:x+u+w/2,y:floor-h-22})
+   d.lights.push({x:x+u+w/2,y:floor-h-22,limb})
   }
   d.length=1120
  }else if(stage===1){
@@ -1022,7 +1018,8 @@ function extendPath(x){
    d.boats.push(boat)
   }
   foe(778,3)
-  for(const u of [416,566,1090,1250])d.parts.push({x:x+u,y:floor,index:d.parts.length})
+  for(const u of [466,1168])d.events.push({x:x+u,base:floor,age:0,delay:.76,lead:149})
+  for(const u of [398,505,613,1040,1165,1280])d.parts.push({x:x+u,y:floor,index:d.parts.length})
   d.length=1624
  }else if(stage===3){
   block(0,1210)
@@ -1038,6 +1035,7 @@ function extendPath(x){
   for(let j=0;j<3;j++){
    const u=208+j*542
    for(let i=0;i<6;i++){
+    if(i===[3,2,4][j]){d.gaps.push(x+u+i*62);continue}
     const tile=block(u+i*62,61,0,{thin:true,interior:true,timer:0})
     d.tiles.push(tile)
    }
@@ -1053,6 +1051,12 @@ function trials(dt){
  const d=district
  if(!d.tiles.length&&(p.x<d.start-120||p.x>d.start+d.length+120))return
  for(const light of d.lights){
+  const b=light.limb
+  if(b.sway){
+   const y=b.base+Math.sin(stageTime*2+b.x)*7
+   if(p.on&&p.y===b.y&&p.x>b.x-6&&p.x<b.x+b.w+6)p.y=y
+   b.y=y;light.y=y-22
+  }
   if(light.taken||Math.hypot(light.x-p.x,light.y-p.y+22)>21)continue
   light.taken=true
   const gain=Math.min(10,100-p.mp)
@@ -1080,6 +1084,7 @@ function trials(dt){
     enemies.push(...gate.foes)
     for(const f of gate.foes)spark(f.x,f.y-24,'#bc8dff')
     gate.wave++
+    if(left)d.events.push({x:gate.x-155,base:floor,age:0,delay:.85,lead:188})
    }
   }
   if(gate.open)spark(gate.x,120,'#ffdd72')
@@ -1106,7 +1111,7 @@ function trials(dt){
   }
  }
  for(const b of d.tiles){
-  if(!b.timer&&p.on&&p.y===floor&&p.x>=b.x&&p.x<b.x+b.w)b.timer=2.9
+  if(!b.timer&&p.on&&p.y===floor&&p.x>=b.x&&p.x<b.x+b.w)b.timer=2.78
   if(b.timer)b.timer=Math.max(0,b.timer-dt)
   b.gone=b.timer>0&&b.timer<2.28
  }
@@ -1182,6 +1187,11 @@ function trialArt(){
    disk(x,y,8,door.seals?door.seals[j].lit?'#74ffd7':'#492739':door.wave>j?'#faf0ff':'#392c53')
   }
  }
+ for(const x of d.gaps){
+  if(x<cam-80||x>cam+W)continue
+  for(let i=0;i<10;i++)rect(x+5+i*5,217-(clock*36+i*19)%26,2,3,'#ffbb59')
+  for(let i=-5;i<=5;i++)rect(x-18+i,floor-12+Math.abs(i),2,2,'#ffda73')
+ }
  for(const b of d.tiles){
   if(b.x>cam+W||b.x+65<cam)continue
   if(b.gone){
@@ -1195,16 +1205,87 @@ function trialArt(){
   }
  }
 }
+// Telegraph a hazard at a fixed point before it can hit. Each trigger fires once.
+function ambushes(dt){
+ if(locked)return
+ for(const a of district.events){
+  if(a.done||(!a.age&&(p.x<a.x-a.lead||p.x>a.x+380)))continue
+  a.age+=dt
+  const t=a.age-a.delay
+  if(t<0)continue
+  if(a.roll){
+   a.u=a.x-t*(128+stage*12)
+   const bounce=stage===1?18*Math.abs(Math.sin(t*6)):stage===3?11+10*Math.sin(t*5):0
+   a.v=stairY(a.u-abbey.x)-14-bounce
+   if(a.u<abbey.x||a.u<a.x-245){a.done=true;continue}
+  }else{
+   a.u=a.x
+   a.v=a.base-185+490*t*t
+   if(a.v>=a.base){
+    spark(a.u,a.base-10,lightColors[stage]);a.done=true;continue
+   }
+  }
+  if(Math.abs(p.x-a.u)<16&&Math.abs(p.y-16-a.v)<24){
+   hurt(8+stage*2);a.done=true
+  }
+ }
+}
+function drawAmbushes(){
+ for(const a of district.events){
+  if(!a.age||a.done||a.x<cam-40||a.x>cam+W+245)continue
+  const glow=lightColors[stage]
+  if(a.age<a.delay||a.u==null){
+   const y=a.roll?stairY(a.x-abbey.x):a.base
+   const pulse=Math.sin(clock*20)>0?'#ffeb80':'#ff7242'
+   if(!a.roll)rect(a.x-12,y-192,24,192,'#ffc45935')
+   for(let i=0;i<3;i++)for(let j=-6;j<=6;j++){
+    if(a.roll)rect(a.x-14*i+Math.abs(j),y-18+j,3,2,pulse)
+    else rect(a.x+j,y-45-i*12-Math.abs(j),2,3,pulse)
+   }
+   if(stage===0&&!a.roll)for(let j=0;j<7;j++)rect(a.x+Math.sin(18*clock+j)*15,y-130+j*11,4,3,'#bbfa62')
+   continue
+  }
+  const x=a.u,y=a.v
+  disk(x,y,17,glow+'40')
+  if(stage===2){
+   for(let k=-12;k<=12;k++){
+    const w=10-Math.abs(k)*.64
+    rect(x-w,y+k,w*2,1,'#292e5a')
+    rect(x-w+1,y+k,w*.8,1,'#549dd2')
+    rect(x-w,y+k,1,1,'#c4ffff')
+   }
+   continue
+  }
+  if(stage===3){
+   for(let i=10;i>=0;i--)disk(x+i*2,y+Math.sin(i*.5+clock*8)*4,11-i,'#b495ff83')
+   stamp(['..aaaa..','.aaaaaa.','aaaaaaaa','abbabbba','abbabbba','aaaaaaaa','.ababab.'],{a:'#f2e9ff',b:'#251838'},x-8,y-7,2)
+   continue
+  }
+  if(stage===4){
+   for(let i=14;i>=0;i--)disk(x+2*i,y+Math.sin(i*.6+clock*12)*4,12-i*.7,i>6?'#ff481299':'#ff8827')
+   disk(x,y,7,'#fff0a6')
+   continue
+  }
+  for(let j=0;j<9;j++){
+   const angle=j*6.28/9-clock*7
+   disk(x+Math.cos(angle)*10,y+Math.sin(angle)*10,3,glow)
+  }
+  disk(x,y,11,strata[stage][3]);disk(x,y,9,strata[stage][1])
+  if(stage===1){disk(x,y,6,'#4c2736');disk(x,y,3,'#ffdf6e')}
+  disk(x-3,y-4,4,glow);rect(x-4,y-6,3,2,'#fff')
+ }
+}
 function districtUpdate(dt){
+ ambushes(dt)
  trials(dt)
  for(const part of district.parts){
   if(Math.abs(part.x-p.x)>300||locked)continue
-  const phase=stageTime*2.1+part.index
+  const phase=stageTime*2.65+part.index
   if(stage===2){
    part.drop=(stageTime+part.index*.57)%2.5
    if(part.drop>=1.4&&part.drop<2.1&&Math.abs(p.x-part.x)<15&&Math.abs(p.y-20-(part.drop-1.4)*300)<22)hurt(9)
   }else if(stage===1||stage===3){
-   const a=Math.sin(phase)*(stage===1?.64:.87)
+   const a=Math.sin(phase)*(stage===1?.82:1.05)
    part.dx=Math.sin(a)*94;part.dy=Math.cos(a)*94-112
    if(Math.hypot(p.x-part.x-part.dx,p.y-16-part.y-part.dy)<20)hurt(9+stage*2)
   }else if(stage===4){
@@ -1214,6 +1295,7 @@ function districtUpdate(dt){
  }
 }
 function drawDistrict(){
+ drawAmbushes()
  if(cam+W<district.start-20||cam>district.start+district.length)return
  trialArt()
  for(const {x,y,index,dx,dy,hot,drop} of district.parts){
@@ -1383,6 +1465,54 @@ function drawBoughs(){
   }
  }
 }
+const wilds=new Image()
+wilds.src='wilds.webp'
+// One panorama per chapter. Reserve separate landmarks for the three chambers.
+function vistaPanel(width,height,start=0,span=1){
+ if(!wilds.naturalWidth)return false
+ const row=wilds.naturalHeight/5,w=wilds.naturalWidth
+ g.drawImage(wilds,start*w,stage*row+5,span*w,row-10,0,floor-height,width,height)
+ rect(0,floor-height,width,height,'#100c202e')
+ return true
+}
+const strata=[
+ ['#a3e678','#417138','#563622','#281b20'],
+ ['#fff0bf','#c48b58','#895153','#412843'],
+ ['#8ef5ff','#3679a5','#303967','#151533'],
+ ['#c0aeec','#755a91','#3b314d','#1a1429'],
+ ['#ffbc55','#b94127','#4d2126','#200f1d']
+]
+function lip(x,y,w){
+ const [rim,edge,face,shadow]=strata[stage]
+ rect(x,y,w,14,shadow);rect(x,y,w,4,edge);rect(x,y,w,1,rim)
+ for(let i=0;i<w-4;i+=5){
+  const length=3+Math.abs(Math.floor(Math.sin(x+i)*7))
+  if(stage===0){
+   rect(x+i,y+3,5,9,face);rect(x+i,y,3,length,edge)
+   if(i%15===0)rect(x+i,y+1,2,length+7,'#608d42')
+  }else if(stage===2||stage===4){
+   rect(x+i,y+3,4,length,face)
+   rect(x+i,y+2,1,length,edge)
+  }else rect(x+i,y+5,4,6,face)
+ }
+}
+function marker(x,y){
+ const c=lightColors[stage]
+ disk(x,y-14,12,c+'2c')
+ if(stage===0){
+  rect(x-2,y-11,4,11,'#dfce97')
+  disk(x,y-12,5,'#3ca48b',1.6);rect(x-6,y-14,12,2,c)
+  for(let j=0;j<3;j++)disk(x+Math.sin(clock+j*7)*10,y-20-j*5,1,'#fff897')
+ }else if(stage===2){
+  for(let j=-1;j<=1;j++)for(let k=0;k<17;k++){
+   const u=x+6*j+j*k*.18,v=y-k*(j?1:1.6)
+   rect(u-3,v,6-k*.25,2,j?'#785bbb':'#388ac4');rect(u-3,v,1,2,c)
+  }
+ }else{
+  rect(x-3,y-22,6,22,strata[stage][2])
+  disk(x,y-24,5,c);disk(x,y-25,3,'#fffbd3')
+ }
+}
 const sanctuary=new Image()
 sanctuary.src='abbey.webp'
 let abbey
@@ -1405,13 +1535,13 @@ function drawAbbey(){
  if(cam+W<x||cam>x+960)return
  g.save();g.translate(x,0)
  rect(0,-320,960,590,'#0d0915')
- if(sanctuary.complete&&sanctuary.naturalWidth)g.drawImage(sanctuary,0,-124,960,320)
+ vistaPanel(960,309,.16,.68)
  rect(0,-124,960,320,['#0c302329','#de772211','#15398833','#32136140','#a4191433'][stage])
  for(let j=0;j<110;j++){
   const u=(j*83+Math.sin(clock+j)*5+960)%960
   rect(u,193-(clock*10+j*17)%233,1,1,'#ffd886bc')
  }
- for(const u of [0,318,642,960]){
+ if(stage===3)for(const u of [0,318,642,960]){
   for(let i=-34;i<=34;i++){
    const h=49-Math.abs(i)*1.4
    if(u+i>=0&&u+i<960)rect(u+i,-200,1,211+h,'#0e0a16')
@@ -1428,8 +1558,8 @@ function drawAbbey(){
  for(let j=0;j<960;j+=8){
   const y=stairY(j+4)
   rect(j,y,8,260-y,'#100b17')
-  rect(j,y,8,3,'#a17056');rect(j,y,8,1,'#edb770')
-  rect(j,y+4,7,6,'#47303b')
+  lip(j,y,8)
+  rect(j,y+4,7,6,strata[stage][2])
   rect(j,y+11,7,5,'#2b1f2c')
  }
  g.restore()
@@ -1443,7 +1573,10 @@ const lightColors=['#a6ffbf','#ffdf87','#79efff','#ddaaff','#ff894b']
 const chapterPages=()=>Number(pages.has(stage*2))+Number(pages.has(stage*2+1))
 function towerArt(s){
  const h=4*s.step+183,top=floor-h,w=s.w,color=lightColors[stage]
- if(!skyBook.naturalWidth||stage===3)nave(w,h,color)
+ if((s.descending||s.spring)&&wilds.naturalWidth){
+  rect(0,top-110,w,h+110,'#0c0a19')
+  vistaPanel(w,h,s.spring?.79:s.page==null?.19:.62,.19)
+ }else if(!skyBook.naturalWidth||stage===3)nave(w,h,color)
  else{
   const tile=stage===4?3:stage,half=skyBook.naturalWidth/2
   rect(0,top-110,w,h+110,'#0c0a19')
@@ -1646,10 +1779,11 @@ function arch(x,y,color){
  disk(x,y-51,4,color);disk(x,y-52,2,'#fff9df')
 }
 // Shared cross-section, in local coordinates, both before entry and during combat.
-function nave(w,height,hue){
+function nave(w,height,hue,kind=-1){
  const top=floor-height
  rect(0,top-75,w,height+75,'#0b0912')
- if(sanctuary.naturalWidth)g.drawImage(sanctuary,690,0,792,724,0,top,w,height)
+ if(kind>=0)vistaPanel(w,height,[0,.76,.38][kind],.24)
+ else if(sanctuary.naturalWidth)g.drawImage(sanctuary,690,0,792,724,0,top,w,height)
  rect(0,top,w,height,'#27112454')
  const glow=g.createRadialGradient(w/2,118,3,w/2,118,146)
  glow.addColorStop(0,hue+'63');glow.addColorStop(1,hue+'00')
@@ -1659,6 +1793,13 @@ function nave(w,height,hue){
   const shade=g.createLinearGradient(-65,0,28,0)
   shade.addColorStop(0,'#0c081200');shade.addColorStop(.67,'#0c0812f0');shade.addColorStop(1,'#0c081200')
   rect(-65,top-75,93,height+180,shade)
+  if(stage!==3){
+   for(let i=0;i<17;i++){
+    const u=5+i*12,len=12+Math.abs(Math.sin(i*8))*42
+    rect(u,top,3,len,strata[stage][2]);rect(u,top+len,2,3,lightColors[stage])
+   }
+   g.restore();continue
+  }
   for(let j=0;j<height-77;j+=12){
    const span=17+Math.round(72*Math.pow(Math.max(0,1-j/105),1.6))
    rect(0,top+j,span,12,'#130e19')
@@ -1679,7 +1820,7 @@ function foundation(w){
  rect(0,floor,w,160,'#100c15')
  for(let row=0;row<6;row++){
   for(let x=-(row%2)*12;x<w;x+=24){
-   rect(Math.max(x,0),floor+10+row*11,Math.min(w,x+23)-Math.max(x,0),10,['#422833','#352330','#271d28','#211925','#1b1420','#16101b'][row])
+   rect(Math.max(x,0),floor+10+row*11,Math.min(w,x+23)-Math.max(x,0),10,row<2?strata[stage][2]:strata[stage][3])
   }
  }
  masonry(0,floor,w)
@@ -1688,7 +1829,7 @@ function landing(x,y,w,right){
  masonry(x,y,w)
  for(let j=0;j<27;j++){
   const len=40-j
-  rect(right?x+w-len:x,y+11+j,len,1,j%9?'#291b27':'#56313a')
+  rect(right?x+w-len:x,y+11+j,len,1,j%9?strata[stage][3]:strata[stage][2])
  }
 }
 function balconies(x,y,vault){
@@ -1699,7 +1840,7 @@ function balconies(x,y,vault){
 }
 function hall(d=room){
  const hue=['#ff9067','#80dbfa','#ffb758'][d.kind]
- nave(W,338,hue)
+ nave(W,338,hue,d.kind)
  foundation(W)
  const vault=d.kind===2
  for(const b of balconies(180,floor,vault))landing(b.x,b.y,b.w,b.x>0)
@@ -1797,14 +1938,7 @@ function addKeep(x){
  enemies.push(enemy(x+688,keepY(688),stage>1?3:1,30+stage*5,29))
  return x+864
 }
-function masonry(x,y,w){
- rect(x,y,w,10,'#170f19');rect(x,y,w,2,'#eba962')
- for(let k=0;k<w-4;k+=9){
-  rect(x+k,y+3,8,4,'#674040')
-  rect(x+k+2,y+8,5,3,'#452634')
-  rect(x+k+3,y+11,3,2,'#2a1a25')
- }
-}
+function masonry(x,y,w){lip(x,y,w)}
 // Recess the joins inside torchlit stone arches.
 function portals(){
  for(const x of [abbey.x,keep.x,gate]){
@@ -1812,6 +1946,14 @@ function portals(){
   const shade=g.createLinearGradient(x-120,0,x+120,0)
   for(const [t,c] of [[0,'00'],[.38,'ba'],[.46,'ff'],[.54,'ff'],[.62,'ba'],[1,'00']])shade.addColorStop(t,'#100c1a'+c)
   rect(x-120,-350,240,546,shade)
+  if(stage!==3){
+   for(let j=0;j<70;j++){
+    const u=x+Math.sin(j*.11)*5,w=11+Math.abs(Math.sin(j*.24))*6
+    rect(u-w,192-4*j,2*w,5,strata[stage][3])
+    rect(u-w,192-4*j,4,5,strata[stage][2])
+   }
+   marker(x,149);continue
+  }
   for(let j=0;j<26;j++){
    const w=14+Math.floor(69*Math.pow(j/25,3))
    rect(x-w,183-j*10,w*2,10,'#19101c')
@@ -1830,21 +1972,18 @@ function drawKeep(){
  if(cam+W<x||cam>x+864)return
  g.save();g.translate(x,0)
  rect(0,-360,864,620,'#090710')
- if(keepArt.complete&&keepArt.naturalWidth)g.drawImage(keepArt,0,-92,864,288)
- else arch(432,floor,'#ffcf74')
+ if(!vistaPanel(864,288)&&keepArt.naturalWidth)g.drawImage(keepArt,0,-92,864,288)
  // Mass of the cutaway ceiling, with a tall opening over the nave.
  for(let j=0;j<864;j+=8){
   const edge=Math.min(j+4,860-j)
   const y=keepY(j+4)
   const ceiling=8-Math.max(0,edge-190)*1.65
-  if(ceiling>-100){
+  if(stage===3&&ceiling>-100){
    rect(j,-100,8,100+ceiling,'#090710')
    rect(j,ceiling,8,4,'#2d1d25')
   }
   rect(j,y,8,254-y,'#0c0911')
-  rect(j,y,8,1,'#ffcf86')
-  rect(j,y+1,8,2,'#9c6750')
-  for(let k=0;k<3;k++)rect(j,y+4+6*k,7,5,['#4f3232','#32212a','#1c151e'][k])
+  lip(j,y,8)
  }
  g.restore()
 }
@@ -1887,6 +2026,9 @@ function loadStage(){
  if(stage!==0&&stage!==2)x=extendPath(x)
  x=ridge(x,1)
  x=addAbbey(x)
+ for(const u of [286,610,898])district.events.push({
+  x:abbey.x+u,roll:true,age:0,delay:.49,lead:182
+ })
  x=addKeep(x)
  for(const d of doors)blocks.push(...balconies(d.x,d.y,d.kind===2))
  gate=x;end=x+W
