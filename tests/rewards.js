@@ -4,6 +4,20 @@
  const check=(ok,reason)=>{
   if(!ok)throw Error(classes[job].name+' stage '+stage+' '+reason)
  }
+ const unlock=d=>{
+  enemies.forEach(o=>o.hp=0)
+  if(!d.lit)return
+  for(let i=0;i<d.lit.length;i++){
+   const [x,y]=springPoint(d,i)
+   Object.assign(p,{x:stage===2?x-20:x,y:stage===1?y:y+18,on:true,vy:0,dir:1,cool:0,cut:0})
+   if(stage===2)action('attack')
+   if(stage===4)action('dash')
+   update(.005)
+   for(let t=0;stage===2&&!d.lit[i]&&t<60;t++)update(1/120)
+   check(d.lit[i],'missed node '+i)
+  }
+  Object.assign(p,{x:180,y:floor,on:true,vy:0,dash:0})
+ }
  for(let n=0;n<3;n++){
   choose(n)
   gear.clear()
@@ -34,7 +48,7 @@
     check(room===d,'entry')
     update(.005)
     check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===1),'locked reward')
-    enemies.forEach(o=>o.hp=0)
+    unlock(d)
     update(.005)
     update(.005)
     check(d.used,'unclaimed reward')
@@ -54,7 +68,7 @@
   const k=d.kind,stat=k?'mp':'hp'
   p.x=d.x;p.y=d.y;p.on=true
   action('descent')
-  enemies.forEach(o=>o.hp=0)
+  unlock(d)
   update(.005)
   check(d.used&&d.pending&&stock[k]===3,'lost full reward')
   action('descent')
