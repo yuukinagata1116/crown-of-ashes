@@ -12,18 +12,20 @@
    if(p.hp<42&&stock[0]){pause();$("#useHP").click();resume();keys.add("attack");heals++}
    if(room&&room.kind===0){
     if(enemies[0].hp>0){walk(Math.sign(enemies[0].x-p.x));if(i%80===0){action("magic");release("magic")}}
-    else if(!room.used&&p.y===196&&p.x>50)walk(-1)
-    else if(room.used){if(p.x<40){action("descent");keys.add("attack")}else walk(-1)}
-    else if(p.x<150){walk(1);if(p.x>43&&p.on){keys.add("jump");action("jump")}}
-    else if(p.x<275){walk(1);if(p.on){keys.add("jump");action("jump")}}
-    else {walk(0);if(p.on&&p.y>93){keys.add("jump");action("jump")}}
+    else if(room.used){
+     if(nearby()){action("descent");keys.add("attack")}
+     else walk(Math.sign(180-p.x))
+    }else{
+     walk(Math.sign((p.y<=144?270:120)-p.x))
+     if(p.on){keys.add("jump");action("jump")}
+    }
    }else if(!room&&nearby()?.kind===0){action("descent");keys.add("attack")}
    else if(room){
     const foe=enemies.find(o=>o.hp>0)
     if(foe){walk(job&&Math.abs(foe.x-p.x)<160?0:Math.sign(foe.x-p.x));if(i%100===0&&p.mp>=5){action("magic");release("magic")}}
     else if(!gear.has(stage))walk(1)
-    else if(p.x<40){action('descent');keys.add('attack')}
-    else walk(-1)
+    else if(nearby()){action('descent');keys.add('attack')}
+    else walk(Math.sign(180-p.x))
    }else if(nearby()?.kind===2&&!gear.has(stage)){
     action('descent');keys.add('attack')
    }else if(locked){
@@ -33,7 +35,20 @@
     walk(1)
     if(p.x<abbey.x){
      const s=blocks.find(s=>!s.thin&&p.x>=s.x&&p.x<s.x+s.w)
-     if(p.on&&s&&(!s.ridge||blocks[blocks.indexOf(s)+1].y<s.y)&&s.x+s.w-p.x<9&&s.x+s.w<gate){keys.add('jump');action('jump')}
+     if(s?.descending){
+      if(p.on&&p.y<s.y)action("descent")
+     }else if(s?.tower){
+      const u=p.x-s.x
+      const level=Math.round((s.y-p.y)/s.step)
+      if(p.on&&level<4){
+       const target=level===0?120:level%2?123:217
+       walk(Math.sign(target-u))
+       if(Math.abs(u-target)<3){
+        keys.add('jump');action('jump')
+        walk(!level?0:level%2?1:-1)
+       }
+      }else if(!p.on)walk(Math.abs(u-120)<3&&p.vx===0?0:p.dir)
+     }else if(p.on&&s&&(!s.ridge||blocks[blocks.indexOf(s)+1].y<s.y)&&s.x+s.w-p.x<9&&s.x+s.w<gate){keys.add('jump');action('jump')}
     }
    }
    update(1/120)

@@ -840,17 +840,17 @@ function landscape(){
    for(let x=0;x<720;x+=24)stone(x,174,24,18)
   }
  })
- const cliff=layer(256,510,()=>{
-  rect(0,0,256,510,ink)
-  for(let y=0;y<510;y+=12)for(let x=-y%24;x<256;x+=24){
+ const cliff=layer(400,510,()=>{
+  rect(0,0,400,510,ink)
+  for(let y=0;y<510;y+=12)for(let x=-y%24;x<400;x+=24){
    stone(x,y,24,12)
    if(forest||cave)rock(x+12,y+10,9+rand(4))
   }
   const depth=g.createLinearGradient(0,0,0,110)
   depth.addColorStop(0,'#100a2533');depth.addColorStop(1,'#09071af4')
-  rect(0,0,256,510,depth)
-  rect(0,0,256,3,rim);rect(0,0,256,1,glow)
-  for(let x=0;x<256;x+=3)rect(x,1,2,rand(10),forest||ruin?'#508345':rim)
+  rect(0,0,400,510,depth)
+  rect(0,0,400,3,rim);rect(0,0,400,1,glow)
+  for(let x=0;x<400;x+=3)rect(x,1,2,rand(10),forest||ruin?'#508345':rim)
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
@@ -924,7 +924,7 @@ function backdrop(){
   g.globalAlpha=.46
   belt(art.grove,.49);g.restore()
  }else{belt(art.sky,.14);belt(art.middle,.49)}
- if(mode==='title'||room)rect(0,240-H,W,H,'#100e2670')
+ if(mode==='title')rect(0,240-H,W,H,'#100e2670')
  g.save();g.translate(0,riseCam)
  const water=stage===4
  rect(0,217,W,24,water?'#951b29':'#122646')
@@ -950,6 +950,7 @@ function scenery(){
  g.drawImage(art.land,0,0)
  for(const s of blocks){
   if(s.interior||s.x>cam+W||s.x+s.w<cam||s.thin)continue
+  if(s.tower){rect(s.x,s.y,s.w,250-s.y,'#100c15');continue}
   if(s.ridge)g.drawImage(art.cliff,0,0,s.w,250-s.y,s.x,s.y,s.w,250-s.y)
   if(stage<2)for(let x=s.x+6;x<s.x+s.w-7;x+=17){
    for(let j=0;j<6;j++)rect(x+Math.sin(clock*3+x)*j*.63,s.y-j,2,1,j===5?'#f2b981':'#7cba53')
@@ -1229,11 +1230,24 @@ function ridge(x,kind){
  const step=51+stage*2
  for(let i=0;i<=count*2;i++){
   const level=Math.min(i,count*2-i)
-  const w=i===count?245:144+(i*13+stage*23+kind*11)%39
+  if(i===1||i===count+1){
+   // Reverse the galleries after the summit so the top landing meets the approach.
+   const descending=i>count
+   const shaft={x,y:floor-step*(descending?count-4:1),w:340,step,ridge:true,tower:true,descending}
+   blocks.push(shaft)
+   for(let k=1;k<=4;k++){
+    const width=descending?182:148-stage*3
+    blocks.push({x:x+((k%2===1)!==descending?0:340-width),y:shaft.y-step*k,w:width,thin:true,interior:true,shaft})
+   }
+   x+=shaft.w
+   i+=3
+   continue
+  }
+  const w=i===count?396:144+(i*13+stage*23+kind*11)%39
   const y=floor-step*level
   blocks.push({x,y,w,ridge:true})
-  if(i===count)doors.push({x:x+85,y,kind})
-  else if(i===2||i===count+2)enemies.push(enemy(x+w*.62,y,1+(stage+i+kind)%4,26+stage*4,35))
+  if(i===count)doors.push({x:x+198,y,kind})
+  else if(i===count+5)enemies.push(enemy(x+w*.62,y,1+(stage+i+kind)%4,26+stage*4,35))
   x+=w
  }
  return x
@@ -1246,7 +1260,7 @@ canvas.addEventListener('pointerdown',e=>{
  const y=(e.clientY-b.top)*H/b.height+240-H-Math.round(riseCam)
  const d=room||doors.find(d=>Math.abs(x-d.x)<(d.kind===2?50:32)&&y>=d.y-(d.kind===2?130:67)&&y<=d.y+8)
  if(!d)return
- const dx=room?25:d.x,dy=room?floor:d.y
+ const dx=room?180:d.x,dy=room?floor:d.y
  if(!room&&d.kind===2){
   if(d.used)return notice('取得済み')
   if(Math.abs(p.x-d.x)<=104)return doorway(d)
@@ -1257,7 +1271,7 @@ canvas.addEventListener('pointerdown',e=>{
  if(Math.abs(p.x-dx)>50||Math.abs(p.y-dy)>29){notice('扉のそばへ');return}
  e.preventDefault();doorway(d)
 })
-const nearby=()=>p.on&&(room?(p.x<48?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=(d.kind===2?68:32)&&Math.abs(p.y-d.y)<3))
+const nearby=()=>p.on&&(room?(Math.abs(p.x-180)<=70&&p.y===floor?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=(d.kind===2?68:32)&&Math.abs(p.y-d.y)<3))
 function doorway(d){
  cancelAll();shots=[];fx=[];p.award=p.cut=p.dash=p.vx=p.vy=p.lock=p.noticeTime=0;p.on=true;p.inv=.7
  if(room){
@@ -1267,13 +1281,12 @@ function doorway(d){
  }
  takeBottle(d)
  outside={blocks,enemies,items,cam,riseCam}
- room=d;cam=riseCam=0;p.x=42;p.y=floor;p.dir=1
+ room=d;cam=0;riseCam+=d.y-floor;p.x+=180-d.x;p.y=floor;p.dir=1
  blocks=[{x:0,y:floor,w:W}]
  const vault=d.kind===2
- if(vault)blocks.push({x:0,y:125,w:81,thin:true},{x:279,y:125,w:81,thin:true})
- else blocks.push({x:105,y:144,w:78,thin:true},{x:230,y:91,w:100,thin:true})
+ blocks.push(...balconies(180,floor,vault))
  if(!d.foes){
-  const guard=enemy(226,floor,vault?4:1,vault?98+stage*24:38+stage*6,110)
+  const guard=enemy(276,floor,vault?4:1,vault?98+stage*24:38+stage*6,110)
   guard.guardian=vault
   d.foes=vault?[guard]:[guard,enemy(280,91,2,24+stage*4,29)]
  }
@@ -1317,86 +1330,98 @@ function arch(x,y,color){
  for(let k=0;k<3;k++)rect(x-19+k*2,y-2-k*2,38-k*4,2,k===1?color:'#76434a')
  disk(x,y-51,4,color);disk(x,y-52,2,'#fff9df')
 }
-function hall(){
- if(room.kind===2&&sanctuary.complete&&sanctuary.naturalWidth){
-  rect(0,-240,W,500,'#0d0913')
-  g.drawImage(sanctuary,690,0,792,724,0,-133,W,329)
-  rect(0,-133,W,329,'#2d111a64')
-  for(const s of blocks)masonry(s.x,s.y,s.w)
-  for(const u of [0,283]){
-   rect(u,-155,77,166,'#100d18')
-   for(let j=0;j<22;j++)rect(u+j,11+j,77-j*2,1,'#100d18')
+// Shared cross-section, in local coordinates, both before entry and during combat.
+function nave(w,height,hue){
+ const top=floor-height
+ rect(0,top-75,w,height+75,'#0b0912')
+ if(sanctuary.naturalWidth)g.drawImage(sanctuary,690,0,792,724,0,top,w,height)
+ rect(0,top,w,height,'#27112454')
+ const glow=g.createRadialGradient(w/2,118,3,w/2,118,146)
+ glow.addColorStop(0,hue+'63');glow.addColorStop(1,hue+'00')
+ rect(0,top,w,height,glow)
+ for(const side of [0,1]){
+  g.save();if(side){g.translate(w,0);g.scale(-1,1)}
+  const shade=g.createLinearGradient(-65,0,28,0)
+  shade.addColorStop(0,'#0c081200');shade.addColorStop(.67,'#0c0812f0');shade.addColorStop(1,'#0c081200')
+  rect(-65,top-75,93,height+180,shade)
+  for(let j=0;j<height-77;j+=12){
+   const span=17+Math.round(72*Math.pow(Math.max(0,1-j/105),1.6))
+   rect(0,top+j,span,12,'#130e19')
+   rect(1,top+j,span-2,10,'#32202c')
+   rect(span-3,top+j,2,10,'#7f5143')
   }
-  for(let j=0;j<42;j++)rect((j*37+clock*8)%360,196-(j*29+clock*17)%230,1,2,'#ffdfa9')
-  arch(25,floor,'#a3f8d4')
-  return
+  const x=44
+  rect(x,top,1,107,'#181018')
+  for(let j=0;j<9;j++)rect(x-1,top+j*12,3,6,'#493031')
+  disk(x,top+106,21,hue+'29')
+  rect(x-6,top+96,13,21,'#201323')
+  rect(x-4,top+99,9,14,hue);rect(x,top+98,1,16,'#57312a')
+  g.restore()
  }
-
- const hue=['#f36f92','#63dafa','#ffcf74'][room.kind]
- // Luminous lancet windows and tracery behind the vault.
- for(let x=60;x<W;x+=80){
-  for(let j=-7;j<8;j++){
-   const h=124-Math.abs(j)*6
-   rect(x+j*4,146-h,4,h,'#130f29')
-   rect(x+j*4,148-h,4,2,'#b08760')
-   rect(x+j*4,151-h,3,h-8,j%3?'#58347a':'#2e446f')
-   for(let k=0;k<4;k++){
-    const y=135-k*28-Math.abs(j)*3
-    rect(x+j*4,y,4,3,hue+'9f')
-    rect(x+j*4,y+3,4,6,hue+'44')
-   }
+ for(let j=0;j<40;j++)rect(14+(j*37+clock*7)%(w-28),196-(j*29+clock*17)%height,1,2,'#ffdfa9')
+}
+function foundation(w){
+ rect(0,floor,w,160,'#100c15')
+ for(let row=0;row<6;row++){
+  for(let x=-(row%2)*12;x<w;x+=24){
+   rect(Math.max(x,0),floor+10+row*11,Math.min(w,x+23)-Math.max(x,0),10,['#422833','#352330','#271d28','#211925','#1b1420','#16101b'][row])
   }
-  disk(x,83,21,'#1d1734');disk(x,83,19,'#cb975d');disk(x,83,18,'#271f44')
-  for(let j=0;j<8;j++){
-   const a=j*Math.PI/4
-   disk(x+Math.cos(a)*12,83+Math.sin(a)*12,4,hue)
-   disk(x+Math.cos(a)*12,83+Math.sin(a)*12,3,'#aa567d')
-  }
-  disk(x,83,6,hue);disk(x,83,3,'#fff6d7')
-  for(let k=0;k<3;k++)rect(x-32-k*2,146+k*4,64+k*4,3,'#967361')
  }
-
- rect(0,196-H,W,H+44,'#150f23a6')
- for(let k=0;k<5;k++){
-  const x=k*80+20
-  rect(x-6,-210,12,406,'#20182e')
-  rect(x-5,-210,2,406,'#907064')
-  for(let y=-180;y<193;y+=33)rect(x-8,y,16,3,'#b28762')
-  for(let j=0;j<66;j++){
-   const w=Math.min(14,66-j)
-   rect(x-w,20+j,2*w,1,j%17===0?'#dfa95f':'#642449')
-  }
-  disk(x,47,6,hue);disk(x,47,4,'#452042')
-  for(const side of [-1,1]){
-   rect(x+side*6,21,1,57,'#dda858')
-   for(let j=0;j<6;j++)rect(x+side*(6+j),86-j*2,1,3,'#ffe299')
-  }
-  rect(x-8,121,16,4,'#92684a')
-  disk(x,115,13,hue+'33')
-  disk(x,115+Math.sin(clock*8+k),5,hue,.62);disk(x,117,2,'#fff9cc')
+ masonry(0,floor,w)
+}
+function landing(x,y,w,right){
+ masonry(x,y,w)
+ for(let j=0;j<27;j++){
+  const len=40-j
+  rect(right?x+w-len:x,y+11+j,len,1,j%9?'#291b27':'#56313a')
  }
- for(let j=0;j<38;j++){
-  const a=j*Math.PI/19+clock*.14
-  rect(180+Math.cos(a)*58,104+Math.sin(a)*58,2,2,hue)
+}
+function balconies(x,y,vault){
+ return [
+  {x:x-180,y:y-(vault?71:52),w:vault?81:146,thin:true,interior:true},
+  {x:x+(vault?99:36),y:y-(vault?71:105),w:vault?81:144,thin:true,interior:true}
+ ]
+}
+function hall(d=room){
+ const hue=['#ff9067','#80dbfa','#ffb758'][d.kind]
+ nave(W,338,hue)
+ foundation(W)
+ const vault=d.kind===2
+ for(const b of balconies(180,floor,vault))landing(b.x,b.y,b.w,b.x>0)
+ arch(180,floor,d.used?'#89c9aa':hue)
+ if(!d.used){
+  const y=vault?floor:91,x=vault?311:285
+  disk(x,y-21,19,hue+'44')
+  stamp(['..aaa..','.ab.ba.','.a...a.','abbbbba','abacaba','abbabba','aaaaaaa'],{a:'#402035',b:hue,c:'#fffaab'},x-10,y-32,3)
+  if(vault){g.save();g.translate(180,151);g.scale(.8,.8);insignia(0,0);g.restore()}
  }
+}
+function drawHalls(){
  for(const s of blocks){
-  rect(s.x,s.y,s.w,s.thin?10:48,'#211932')
-  rect(s.x,s.y,s.w,3,hue);rect(s.x,s.y+4,s.w,1,'#af7751')
-  for(let k=3;k<s.w-6;k+=10)rect(s.x+k,s.y+7,4,2,'#95645f')
+  if(!s.tower||s.x>cam+W||s.x+s.w<cam)continue
+  g.save();g.translate(s.x,s.y-floor)
+  nave(s.w,4*s.step+160,'#ff853e')
+  for(const b of blocks)if(b.shaft===s)landing(b.x-s.x,b.y-s.y+floor,b.w,b.x>s.x)
+  foundation(s.w)
+  g.restore()
  }
- arch(25,floor,'#a3f8d4')
- const i=items[0]
- if(!i.used){
-  disk(i.x,i.y-21,22,hue+'33')
-  if(sealed()){
-   stamp(['..aaa..','.ab.ba.','.a...a.','abbbbba','abacaba','abbabba','aaaaaaa'],{a:'#402035',b:hue,c:'#fffaab'},i.x-10,i.y-32,3)
+ for(const d of doors){
+  if(Math.abs(cam+180-d.x)>W)continue
+  g.save();g.translate(d.x-180,d.y-floor)
+  hall(d)
+  if(d.used)stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#a6ffdb'},173,163,2)
+  else if(d.kind!==2&&!d.taken){
+   const y=166+Math.sin(clock*4)*2
+   disk(180,y+7,12,d.kind?'#33ceff77':'#ff667777')
+   stamp(['..ggg..','..eee..','..ehe..','.ehhhe.','eeohhhe','eohhhhe','.eeeee.'],{g:'#ffcb71',e:'#fff8e5',o:'#caffff',h:d.kind?'#298eff':'#ff245a'},173,y,2)
   }
+  g.restore()
  }
 }
 function garden(){
  const hue=['#9affaa','#ffca72','#75edff','#ddabff','#ff855a'][stage]
  for(const s of blocks){
-  if(s.interior||s.x>cam+W||s.x+s.w<cam)continue
+  if(s.tower||s.interior||s.x>cam+W||s.x+s.w<cam)continue
   for(let j=10;j<s.w-7;j+=27){
    const x=s.x+j,y=s.y,seed=Math.floor(x*17)%13
    if(stage===0||stage===1){
@@ -1420,21 +1445,7 @@ function garden(){
   const y=220-riseCam-(j*73+clock*14)%H
   disk(x,y,3,hue+'24');rect(x,y,1,1,hue)
  }
- for(const d of doors){
-  if(d.kind===2||d.x<cam-32||d.x>cam+W+32)continue
-  arch(d.x,d.y,d.used?'#766379':['#ff7296','#69dfff'][d.kind])
-  if(d.used){
-   stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#8effcd'},d.x-7,d.y-27,2)
-  }else{
-   if(!d.taken){
-    const yy=d.y-28+Math.sin(clock*4)*2
-    disk(d.x,yy+7,12,d.kind?'#33ceff77':'#ff667777')
-    stamp(['..ggg..','..eee..','..ehe..','.ehhhe.','eeohhhe','eohhhhe','.eeeee.'],{g:'#ffcb71',e:'#fff8e5',o:'#caffff',h:d.kind?'#298eff':'#ff245a'},d.x-7,yy,2)
-   }else{
-    stamp(['..e..','.eee.','eeeee','..e..','..e..'],{e:'#ffde89'},d.x-5,d.y-27,2)
-   }
-  }
- }
+
 }
 let stock=[0,0],checkpoint,spell=0,riseCam=0
 function defense(){return 2*gear.has(1)+4*gear.has(2)+3*gear.has(3)}
@@ -1444,7 +1455,7 @@ let keep
 // Raised side corridors descend to the door.
 function keepY(u){
  const edge=Math.min(u,864-u)
- return floor-4*Math.floor(Math.max(0,Math.min(edge-24,330-edge,112))/8)
+ return floor-4*Math.floor(Math.max(0,Math.min(edge-24,240-edge,92))/8)
 }
 function addKeep(x){
  keep={x,y:floor,w:864,interior:true,surface:keepY}
@@ -1505,25 +1516,6 @@ function drawKeep(){
   rect(j,y+1,8,2,'#9c6750')
   for(let k=0;k<3;k++)rect(j,y+4+6*k,7,5,['#4f3232','#32212a','#1c151e'][k])
  }
- for(const u of [370,494]){
-  disk(u,157,19+Math.round(Math.sin(clock*5+u)*2),'#ffac2919')
-  for(let i=0;i<9;i++)rect(u+Math.sin(clock*3+i)*3,165-(clock*19+i*7)%33,1,2,'#fff6ad')
- }
- if(!door.used){
-  // A physical brass escutcheon distinguishes the door seal from a pickup.
-  disk(432,148,21,'#261423');disk(432,148,20,'#bd8343')
-  disk(432,148,18,'#482735');disk(432,148,16,'#231927')
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4
-   disk(432+Math.cos(a)*19,148+Math.sin(a)*19,1,'#ffeba5')
-  }
-  g.save();g.translate(432,148);g.scale(.86,.86)
-  insignia(stage%4===0&&job?9:0,stage%4===0&&job?-4:0)
-  g.restore()
-  for(let j=0;j<18;j++)rect(407+(j*17)%51,193-(clock*25+j*19)%76,1,2,'#ffe792')
- }else{
-  stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#a6ffdb'},425,142,2)
- }
  g.restore()
 }
 const vaultButton=$('#vault')
@@ -1564,6 +1556,7 @@ function loadStage(){
  x=ridge(x,1)
  x=addAbbey(x)
  x=addKeep(x)
+ for(const d of doors)blocks.push(...balconies(d.x,d.y,d.kind===2))
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
  for(const o of enemies){
@@ -1819,8 +1812,9 @@ function motion(dt){
   p.on=true;p.y=y;p.vy=0;p.grace=.09;p.airDash=true
   if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
  }
- const target=Math.max(0,240-H+Math.min(158,H*.50)-p.y)
- riseCam=Math.max(0,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
+ const low=room&&room.kind!==2?-12:0
+ const target=Math.max(low,240-H+Math.min(158,H*.50)-p.y)
+ riseCam=Math.max(low,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
  if(p.on)p.walk+=Math.abs(p.x-ox)*.111
  p.lean+=(clamp(p.vx/160,-1,1)-p.lean)*Math.min(1,dt*15)
  if(p.y>245){
@@ -1831,9 +1825,13 @@ function motion(dt){
  if(room)return
  if(!locked&&p.x>=gate+56){locked=true;p.safe=[gate+35,floor];notice(names[stage])}
  // Hold the doorway in view while crossing the chamber.
- const distance=Math.abs(p.x-keep.door.x)
- const framing=clamp((280-distance)/165,0,1)
- cam=locked?Math.min(gate,cam+dt*452):clamp(p.x-122-58*framing,0,gate)
+ let focus=p.x-122
+ for(const site of doors.concat(blocks.filter(b=>b.tower))){
+  const anchor=site.tower?site.x+170:site.x
+  const weight=clamp((295-Math.abs(p.x-anchor))/185,0,1)
+  focus+=(anchor-180-focus)*weight
+ }
+ cam=locked?Math.min(gate,cam+dt*452):clamp(focus,0,gate)
 }
 function forwardTarget(x,y,dir){
  let best=null,range=237
@@ -2300,7 +2298,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  if(room)hall()
- else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();portals()}
+ else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();portals();drawHalls()}
  if(room&&sealed()){
   const remaining=enemies.filter(o=>o.hp>0).length
   for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
