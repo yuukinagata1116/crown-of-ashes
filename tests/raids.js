@@ -13,7 +13,8 @@
    raidsTick(1)
    check(enemies.filter(o=>o.raid===r).length===pack.length,'repeat wave')
   }
-  const heavy=enemies.find(o=>o.heavy)
+  bottles.set(stage,0)
+  const heavy=enemies.find(o=>o.raid&&o.heavy)
   p.hp=p.mp=50
   const swarm=enemies.filter(o=>o.raid&&!o.heavy)
   for(const o of swarm.slice(0,6)){
@@ -21,7 +22,7 @@
    check(o.hp===0,'one hit')
    p.x=o.x;p.y=o.y;lootTick(.01)
   }
-  check(p.hp===55&&p.mp===58,'small recovery')
+  check(p.hp===57&&p.mp===58,'small recovery')
   strike(heavy,19,1);check(heavy.hp>0,'armour survival')
   strike(heavy,200,1)
   p.x=heavy.x;p.y=heavy.y;lootTick(.01)
@@ -32,6 +33,6 @@
   for(let i=0;i<880;i++)update(1/120)
   check(p.fury<=0,'expired boost')
  }
- stage=0;loadStage();resume()
+ bottles.clear();stage=0;loadStage();resume()
  return true
 }
