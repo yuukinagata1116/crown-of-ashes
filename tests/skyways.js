@@ -16,6 +16,28 @@
   escort(15)
   check(!p.bird,'escort expired')
   for(const s of blocks.filter(o=>o.tower)){
+   if(s.descending){
+    p.fury=p.shield=0;p.on=false
+    if(!stage){
+     for(const r of s.rings){p.x=s.x+r.x;p.y=r.y+16;shaftTick(.01)}
+     check(p.fury===7&&p.shield>=3,'dive combo')
+    }else if(stage===1){
+     p.x=s.x+170;p.y=floor-70;p.dash=.1;shaftTick(.01)
+     check(s.broken&&p.fury===7,'pendulum parry')
+     p.dash=0
+    }else if(stage===2){
+     p.x=s.x+88;p.y=s.shelves[0].y;p.on=true;action('descent');shaftTick(.01)
+     check(s.shelves[0].gone,'shatter')
+    }else if(stage===3){
+     p.x=s.x+43;p.y=s.shelves[0].y;p.on=true;shaftTick(.01)
+     check(s.warp&&p.y===floor-s.step,'shortcut')
+    }else{
+     const o=enemies.find(o=>o.tower===s)
+     p.x=o.x;shaftTick(.1);p.x=s.x+50;shaftTick(1.4)
+     check(o.hp<=0,'lure fire')
+    }
+    continue
+   }
    const b=blocks.find(b=>b.shaft===s)
    p.x=stage?s.x+100:b.flower;p.y=b.y;p.on=true;p.shield=p.inv=0;p.hp=100
    shaftTick(.01)

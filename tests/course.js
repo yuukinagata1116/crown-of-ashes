@@ -61,19 +61,29 @@
      if(p.on){keys.add('jump');action('jump')}
     }else if(p.x<gate){
      const s=blocks.find(s=>!s.thin&&p.x>=s.x&&p.x<s.x+s.w)
-     if(s?.descending){     }else if(s?.descending){
-      if(p.on&&p.y<s.y)action("descent")
+     if(s?.descending){
+      if(p.on&&p.y<s.y)action('descent')
      }else if(s?.tower){
       const u=p.x-s.x
       const level=Math.round((s.y-p.y)/s.step)
+      const path=[
+       [[60,103],null,[103,230]],
+       [[65,82],[88,186],[203,280],[259,214]],
+       [[72,95],[95,191],null,[204,276]],
+       [[206,293],null,null,[107,222]],
+       [[85,115],[125,222],[207,142],[153,247]]
+      ][stage]
       if(p.on&&level<4){
-       const target=level===0?120:level%2?123:217
-       walk(Math.sign(target-u))
-       if(Math.abs(u-target)<3){
-        keys.add('jump');action('jump')
-        walk(!level?0:level%2?1:-1)
+       const pair=path[level]
+       if(!pair){walk(1)}
+       else{
+        const [from,to]=pair
+        walk(Math.sign(from-u))
+        if(Math.abs(u-from)<3){
+         s.aim=to;keys.add('jump');action('jump')
+        }
        }
-      }else if(!p.on)walk(Math.abs(u-120)<3&&p.vx===0?0:p.dir)
+      }else if(!p.on&&s.aim!=null)walk(Math.abs(u-s.aim)<2?0:Math.sign(s.aim-u))
      }else if(p.on&&s&&!s.surface&&(!s.ridge||blocks[blocks.indexOf(s)+1].x>s.x+s.w||blocks[blocks.indexOf(s)+1].y<s.y)&&s.x+s.w-p.x<9&&s.x+s.w<gate){keys.add('jump');action('jump')}
     }
    }
@@ -81,7 +91,7 @@
    if(p.notice?.includes("落下")&&p.noticeTime===1.1)falls++
   }
   if(!gear.has(n)||!course.mission.done||boss.hp>0||mode!==(n===4?'win':'level')||falls)
-   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,locks:district.locks}))
+   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,tower:blocks.filter(b=>b.tower).map(b=>p.x-b.x),cam}))
   out.push({stage,mode,heals,hp:p.hp,length:gate})
   cancelAll()
  }

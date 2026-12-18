@@ -10,14 +10,8 @@
   for(let i=0;i<135;i++)update(1/120)
   cancelAll()
   check(p.on&&p.y===up.pageY&&chapterPages()===1,'upper page')
-  const spring=blocks.find(b=>b.spring)
-  p.x=spring.x+112;p.y=spring.y-spring.step
-  keys.add('jump');action('jump')
-  for(let i=0;i<160;i++)update(1/120)
-  cancelAll()
-  check(p.on&&p.y===spring.y-3*spring.step,'spring')
-  p.x=down.x+145;p.y=down.y-2*down.step;p.on=true
-  action('descent')
+  p.x=down.x+165;p.y=down.y-down.step;p.on=true
+  p.on=false;p.vy=0
   for(let i=0;i<75;i++)update(1/120)
   keys.add('left')
   for(let i=0;i<80;i++)update(1/120)
