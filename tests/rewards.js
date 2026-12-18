@@ -41,19 +41,19 @@
     if(d.kind<2){
      p.x+=16
      update(.005);update(.005)
-     check(d.taken&&stock[d.kind]===1,'outside pickup')
+     check(stock[d.kind]===0,'free bottle outside')
     }
     if(d.kind===2)vaultButton.click()
     else action('descent')
     check(room===d,'entry')
     update(.005)
-    check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===1),'locked reward')
+    check(!d.used&&(d.kind===2?!gear.has(stage):stock[d.kind]===0),'locked reward')
     unlock(d)
     update(.005)
     update(.005)
     check(d.used,'unclaimed reward')
     if(d.kind===2)check(gear.has(stage),'missing equipment')
-    else check(stock[d.kind]===2,'incorrect bottle count')
+    else check(stock[d.kind]===1,'incorrect bottle count')
     action('descent')
     check(!room&&p.x===d.x,'return')
    }
@@ -73,7 +73,7 @@
   check(d.used&&d.pending&&stock[k]===3,'lost full reward')
   action('descent')
   check(!room,'leave before refill')
-  for(const expected of [3,3,2]){
+  for(const expected of [3,2,1]){
    p[stat]=21
    pause()
    $(k?'#useMP':'#useHP').click()
@@ -98,9 +98,9 @@
  }
  cancelAll()
  check(p.on&&p.y===blue.y&&nearby()===blue,'landing at forest MP door')
- check(!room&&blue.taken&&!blue.used&&stock[1]===2,'MP bottle collected once')
+ check(!room&&!blue.used&&stock[1]===1,'MP remains locked')
  pause();$('#useMP').click()
- check(p.mp===100&&stock[1]===1,'new bottle usable')
+ check(p.mp===100&&stock[1]===0,'carried bottle usable')
  resume()
  return true
 }

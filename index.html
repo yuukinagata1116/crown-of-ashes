@@ -238,7 +238,7 @@ function paintedEnemy(o,id,flip){
  const strike=o.swing>0||o.rush>0||o.prep
  const pose=strike?2:Math.sin(o.stride*.78)>.05?1:0
  const [sx,sy,w,h,pivot]=foeFrames[id-1][pose]
- const tall=o.guardian?75:o.boss?66:[0,39,42,47,48][id]
+ const tall=o.raid?(o.heavy?59:28):o.guardian?75:o.boss?66:[0,39,42,47,48][id]
  const size=tall/foeFrames[id-1][0][3]
  const height=Math.round(size*h+Math.sin(o.time*4)*.65)
  disk(o.x,o.base,3,'#0a061f88',o.boss||o.guardian?7:4)
@@ -2498,7 +2498,6 @@ function doorway(d){
   p.x=d.x;p.y=d.y;room=null;outside=null
   return
  }
- takeBottle(d)
  outside={blocks,enemies,items,cam,riseCam}
  room=d;cam=0;riseCam+=d.y-floor;p.x+=180-d.x;p.y=floor;p.dir=1
  blocks=[{x:0,y:floor,w:W}]
@@ -2703,11 +2702,6 @@ function drawHalls(){
   g.save();g.translate(d.x-180,d.y-floor)
   hall(d)
   if(d.used)stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#a6ffdb'},173,163,2)
-  else if(d.kind!==2&&!d.taken){
-   const y=166+Math.sin(clock*4)*2
-   disk(180,y+7,12,d.kind?'#33ceff77':'#ff667777')
-   stamp(['..ggg..','..eee..','..ehe..','.ehhhe.','eeohhhe','eohhhhe','.eeeee.'],{g:'#ffcb71',e:'#fff8e5',o:'#caffff',h:d.kind?'#298eff':'#ff245a'},173,y,2)
-  }
   g.restore()
  }
 }
@@ -2852,12 +2846,157 @@ vaultButton.onclick=()=>{
 function enemy(x,y,id,hp,range){
  return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0,time:0,stride:0,swing:0,breath:0,rush:0}
 }
+// Finite patrols. Each encounter has a lead-in and a quiet stretch after it.
+function planRaids(){
+ const raids=course.raids=[]
+ course.drops=[];course.kills=0
+ function wave(x,width,count,style,y=floor,surface=null){
+  raids.push({x,width,count,style,y,surface,sent:0,delay:0})
+ }
+ const s=course.scene?.start
+ const d=district.start
+ const a=abbey.x
+ const k=keep.x
+ if(stage===0){
+  wave(s+176,460,6,'rush')
+  wave(s+960,510,7,'rush')
+  wave(d+192,680,5,'armour')
+  wave(a+180,576,7,'rush',floor,stairY)
+ }else if(stage===1){
+  const [first,last]=course.lifts
+  wave(first.x+152,218,5,'swarm',first.base-145)
+  wave(last.x+152,248,6,'armour',last.base-145)
+  wave(d+466,475,8,'pincer')
+  wave(a+85,520,6,'rush',floor,stairY)
+  wave(k+508,320,5,'armour',floor,keepY)
+ }else if(stage===2){
+  for(const u of [30,510])wave(s+u,450,6,'rush')
+  for(const u of [230,1020,1580])wave(course.cart.start+u,350,5,'swarm')
+  wave(d+685,190,4,'armour')
+  wave(a+52,554,7,'rush',floor,stairY)
+ }else if(stage===3){
+  wave(s+124,504,8,'pincer')
+  wave(s+777,553,9,'swarm')
+  wave(a+40,510,8,'armour',floor,stairY)
+  wave(course.mirror.west+95,440,8,'pincer')
+  wave(k+32,338,6,'armour',floor,keepY)
+  wave(k+550,295,6,'rush',floor,keepY)
+ }else{
+  for(const u of [80,732,1450])wave(s+u,590,9,'swarm')
+  wave(a+68,520,9,'armour',floor,stairY)
+  wave(k+34,323,8,'pincer',floor,keepY)
+  wave(k+516,325,7,'armour',floor,keepY)
+  wave(course.fire.start+275,832,7,'swarm')
+ }
+}
+function raidFloor(r,x){
+ return r.surface?r.surface(x-(r.surface===stairY?abbey.x:keep.x)):r.y
+}
+function raidsTick(dt){
+ if(locked)return
+ for(const r of course.raids){
+  if(r.sent>=r.count||p.x<r.x-144||p.x>r.x+r.width)continue
+  if((r.delay-=dt)>0)continue
+  const j=r.sent++,heavy=r.style==='armour'&&j===0
+  const rear=r.style==='pincer'&&j%2||r.style==='armour'&&stage>=2&&j>=3&&j<=4
+  const air=r.style==='swarm'
+  let x=clamp(p.x+(rear?-136:heavy?194:175),r.x+14,r.x+r.width-14)
+  if(rear&&Math.abs(p.x-x)<60)x=Math.min(r.x+r.width-14,p.x+166)
+  if(Math.abs(p.x-x)<60){r.sent--;continue}
+  const y=raidFloor(r,x)
+  const o=enemy(x,y,heavy?(stage%2?4:3):air?2:1,heavy?74+stage*12:1,0)
+  Object.assign(o,{raid:r,heavy,air,dir:x<p.x?1:-1,order:j,scene:true,wait:1.28})
+  if(air)o.y=o.base=y-65-(j%3)*26
+  enemies.push(o)
+  // Two tight bursts separated by enough time for a dodge or charged attack.
+  r.delay=heavy?.48:j===Math.floor(r.count/2)?.79:(air?.23:.205)-stage*.012
+  if(heavy)spark(x,y-58,'#ffbe59','重装')
+ }
+}
+function raidAI(o,dt,dir){
+ const r=o.raid
+ if(o.heavy){
+  if(o.wait>.65)o.dir=dir
+  if(stage>1&&o.wait<.65&&!o.volley){
+   o.volley=true
+   for(const side of [-1,1])bolt(o.x,o.y-19,side*115,0,4)
+  }
+  if(o.wait<=0){
+   o.wait=2.26-stage*.12;o.swing=.39;o.volley=false
+   const x=o.x+o.dir*39
+   fx.push({burst:true,x,y:o.y-15,life:.52})
+   if(Math.abs(p.x-x)<47&&Math.abs(p.y-o.y)<33)hurt(15+stage)
+   if(stage>=2)bolt(o.x,o.y-11,o.dir*146,0,5)
+  }
+  if(o.wait>.65&&o.swing<=0)o.x+=dt*(o.dir*36+o.kick*.26)
+ }else{
+  const speed=76+stage*8+(o.order%3)*9
+  if(o.air){
+   o.y+=clamp(p.y-8+18*Math.sin(o.time*6+o.order)-o.y,-95*dt,95*dt)
+   if(Math.abs(o.x-p.x)>20)o.dir=dir
+  }else if(Math.abs(o.x-p.x)<32)o.swing=.2
+  o.x+=dt*o.dir*speed
+ }
+ o.x=clamp(o.x,r.x+10,r.x+r.width-10)
+ if(!o.air)o.y=raidFloor(r,o.x)
+ if(o.x===r.x+10||o.x===r.x+r.width-10)o.dir=dir
+ o.base=o.y
+}
+function raidMark(o){
+ if(!o.heavy)return
+ const x=o.x,y=o.y-66
+ rect(x-21,y,42,5,'#1e0c1d');rect(x-20,y+1,40*o.hp/o.max,3,'#ff8d3d')
+ for(let i=0;i<3;i++)rect(x-18+i*12,y-3,9,2,'#ffd782')
+ if(o.wait<.65){
+  rect(o.x+o.dir*39-47,o.y-32,94,32,'#ff5e323d')
+  rect(o.x+o.dir*39-47,o.y-3,94*(1-o.wait/.65),3,'#ffb84a')
+ }
+}
+const dropColors=['#ff506e','#43caff','#ffbf3e']
+function spoils(o){
+ const n=++course.kills
+ if(!o.heavy&&n%3)return
+ const kind=o.heavy||n%15===0?2:n%6===0?1:0
+ course.drops.push({kind,x:o.x,y:o.y-16,base:o.y-10,t:0})
+}
+function lootTick(dt){
+ course.drops=course.drops.filter(b=>{
+  b.t+=dt
+  if(b.t>9)return false
+  const dx=p.x-b.x,dy=p.y-17-b.y,r=Math.hypot(dx,dy)
+  if(r<86||b.pulled){
+   b.pulled=true
+   if(r<=16&&p.hp>0){
+    let label='攻撃↑'
+    if(b.kind===2)p.fury=7
+    else{
+     const key=b.kind?'mp':'hp'
+     const amount=Math.min(100-p[key],b.kind?8:5)
+     p[key]+=amount;label=key.toUpperCase()+(amount?'+'+amount:' MAX')
+    }
+    spark(p.x,p.y-46,dropColors[b.kind],label)
+    return false
+   }
+   const step=Math.min(1,dt*460/Math.max(1,r))
+   b.x+=dx*step;b.y+=dy*step
+  }else b.y=b.base-21*Math.abs(Math.sin(Math.min(1,b.t*2)*Math.PI))+2*Math.sin(b.t*6)
+  return true
+ })
+}
+function lootArt(){
+ for(const b of course.drops){
+  if(b.x<cam-12||b.x>cam+W+12)continue
+  const c=dropColors[b.kind]
+  disk(b.x,b.y,11,c+'55')
+  stamp(b.kind===2?['...w...','..wcc..','.wcccc.','wccwccc','.wcccc.','..ccc..','...c...']:['.ww.ww.','wccwccc','wcccccc','.ccccc.','..ccc..','...c...'],{w:'#fffad4',c},b.x-7,b.y-6,2)
+ }
+}
 function loadStage(){
  room=outside=null;doors=[]
  stageLoot=loot;checkpoint=[...stock];traps=[];stageTime=0
  let x=0
  blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
- x=buildRoute()
+ x=buildRoute();planRaids()
  populate()
  for(const d of doors)blocks.push(...balconies(d.x,d.y,d.kind))
  gate=x;end=x+W
@@ -3079,10 +3218,13 @@ function hurt(n){
  spark(p.x,p.y-38,'#ff745c',n)
 }
 function strike(o,n,dir){
+ if(o.hp<=0)return
+ if(p.fury>0)n=Math.ceil(n*1.25)
  if(o.guarding&&dir===-o.dir&&p.combo!==3&&p.dash<=0){
   n=Math.ceil(n*.28);spark(o.x+o.dir*12,o.y-24,'#bbff91')
  }
  o.hp-=n
+ if(o.hp<=0&&!room&&!o.boss)spoils(o)
  if(o.hp<=0&&o.battery){
   p.bird={x:o.x,y:o.y-48,time:14,wait:0}
   for(let i=-1;i<=1;i++)fx.push({burst:true,x:o.x+i*19,y:o.y-20-16*(1-Math.abs(i)),life:.52})
@@ -3093,7 +3235,7 @@ function strike(o,n,dir){
   spark(o.x,o.y-35,'#90ffc5','風守')
  }
  o.kick=dir*(o.boss?75:147);o.flash=.12
- freeze=.044
+ freeze=o.raid&&!o.heavy?.012:.044
  spark(o.x,o.y-32,'#fff299',n)
 
 }
@@ -3421,7 +3563,8 @@ function monsters(dt){
   o.flash-=dt;o.wait-=dt;o.swing-=dt;o.time+=dt
   const dir=Math.sign(p.x-o.x)||1,old=o.x
   if(o.battery){battery(o,dt);continue}
-  if(o.species!=null)hunter(o,dt,dir)
+  if(o.raid)raidAI(o,dt,dir)
+  else if(o.species!=null)hunter(o,dt,dir)
   else if(o.boss)bossAI(o,dt,dir)
   else{
    if(o.invoked){
@@ -3462,7 +3605,7 @@ function monsters(dt){
   if(!room&&!o.boss&&o.species!==1&&o.id!==2&&o.home>=abbey.x&&o.home<abbey.x+960)o.y=stairY(o.x-abbey.x)
   o.stride+=Math.abs(o.x-old)*.13
   o.kick*=Math.exp(-12*dt)
-  if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.guardian?14+stage*2:o.boss?15+stage*2:7+stage)
+  if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.raid&&!o.heavy?6+stage*2:o.guardian?14+stage*2:o.boss?15+stage*2:7+stage)
  }
 
  shots=shots.filter(s=>{
@@ -3513,12 +3656,6 @@ function grantBottle(d){
   notice(name+'　'+stock[slot]+'/3')
  }
 }
-function takeBottle(d){
- if(!d||d.kind===2||d.taken||room||p.hp<=0)return
- d.taken=true
- grantBottle(d)
- p.awardKind=d.kind;p.award=.95;p.noticeTime=1.8
-}
 function claimReward(){
  if(!room||room.used||p.hp<=0||sealed())return
  const i=items[0],slot=room.kind
@@ -3557,10 +3694,11 @@ function update(dt){
  fx=fx.filter(f=>(f.life-=dt)>0)
  p.shield=Math.max(0,p.shield-dt)
 
- if(!room)mechanisms(dt)
+ if(p.fury>0)p.fury-=dt
+ if(!room){mechanisms(dt);raidsTick(dt)}
  motion(dt);sword();explore(dt);escort(dt);monsters(dt)
  if(p.award>0)p.award-=dt
- if(!room)takeBottle(doors.find(d=>d.kind<2&&!d.taken&&Math.abs(d.x-p.x)<=36&&Math.abs(d.y-p.y)<19))
+ if(!room)lootTick(dt)
  if(room?.lit)springTick(room,dt)
  claimReward()
  if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
@@ -3744,6 +3882,7 @@ function paint(){
  for(const o of enemies){
   if(o.battery){if(Math.abs(o.x-cam-W/2)<W/2+50)drawBattery(o);continue}
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
+  if(o.raid)raidMark(o)
   if(o.boss)drawFields(o)
   aimLine(o)
   const scale=o.boss?(stage===4?4:3):2
@@ -3772,6 +3911,11 @@ function paint(){
    rect(label-35,79,70,16,'#30152ce0');g.fillStyle='#ffdd83';g.fillText(move,label,91)
   }
 
+ }
+ if(!room)lootArt()
+ if(p.fury>0){
+  for(let j=0;j<10;j++)rect(p.x+16*Math.sin(clock*5+j*7),p.y-(clock*55+j*17)%44,2,4,'#ffbd38')
+  rect(p.x-16,p.y-54,32,3,'#441924');rect(p.x-16,p.y-54,32*p.fury/7,2,'#ffcc41')
  }
  familiar()
  if(!room&&p.bird)phoenix(p.bird.x,p.bird.y)
