@@ -169,7 +169,7 @@ article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3
  <path d="M60 107Q120 138 255 120L233 115M640 107Q580 138 445 120L467 115" fill="none" stroke="#ecc077" stroke-width="2"/>
 </svg>
 <div hidden><h1></h1><div id="subtitle"></div></div>
-<footer><span id="note">灰燼戦線　◆　ASHFALL 30</span>
+<footer><span id="note">天空の分岐　◆　ASHFALL 31</span>
 <div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
 <span id="hint">通常攻撃 MP 0　◆　必殺技 MP 5 / 15 / 30</span></footer></article>
 <div id="party" hidden><strong>✧　英雄選択　✧</strong>
@@ -418,10 +418,10 @@ function populate(){
  }
  for(const shaft of blocks.filter(b=>b.tower)){
   const ledges=blocks.filter(b=>b.shaft===shaft)
-  for(const n of [1,2]){
+  for(const n of [0,1]){
    const b=ledges[n],east=b.x>shaft.x
    const o=enemy(b.x+b.w*(east?.69:.31),b.y,1,18+stage*3,28)
-   o.species=n===1?(shaft.descending?1:cast[0]):(shaft.descending?cast[2]:1)
+   o.species=n===0?(shaft.descending?1:cast[0]):(shaft.descending?cast[2]:1)
    o.tower=shaft
    enemies.push(o)
   }
@@ -1224,7 +1224,9 @@ function trialSupport(b){
 }
 function trialArt(){
  const d=district
- for(const b of blocks)if(b.rail&&b.x<cam+W&&b.x+b.w>cam)trialSupport(b)
+ for(const b of blocks)if(b.rail&&b.x<cam+W&&b.x+b.w>cam){
+  g.save();g.translate(0,b.deck||0);trialSupport({...b,y:b.y-(b.deck||0)});g.restore()
+ }
  for(const l of d.lights)if(!l.taken){
   const y=l.y+Math.sin(clock*3+l.x)*4
   disk(l.x,y,13,'#abff9655');disk(l.x,y,5,'#84f8b4')
@@ -1743,8 +1745,9 @@ function towerArt(s){
  })
 
 }
-function drawSpring(s){
- const color=lightColors[stage],y=floor-s.step
+function drawSpring(s,x,y){
+ g.save();g.translate(x-112,y-floor+s.step)
+ const color=lightColors[stage]
  disk(112,y,5,'#26182a',4)
  disk(112,y-2,3,color,6)
  for(let i=0;i<3;i++){
@@ -1752,6 +1755,7 @@ function drawSpring(s){
   for(let j=-5;j<=5;j++)rect(112+j,y-10-h+Math.abs(j)*.7,1,2,color)
  }
  for(let j=0;j<9;j++)rect(96+j*4,y-8-(clock*55+j*23)%95,1,3,color+'ab')
+ g.restore()
 }
 function pageArt(s){
  if(s.page==null)return
@@ -2322,7 +2326,31 @@ function buildRoute(){
   return b
  }
  function passage(index,h=0){
-  if(index===1){ledge(150,h,42);ledge(136,h+36,45);ledge(108,h);return}
+  if(index===1){
+   // Split the road around a defended lower lane. The crest offers a running jump.
+   const y=floor-h
+   if(stage===0){
+    const b=ledge(205,h,175)
+    course.pads.push({x:b.x+174,y})
+    ledge(145,h)
+   }else if(stage===1||stage===3){
+    const b=ledge(560,h)
+    for(const [u,z,w] of stage===1?[[40,56,106],[205,117,179],[447,58,105]]:[[24,65,163],[276,65,185]]){
+     blocks.push({x:b.x+u,y:y-z,w,thin:true,rail:true,deck:-h})
+    }
+    for(const u of stage===1?[179,273,398]:[123,300,423,498])
+     enemies.push(enemy(b.x+u,y,stage===1?1:3,stage===1?39:19,30))
+    traps.push({x:b.x+233,y,height:44,period:2,phase:.4})
+   }else if(stage===2){
+    bridge([[190,h,72],[108,h+54,46],[148,h+108,0],[127,h+55,0],[145,h,0]])
+   }else{
+    for(const [w,z] of [[240,0],[153,44],[206,0]]){
+     const b=ledge(w,h+z)
+     traps.push({x:b.x+w/2,y:b.y,height:45,period:2.6,phase:z?1.4:0})
+    }
+   }
+   return
+  }
   x=mission(x,h)
  }
  function section(name,make){
@@ -2332,10 +2360,30 @@ function buildRoute(){
  }
  function shaft(descending){
   const b=ledge(340,0,0,{tower:true,descending,step,spring:!descending})
-  for(let k=1;k<=(descending?4:5);k++){
-   const width=descending?182:k===5?151:148-stage*3
-   blocks.push({x:b.x+((k%2===1)!==descending?0:340-width),y:floor-step*k,w:width,thin:true,interior:true,shaft:b,flower:b.x+((k%2===1)!==descending?39:301)})
-  }
+  // Coordinates are relative to the shaft. Missing storeys are crossed by
+  // blossoms, a crystal vent or a mirror. The fifth tier holds the optional page.
+  const rise=[
+   [[0,132,2],[193,147,4]],
+   [[0,100,1],[142,93,2],[247,93,3],[119,221,4]],
+   [[0,136,1],[117,98,3],[246,94,4]],
+   [[218,122,1],[0,126,3],[173,167,4]],
+   [[0,137,1],[192,148,2],[62,102,3],[214,126,4]]
+  ]
+  const fall=[
+   [[0,105,3],[218,122,1]],
+   [[191,149,3],[0,124,1]],
+   [[0,170,2],[260,80,3]],
+   [[0,90,3],[237,103,2],[0,146,1]],
+   [[215,125,2],[0,106,1]]
+  ]
+  const plan=descending?fall[stage]:[...rise[stage],[0,164,5]]
+  b.shelves=plan.map(([u,w,k])=>{
+   const ledge={x:b.x+u,y:floor-step*k,w,thin:true,interior:true,shaft:b,flower:b.x+u+w/2}
+   blocks.push(ledge)
+   return ledge
+  })
+  b.age=0
+  b.rings=descending&&!stage?[[124,3],[158,2],[198,1]].map(([x,k])=>({x,y:floor-k*step-15})):[]
   Object.assign(b,{page:stage*2+Number(descending),pageX:b.x+(descending?43:52),pageY:descending?floor:floor-step*5})
  }
  function road(from,to){
@@ -2430,6 +2478,16 @@ function shaftTick(dt){
   if(!s.tower)continue
   const x=p.x-s.x
   if(x<0||x>340){s.event=null;continue}
+  s.age+=dt
+  if(s.descending){plunge(s,x,dt);continue}
+  if(stage===3&&p.on&&p.y===floor-s.step&&x>269){
+   p.x=s.x+56;p.y=floor-3*s.step;p.vy=0;p.inv=1
+   spark(p.x,p.y-20,'#dfaaff')
+  }
+  if(stage===4){
+   const heat=floor+36-(s.age%10)*29
+   if(p.y>heat+4)hurt(8)
+  }
   const a=s.event??={t:0,x:170,y:floor-2*s.step,side:1}
   a.t+=dt
   if(!stage){
@@ -2470,10 +2528,119 @@ function shaftTick(dt){
   }
  }
 }
+// Each descent has a fast exposed lane and sheltered landings.
+function plunge(s,x,dt){
+ const y=p.y-16
+ for(const r of s.rings){
+  if(r.used||Math.hypot(r.x-x,r.y-y)>28)continue
+  r.used=true
+  spark(s.x+r.x,r.y,lightColors[stage])
+  if(s.rings.every(v=>v.used)){
+   p.fury=Math.max(p.fury||0,7);p.shield=Math.max(p.shield,3)
+   spark(p.x,p.y-38,'#fff594','風撃')
+  }
+ }
+ if(stage===0){
+  // A fast landing sends roots through both nests.
+  if(p.vy>285)s.diving=true
+  if(s.diving&&p.on){
+   spark(p.x,p.y-3,"#bbff88")
+   s.diving=false
+   for(const o of enemies)if(o.tower===s&&o.hp>0){
+    spark(o.x,o.y-12,'#bafe83');strike(o,45,1)
+   }
+  }
+ }else if(stage===1){
+  const a=s.age*2.8
+  s.bob={x:170+128*Math.sin(a),y:floor-86-62*Math.sin(a)**2}
+  if(s.broken)return
+  if(Math.hypot(x-s.bob.x,y-s.bob.y)<28){
+   if(p.dash<=0)hurt(10)
+   else{
+    s.broken=true;p.fury=7
+    spark(s.x+s.bob.x,s.bob.y,'#ffd361','破砕')
+    for(const o of enemies)if(o.tower===s)strike(o,48,1)
+   }
+  }
+ }else if(stage===2){
+  // Shatter the blue shelf by dropping through it; the shards hit both sentries.
+  const b=s.shelves[0]
+  if(!b.gone&&x<b.w&&p.vy>0&&p.y>b.y&&p.y<b.y+12){
+   b.gone=true;s.burst=.42
+   for(const o of enemies)if(o.tower===s)strike(o,36,1)
+  }
+  s.burst=Math.max(0,(s.burst||0)-dt)
+ }else if(stage===3){
+  if(!s.warp&&p.on&&x<76&&p.y===floor-3*s.step){
+   s.warp=true;p.x=s.x+65;p.y=floor-s.step;p.inv=1
+   spark(p.x,p.y-24,'#e3bdff')
+  }
+ }else{
+  const t=s.age%2.4
+  if(t<1)s.mark=x
+  if(t>=1.45&&t<1.78){
+   if(Math.abs(x-s.mark)<29&&p.dash<=0)hurt(11)
+   for(const o of enemies)if(o.tower===s&&o.hp>0&&Math.abs(o.x-s.x-s.mark)<44)strike(o,90,1)
+  }
+ }
+}
+function plungeArt(s){
+ const c=lightColors[stage],top=floor-4*s.step-80
+ for(let y=top;y<floor-48;y+=12){
+  rect(320,y,20,12,strata[stage][3]);rect(321,y,19,1,strata[stage][1])
+  rect(319,y,2,11,c)
+ }
+ for(const r of s.rings)if(!r.used){
+  disk(r.x,r.y,13,c+'33')
+  for(let j=0;j<20;j++){
+   const t=j*.314+clock*2
+   rect(r.x+Math.cos(t)*12,r.y+Math.sin(t)*12,2,2,j%5?c:'#fff')
+  }
+  for(let j=-5;j<=5;j++)rect(r.x+j,r.y+3-Math.abs(j),1,3,'#fff9a3')
+ }
+ if(stage===1&&s.bob&&!s.broken){
+  const {x,y}=s.bob
+  for(let j=0;j<1;j+=.035){
+   disk(170+(x-170)*j,top+(y-top)*j,4,'#392333')
+   disk(169+(x-170)*j,top+(y-top)*j,2,'#efc579')
+  }
+  for(let i=0;i<14;i++)disk(x+16*Math.sin(clock*4+i*.45),y+16*Math.cos(clock*4+i*.45),4,'#ffb93d')
+  disk(x,y,16,'#732d26');disk(x,y,12,'#ff8a21');disk(x,y,7,'#fff6ad')
+ }else if(stage===2){
+  if(!s.shelves[0].gone){
+   for(let x=0;x<170;x+=2)rect(x,floor-2*s.step+Math.abs(x%18-9),2,3,'#b4fcff')
+   for(let i=0;i<3;i++)for(let j=-8;j<=8;j++)rect(88+j,floor-2*s.step-12-i*9-Math.abs(j)+Math.sin(clock*5)*3,1,3,'#d9ffff')
+  }
+  if(s.burst)for(let i=0;i<40;i++)rect(i*8,floor-2*s.step+Math.sin(i)*(.42-s.burst)*340,3,8,c)
+ }else if(stage===3&&!s.warp){
+  for(const k of [1,3])arch(43,floor-k*s.step,'#fdbdff')
+ }else if(stage===4&&s.mark!=null&&s.age%2.4<1.78){
+  const hit=s.age%2.4>=1.45
+  rect(s.mark-28,top,56,floor-top,hit?'#ff4816ba':'#ff552541')
+  for(let j=0;j<38;j++)rect(s.mark-27+j*17%54,top+(clock*370+j*37)%(floor-top),3,hit?31:5,'#ffdf82')
+ }
+}
+
 function shaftArt(s){
+ if(s.descending){plungeArt(s);return}
+ if(stage===0){drawSpring(s,60,floor);drawSpring(s,103,floor-2*s.step)}
+ if(stage===2)drawSpring(s,95,floor-s.step)
+ if(stage===3){
+  for(const [u,k] of [[292,1],[56,3]]){
+   const y=floor-k*s.step
+   arch(u,y,'#dfaaff')
+   for(let i=0;i<26;i++)rect(u+Math.sin(clock*5+i)*11,y-1-(i*13+clock*40)%44,3,3,'#ffe6ff')
+  }
+ }
+ if(stage===4&&s.age%10>1.24){
+  const y=floor+36-(s.age%10)*29
+  rect(0,y,340,floor-y,'#e12d1366')
+  for(let j=0;j<340;j+=3)rect(j,y+3*Math.sin(clock*6+j*.1),3,5,'#ffb13a')
+ }
+
  const a=s.event,h=4*s.step+61,top=floor-h
  if(!stage){
-  for(const b of blocks)if(b.shaft===s){
+  for(const b of blocks)if(b.shaft===s&&!b.gone){
    const x=b.flower-s.x,y=b.y-7
    for(let j=0;j<5;j++)disk(x+Math.sin(j*1.257)*7,y+Math.cos(j*1.257)*4,4,b.bloom?'#77ae38':'#ff73ac',1.4)
    disk(x,y,4,'#ffec86')
@@ -2686,7 +2853,18 @@ function drawHalls(){
   if(!s.tower||s.x>cam+W||s.x+s.w<cam)continue
   g.save();g.translate(s.x,s.y-floor)
   towerArt(s)
-  for(const b of blocks)if(b.shaft===s){
+  for(const b of s.shelves){
+   if(b.gone||b.x===s.x||b.x+b.w===s.x+s.w)continue
+   const x=b.x-s.x
+   if(stage===1)trialSupport({x,y:b.y,w:b.w})
+   else for(const u of [x+12,x+b.w-12]){
+    for(let j=0;j<215;j+=6){
+     rect(u-2,b.y-j-6,5,6,'#211934')
+     rect(u-1,b.y-j-6,j%12?1:3,5,lightColors[stage])
+    }
+   }
+  }
+  for(const b of blocks)if(b.shaft===s&&!b.gone){
    const x=b.x-s.x,y=b.y-s.y+floor
    landing(x,y,b.w,x>0)
    rect(x,y,b.w,2,lightColors[stage])
@@ -2702,7 +2880,7 @@ function drawHalls(){
   }
   shaftArt(s)
   foundation(s.w)
-  if(s.spring&&pages.has(stage*2))drawSpring(s)
+
   pageArt(s)
   g.restore()
  }
@@ -3336,11 +3514,13 @@ function motion(dt){
    p.dir=-p.wall;p.vx=p.dir*174;p.lock=.16
   }
   const pad=p.on&&course.pads.find(b=>Math.abs(p.x-b.x)<35&&p.y===b.y)
-  const spring=p.on&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
+  const tower=blocks.find(b=>b.spring&&p.x>=b.x&&p.x<b.x+b.w)
+  const launch=tower&&p.on&&(
+   stage===0&&(p.y===floor||p.y===floor-2*tower.step)&&Math.abs(p.x-tower.x-(p.y===floor?60:103))<33||
+   stage===2&&p.y===floor-tower.step&&Math.abs(p.x-tower.x-95)<34)
   if(pad)spark(p.x,p.y-18,'#fff78c')
-  const flower=!stage&&p.on&&blocks.some(b=>b.shaft&&p.y===b.y&&Math.abs(p.x-b.flower)<18)
-  p.vy=flower?-470:pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
-  if(spring)spark(p.x,p.y-10,lightColors[stage])
+  p.vy=launch?-Math.sqrt(1700*(tower.step*2+34)):pad?-540:-380
+  if(launch)spark(p.x,p.y-10,lightColors[stage])
   p.jump=p.grace=p.dash=p.wall=0;p.on=false
  }
  if(p.lock<=0)p.vx=p.dash>0?p.dir*335:input*160
@@ -3367,6 +3547,8 @@ function motion(dt){
   if(!door.seals&&door.wave&&p.x<door.x-335)p.x=door.x-335
  }
  for(const s of blocks){
+  // The arch has an opening only at the foot of the drop.
+  if(s.descending&&ox<=s.x+311&&p.x>s.x+311&&oy<floor-34)p.x=s.x+311
   if(s.thin||oy<=s.y+.01)continue
   if(ox+8<=s.x&&p.x+8>=s.x){p.x=s.x-8;p.wall=1}
   if(ox-8>=s.x+s.w&&p.x-8<=s.x+s.w){p.x=s.x+s.w+8;p.wall=-1}
