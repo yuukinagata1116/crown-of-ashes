@@ -5,10 +5,11 @@
  check(frontArt.naturalWidth&&legionArt.naturalWidth,'missing art')
  for(let n=0;n<5;n++){
   reset(n)
-  for(let i=0;i<10;i++)update(1/120)
+  p.x=course.frontStart+42;p.y=floor
+  for(let i=0;i<10;i++)raidsTick(1/120)
   const wave=enemies.filter(o=>o.raid)
   check(wave.length>=5&&new Set(wave.map(o=>o.x)).size>=5,'opening pack')
-  check(course.front.some(b=>b.x>1400),'no second encounter')
+  check(course.front.some(b=>b.x<course.frontStart||b.x>=course.frontStart+1400),'no second encounter')
  }
  const plant=reset(0)
  p.x=plant.x-35;p.y=frontY(p.x)

@@ -169,7 +169,7 @@ article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3
  <path d="M60 107Q120 138 255 120L233 115M640 107Q580 138 445 120L467 115" fill="none" stroke="#ecc077" stroke-width="2"/>
 </svg>
 <div hidden><h1></h1><div id="subtitle"></div></div>
-<footer><span id="note">天空の分岐　◆　ASHFALL 31</span>
+<footer><span id="note">五つの戦記　◆　ASHFALL 32</span>
 <div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
 <span id="hint">通常攻撃 MP 0　◆　必殺技 MP 5 / 15 / 30</span></footer></article>
 <div id="party" hidden><strong>✧　英雄選択　✧</strong>
@@ -1057,14 +1057,6 @@ function scenery(){
   marker(x,y)
  }
 }
-// Segment widths, elevation above the waterline path, gap after the segment.
-const routes=[
- [[328,0,46],[212,18,0],[184,50,54],[224,0,46],[210,32,0],[150,0,0]],
- [[266,0,43],[170,41,50],[158,10,0],[166,62,44],[211,20,62],[186,42,0],[143,0,0]],
- [[265,0,56],[158,16,42],[175,48,0],[201,0,58],[211,37,53],[210,12,32],[156,54,0],[140,0,0]],
- [[256,0,54],[152,46,46],[164,0,0],[127,56,60],[194,34,48],[154,0,38],[170,43,64],[171,16,0]],
- [[255,0,59],[161,35,48],[171,0,39],[186,50,58],[214,22,48],[161,60,53],[156,16,60],[162,45,0],[146,0,0]]
-]
 // Each chapter has a different traversal rule. Positions below are local to the crossing.
 let district
 function extendPath(x){
@@ -1800,7 +1792,7 @@ function familiar(){
  }
  stamp(['.d...d.','.addda.','dabbbad','dbababb','dbaaabd','.dbbbd.','..dad..'],{d:'#412754',a:'#e89a43',b:'#fff8d2'},x-7,y-7,2)
 }
-// Each itinerary starts at ground level. A paired climb and descent carries
+// A paired climb and descent carries
 // the two optional pages, with a different traverse between them in each realm.
 let course
 // Chapter set pieces use ordinary inputs. All positions are in world coordinates.
@@ -2037,7 +2029,8 @@ const profiles=[
  [[0,0],[230,0],[380,69],[521,0],[678,0],[858,88],[1100,88],[1260,0],[1400,0]],
  [[0,0],[310,0],[498,96],[694,96],[818,38],[1000,98],[1190,98],[1400,0]]
 ]
-function frontY(x){
+function frontY(x){return hill(x-course.frontStart)}
+function hill(x){
  const points=profiles[stage]
  for(let i=1;i<points.length;i++){
   const [a,h]=points[i-1],[b,k]=points[i]
@@ -2045,23 +2038,225 @@ function frontY(x){
  }
  return floor
 }
-function opening(){
+// Chapters begin with a decision or a set piece, then revisit its rule in combat.
+function overture(){
+ const length=[1830,910,1260,1650,1930][stage]
+ const v=course.act={length,time:0,marks:[],history:[],fire:0,tiles:[],crest:0}
+ course.sections.push({start:0,end:length,name:['火鳥の分水嶺','天を射る城壁','底なしの晶脈','追憶の舞踏会','王都焼失'][stage]})
+ function land(x,w,h,thin=false){
+  const b={x,w,y:floor-h,thin,interior:true,act:true}
+  blocks.push(b);v.tiles.push(b)
+  return b
+ }
+ function sentry(b,u,id,hp){
+  const o=enemy(b.x+u,b.y,id,hp,Math.min(u-12,b.w-u-12,26))
+  enemies.push(o);return o
+ }
+ if(!stage){
+  land(0,length,0)
+  // One way fork. Skipping the nest means meeting the pack at ground level.
+  for(const [x,w,h] of [[63,153,55],[257,161,114],[476,285,174],[820,161,203],[1047,270,179],[1396,182,115],[1612,142,54]]){
+   const b=land(x,w,h,true)
+   if(h>150)v.marks.push({x:x+w*.45,y:b.y-21})
+  }
+  for(const u of [354,892,1430])sentry(v.tiles[0],u,3,44)
+ }else if(stage===1){
+  land(0,565,0)
+  // Three switchbacks; alcoves at the ends shelter against a horizontal volley.
+  for(const [i,x] of [35,176,317,397,255,113,0,151,302,418].entries()){
+   const b=land(x,139,60*(i+1),true)
+   if([1,4,8].includes(i))sentry(b,87,1,20)
+   if(i%3===0)v.marks.push({x:x+59,y:b.y-21})
+  }
+  land(565,154,600);land(719,191,0)
+ }else if(stage===2){
+  land(0,204,660)
+  land(204,length-204,0)
+  for(const [i,x] of [275,486,231,445,256,528,352,590].entries()){
+   const b=land(x,183,585-i*73,true)
+   b.fuse=null
+   if(i%2)sentry(b,90,2,17)
+   else v.marks.push({x:x+85,y:b.y-22})
+  }
+  for(const x of [838,1104])sentry(v.tiles[1],x-204,4,34)
+ }else if(stage===3){
+  for(const [x,w,h] of [[0,326,0],[381,230,54],[661,335,0],[1046,125,60],[1221,429,0]])land(x,w,h)
+  for(const [x,h] of [[170,54],[736,56],[1430,58]])v.marks.push({x,y:floor-h})
+ }else{
+  land(0,length,0)
+  for(const u of [186,586,955,1286,1710])v.marks.push({x:u,y:floor})
+  for(const u of [427,765,1145,1488])sentry(v.tiles[0],u,1,18)
+ }
+ return length
+}
+function actTick(dt){
+ const v=course.act
+ const encore=p.x>=v.encore&&p.x<v.encoreEnd
+ if(p.x>=v.length&&!encore){
+  if(v.history.length||v.echo){v.history=[];v.echo=null}
+  v.aim=null;v.beam=null
+  return
+ }
+ v.time+=dt
+ const x=p.x
+ if(stage===0){
+  for(const m of v.marks)if(!m.lit&&Math.hypot(x-m.x,p.y-19-m.y)<31){
+   m.lit=true;v.crest++;spark(m.x,m.y,'#afffaa')
+   p.shield=2
+   if(v.crest===3){p.bird={x:p.x,y:p.y-55,time:22,wait:0};p.fury=7}
+  }
+  if(encore&&v.crest===3&&!v.called){v.called=true;p.bird={x:p.x,y:p.y-55,time:12,wait:0}}
+ }else if(stage===1){
+  for(const m of v.marks)if(!m.lit&&Math.hypot(x-m.x,p.y-19-m.y)<29){
+   m.lit=true;v.crest++;p.shield=1.6;spark(m.x,m.y,'#ffdd80')
+   for(const o of enemies)if(o.hp>0&&Math.abs(o.y-m.y)<90&&o.x<565)strike(o,35,1)
+  }
+  if((encore||x<560)&&v.time>v.fire){
+   v.fire=v.time+2.15
+   v.beam={y:p.y-20,t:0,left:encore?v.encore:0,right:encore?v.encoreEnd:565,dir:p.dir}
+  }
+  const b=v.beam
+  if(b&&(b.t+=dt)>.8&&b.t<1.16&&x>b.left+38&&x<b.right-38&&Math.abs(p.y-20-b.y)<16&&p.dash<=0)hurt(8)
+ }else if(stage===2){
+  for(const m of v.marks)if(!m.lit&&Math.hypot(m.x-x,m.y-p.y+18)<30){
+   m.lit=true;p.shield=1.4;spark(m.x,m.y,'#9afcff')
+  }
+  for(const b of v.tiles)if(b.thin&&!b.gone){
+   if(p.on&&p.y===b.y&&x>=b.x-5&&x<=b.x+b.w+5)b.fuse??=.44
+   if(b.fuse!=null&&(b.fuse-=dt)<=0){
+    b.gone=true;v.crest++
+    const u=b.x+b.w/2
+    scatter(u,b.y,130);spark(u,b.y,'#7cffff')
+    for(const o of enemies)if(o.hp>0&&(o.x<1260||encore)&&o.y>b.y&&Math.abs(o.x-u)<210)strike(o,26,1)
+   }
+  }
+  if(x>=778&&v.crest>=3&&!v.called){v.called=true;p.fury=7;p.shield=3}
+ }else if(stage===3){
+  for(const m of v.marks)if(!m.lit&&Math.abs(m.x-x)<24&&Math.abs(m.y-p.y+54)<38){
+   m.lit=true;v.pause=1.35;v.echo=null;v.history=[];spark(x,p.y-32,'#9ff8ff')
+  }
+  if(v.pause>0){v.pause-=dt;return}
+  // Delayed footsteps are world positions. A dodge through a shade destroys the recording.
+  if(v.lastX!=null&&Math.abs(x-v.lastX)>90){v.history=[];v.echo=null}
+  v.lastX=x
+  v.history.push({x,y:p.y,t:v.time,dir:p.dir})
+  while(v.history.length&&v.history[0].t<v.time-(encore?.74:1.24))v.echo=v.history.shift()
+  if(v.echo&&Math.hypot(v.echo.x-x,v.echo.y-p.y)<24){
+   if(p.dash>0){p.fury=7;p.shield=2;v.crest++;spark(x,p.y-22,'#ffe3ff')}
+   else hurt(9)
+   v.history=[];v.echo=null
+  }
+ }else{
+  const period=encore?2.55:3.05
+  v.phase=v.time%period
+  if(v.phase>period-1.46&&v.phase<period-.83)v.aim=x
+  if(v.phase>period-.83&&v.aim!=null){
+   const safe=v.marks.some(m=>Math.abs(m.x-x)<42&&p.on)
+   if(!safe&&Math.abs(x-v.aim)<81&&p.dash<=0)hurt(11)
+   for(const o of enemies)if(o.hp>0&&!o.boss&&!o.guardian&&Math.abs(o.x-v.aim)<81&&Math.abs(o.y-p.y)<136){
+    strike(o,99,1);v.crest++
+   }
+  }else if(v.phase<.5)v.aim=null
+ }
+}
+function actArt(){
+ const v=course.act
+ if(cam>v.length&&(cam+W<v.encore||cam>v.encoreEnd))return
+ const color=lightColors[stage]
+ if(stage<2){
+  g.save();g.globalAlpha=stage?.58:1
+  for(const b of v.tiles)if(b.thin&&b.x+b.w>=cam&&b.x<=cam+W)trialSupport(b)
+  g.restore()
+ }
+ for(const b of v.tiles){
+  if(b.gone||b.x+b.w<cam||b.x>cam+W)continue
+  const {x,w,y}=b
+  if(!b.thin){
+   for(let u=x;u<x+w;u+=96){
+    const width=Math.min(w,x+w-u,96)
+    if(u+width<cam||u>cam+W)continue
+    rect(u,y,width,250-y,strata[stage][3])
+    g.drawImage(art.cliff,0,0,width,Math.min(250-y,206),u,y,width,Math.min(250-y,206))
+   }
+  }else if(stage===2){
+   for(let j=0;j<w-8;j+=9){
+    const h=13+13*Math.sin(j)
+    for(let k=0;k<h;k++)rect(x+j+k*.16,y+9+k,8-k*.3,1,j%2?'#458bbd':'#7545bc')
+   }
+  }
+  lip(x,y,w)
+  if(b.fuse!=null)for(let j=0;j<w;j+=4)rect(x+j,y+Math.sin(j)*5,4,3,'#ffffd8')
+ }
+ if(stage===2)for(const m of v.marks)if(!m.lit&&v.tiles.some(b=>!b.gone&&b.y===m.y+22))marker(m.x,m.y+22)
+ if(stage===0||stage===1)for(const m of v.marks)if(!m.lit){
+  disk(m.x,m.y,16,'#fff3a735')
+  if(!stage)phoenix(m.x,m.y+Math.sin(clock*4)*4)
+  else for(let j=-10;j<=10;j++)rect(m.x-10+Math.abs(j),m.y+j,21-2*Math.abs(j),1,Math.abs(j)<4?'#fffed4':'#ffc13e')
+ }
+ if(stage===1&&v.beam&&v.beam.t<1.16){
+  const b=v.beam
+  rect(b.left+38,b.y-6,b.right-b.left-76,12,'#ffa6394f')
+  for(let j=0;j<24;j++){
+   const x=b.left+38+(j*36+b.t*112)%(b.right-b.left-76)
+   rect(x,b.y-1,13,b.t>.8?5:1,b.t>.8?'#ffebae':'#ffb547')
+  }
+ }
+ if(stage===3){
+  for(const m of v.marks){
+   const y=m.y+54
+   rect(m.x-2,y-54,4,54,'#351a38')
+   for(const k of [0,15,43])rect(m.x-5,y-k,10,3,'#bc9772')
+   if(!m.lit){
+    disk(m.x,y-56,23,'#86efff39')
+    for(let j=0;j<8;j++)disk(m.x+Math.cos(clock*6+j)*2,y-52-j*2,7-j*.7,j>3?'#75e4ff':'#f7ffff')
+   }
+  }
+  g.save()
+  for(let i=0;i<v.history.length;i+=5){
+   const q=v.history[i];rect(q.x,q.y-4,3,2,'#ef9fff9c')
+  }
+  if(v.echo){
+   const q=v.echo
+   g.translate(q.x,q.y);g.scale(q.dir,1);g.globalAlpha=.72
+   disk(0,-27,28,'#c248f999',.7);paintedHero(0)
+   rect(-10,-35,17,2,'#ff307a')
+  }
+  g.restore()
+ }
+ if(stage===4){
+  for(const m of v.marks){
+   arch(m.x,m.y,'#78eeff')
+   disk(m.x,m.y-27,35,'#69eaff42',1.18)
+  }
+  if(v.aim!=null){
+   const a=v.aim,y=p.y
+   const hot=v.phase>(cam>v.length?1.72:2.22)
+   rect(a-81,y-212,162,230,hot?'#ffa12f61':'#ff311531')
+   campaignSprite(4,a+80,y-61,146,112)
+   if(hot)for(let i=0;i<19;i++)campaignSprite(7,a-63+i*7,y-(clock*195+i*24)%119,36,53)
+  }
+ }
+}
+
+function opening(start){
+ course.frontStart=start
  const positions=[[298,896],[260,621,1020],[330,755,1214],[227,533,845,1191],[343,760,1180]][stage]
- course.front=positions.map((x,i)=>({x,origin:x,y:frontY(x),t:0,life:[36,1,1,28,1][stage],i}))
- blocks.push({x:0,w:1400,y:floor,interior:true,surface:frontY})
- course.sections.push({start:0,end:1400,name:frontNames[stage]})
+ course.front=positions.map(x=>x+start).map((x,i)=>({x,origin:x,y:frontY(x),t:0,life:[36,1,1,28,1][stage],i}))
+ blocks.push({x:start,w:1400,y:floor,interior:true,surface:hill})
+ course.sections.push({start,end:start+1400,name:frontNames[stage]})
  // Balconies allow a running jump over the plant, grave or rolling bomb.
  for(const [x,w,h] of [[[91,113,52],[671,112,60]],[],[[116,142,62],[879,144,60]],[[70,88,56],[515,95,51],[935,124,57]],[[95,130,68],[735,133,62]]][stage]){
-  blocks.push({x,w,y:frontY(x)-h,thin:true,interior:true,balcony:true})
+  blocks.push({x:x+start,w,y:hill(x)-h,thin:true,interior:true,balcony:true})
  }
- return 1400
+ return start+1400
 }
 function frontSky(){
- if(cam>=1430||!frontArt.naturalWidth)return
+ const local=cam-course.frontStart
+ if(local<-W||local>=1430||!frontArt.naturalWidth)return
  g.save()
- g.globalAlpha=clamp((1430-cam)/380,0,1)
+ g.globalAlpha=clamp(Math.min(1430-local,local+W)/380,0,1)
  const sw=Math.min(640,244*W/H)
- g.drawImage(frontArt,Math.min(1253-sw,415-sw*.5+cam*.41),stage*251+4,sw,243,0,240-H,W,H)
+ g.drawImage(frontArt,Math.min(1253-sw,415-sw*.5+Math.max(0,local)*.41),stage*251+4,sw,243,0,240-H,W,H)
  const tint=g.createLinearGradient(0,240-H,0,240)
  tint.addColorStop(0,'#1607281f');tint.addColorStop(1,'#12071996')
  rect(0,240-H,W,H,tint)
@@ -2102,7 +2297,7 @@ function frontTick(dt){
    continue
   }
   if(stage===2){
-   if(b.origin>1400&&!b.reflected&&course.mine.breaks.some(edge=>b.x>edge&&b.x<edge+78)){
+   if(b.origin>=course.mine.start&&b.origin<course.mine.end&&!b.reflected&&course.mine.breaks.some(edge=>b.x>edge&&b.x<edge+78)){
     b.life=0;scatter(b.x,b.y,64);continue
    }
    if(b.reflected)b.x+=dt*335
@@ -2138,7 +2333,7 @@ function frontTick(dt){
  }
 }
 function drawFront(){
- for(let x=Math.floor(cam/4)*4;x<Math.min(cam+W+4,1400);x+=4){
+ for(let x=Math.max(course.frontStart,Math.floor(cam/4)*4);x<Math.min(cam+W+4,course.frontStart+1400);x+=4){
   const y=frontY(x+2)
   g.drawImage(art.cliff,x%384,0,4,250-y,x,y,4,250-y)
   if(stage===2){rect(x,y,4,4,'#3d2330');rect(x,y,4,1,'#ffbe7d');if(!(x%16))rect(x,y+4,3,6,'#be7649')}
@@ -2318,7 +2513,7 @@ function missionArt(){
 }
 function buildRoute(){
  course={sections:[],pads:[],mirrors:[]}
- let x=opening()
+ let x=overture()
  const step=51+stage*2,high=4*step
  function ledge(w,h=0,gap=0,props={}){
   const b={x,y:floor-h,w,ridge:true,...props}
@@ -2386,13 +2581,30 @@ function buildRoute(){
   b.rings=descending&&!stage?[[124,3],[158,2],[198,1]].map(([x,k])=>({x,y:floor-k*step-15})):[]
   Object.assign(b,{page:stage*2+Number(descending),pageX:b.x+(descending?43:52),pageY:descending?floor:floor-step*5})
  }
- function road(from,to){
-  routes[stage].slice(from,to).forEach(([w,h,gap],j)=>{
-   const i=from+j,b=ledge(w,h,gap)
-   const type=i===0?1:(i+stage)%3===1?2:stage>=2&&i%3===2?3:stage>=3?4:1
-   enemies.push(enemy(b.x+w*(i%2?.59:.71),b.y,type,23+stage*6,Math.min(54,w*.24)))
-   if(stage>=2&&i%2)traps.push({x:b.x+w*.36,y:b.y,height:[0,0,19,29,42][stage],period:3.8-stage*.36,phase:1})
-  })
+ function repriseRun(width){
+  const v=course.act
+  v.encore=x
+  if(stage===0){
+   ledge(width)
+   for(let i=0;i<3;i++)blocks.push({x:x-width+46+i*208,y:floor-[55,111,64][i],w:153,thin:true,rail:true})
+  }else if(stage===1){
+   for(const h of [0,53,106,52,0])ledge(width/5,h)
+  }else if(stage===2){
+   const base=ledge(width)
+   for(let i=0;i<4;i++){
+    const b={x:base.x+76+i*195,y:floor-[60,116,96,49][i],w:145,interior:true,thin:true,act:true,fuse:null}
+    blocks.push(b);v.tiles.push(b)
+    enemies.push(enemy(b.x+75,floor,3,42,27))
+   }
+  }else if(stage===3){
+   for(const h of [0,55,0,60,0])ledge(150,h,h?57:0)
+  }else{
+   for(const h of [0,60,0,54,0]){
+    const b=ledge(208,h)
+    if(!h)v.marks.push({x:b.x+80,y:b.y})
+   }
+  }
+  v.encoreEnd=x
  }
  function mushrooms(base,n){
   for(let i=0;i<n;i++){
@@ -2406,21 +2618,23 @@ function buildRoute(){
   for(const [w,h,gap] of profile)ledge(w,h,gap)
  }
  if(stage===0){
-  section('荊の獣道',()=>x=adventure(x));x=extendPath(x)
+  x=extendPath(x);passage(0);x=opening(x)
   section('跳ね茸の小径',()=>mushrooms(0,2))
-  road(1,3);passage(0);shaft(false)
+  shaft(false)
   section('梢の大跳躍',()=>mushrooms(high,1))
   ledge(164,high-step);passage(1,high);shaft(true)
-  road(3);x=addAbbey(x);x=addKeep(x)
+  section('荊の獣道',()=>x=adventure(x));x=addAbbey(x);x=addKeep(x);repriseRun(730)
  }else if(stage===1){
+  x=addAbbey(x);x=extendPath(x);x=opening(x)
   section('天へ続く石柱',()=>{
    course.climb=x
    for(let i=0;i<7;i++)ledge(i===3?238:119,52*i,i===6?0:38)
    for(const h of [260,210,155,104,52,0])ledge(134,h)
   })
-  x=extendPath(x);passage(0);x=addAbbey(x);shaft(false);passage(1,high);shaft(true)
-  ledge(160);road(2);x=addKeep(x)
+  shaft(false);passage(1,high);shaft(true);passage(0)
+  ledge(160);repriseRun(900);x=addKeep(x)
  }else if(stage===2){
+  passage(0);x=opening(x);x=addAbbey(x)
   section('地底火薬庫',()=>x=adventure(x))
   section('導火線の坑道',()=>{
    ledge(180)
@@ -2432,11 +2646,11 @@ function buildRoute(){
    ledge(240,0,0,{track:true})
    course.mine={start,end:x,breaks}
   })
-  passage(0);x=extendPath(x);road(2,5);shaft(false)
+  x=extendPath(x);shaft(false)
   bridge([[186,high,65],[186,high+26,80],[175,high,0]])
-  shaft(true);passage(1);road(5);x=addKeep(x);x=addAbbey(x)
+  shaft(true);passage(1);repriseRun(904);x=addKeep(x)
  }else if(stage===3){
-  section('影渡りの回廊',()=>x=adventure(x));x=extendPath(x);x=addAbbey(x);passage(0)
+  shaft(false);passage(1,high);shaft(true);x=opening(x);x=adventure(x)
   section('逆さ鏡の迷宮',()=>{
    // The eastern mirror lights the western seal. Return along the balconies.
    const b=ledge(360),e=ledge(360)
@@ -2447,13 +2661,14 @@ function buildRoute(){
     if(j===2)enemies.push(enemy(u+52,floor-h,2,40,24))
    }
   })
-  road(1,4);shaft(false);passage(1,high);shaft(true)
-  x=addKeep(x);ledge(160);road(4)
+  x=addAbbey(x);x=extendPath(x);repriseRun(864);passage(0)
+  x=addKeep(x)
  }else{
+  x=extendPath(x);x=addAbbey(x);x=opening(x)
   section("噴火の断崖",()=>x=adventure(x));shaft(false)
   bridge([[165,high,75],[172,high+32,78],[170,high,0]])
-  passage(0,high);shaft(true);x=extendPath(x)
-  passage(1);x=addAbbey(x);ledge(160);road(2);x=addKeep(x)
+  passage(0,high);shaft(true)
+  passage(1);repriseRun(1040);x=addKeep(x)
   section('灰燼の脱出路',()=>{
    const start=x
    bridge([[278,0,68],[205,33,70],[199,0,78],[208,39,65],[188,60,78],[206,0,84],[255,0,0]])
@@ -3033,7 +3248,7 @@ function deployTitans(){
   if(fly)o.y-=61
   enemies.push(o)
  }
- add([1020,205,738,968,229][stage],stage%2===1||stage===4,frontY)
+ add(course.frontStart+[1020,205,738,968,229][stage],stage%2===1||stage===4,frontY)
  if(stage!==1)add(course.scene.start+[730,0,1000,1040,1380][stage],stage===0||stage===3,()=>floor)
  if(stage>=1)add(abbey.x+731,stage===2||stage===4,x=>stairY(x-abbey.x))
 }
@@ -3095,11 +3310,22 @@ function planRaids(){
  function wave(x,width,count,style,y=floor,surface=null){
   raids.push({x,width,count:count+Math.ceil(count*.5),style,y,surface,sent:0,delay:0})
  }
- const formations=[
-  ['rush','swarm','pincer'],['rush','armour','rush'],['rush','rush','armour'],
-  ['pincer','swarm','pincer'],['swarm','pincer','swarm']
- ][stage]
- for(const [j,style] of formations.entries())wave([8,492,953][j],440,7+stage,style, floor,frontY)
+ if(stage===0){
+  wave(55,582,9,'rush');wave(741,623,8,'pincer');wave(1395,410,5,'rush')
+  wave(course.act.encore,717,8,'armour')
+ }else if(stage===1)wave(722,188,4,'swarm')
+ else if(stage===2)wave(776,471,7,'rush')
+ else if(stage===3){wave(390,215,4,'swarm');wave(1224,402,5,'pincer')}
+ else{wave(315,509,8,'rush');wave(1070,659,8,'armour')}
+ // Space the assaults around each terrain hazard rather than a fixed wave clock.
+ const assaults=[
+  [[16,390,5,'rush'],[468,868,13,'swarm']],
+  [[12,653,8,'rush'],[814,530,6,'armour']],
+  [[30,1318,19,'rush']],
+  [[70,418,6,'pincer'],[560,315,4,'swarm'],[990,387,8,'pincer']],
+  [[0,622,9,'swarm'],[661,715,10,'pincer']]
+ ]
+ for(const [u,w,n,style] of assaults[stage])wave(course.frontStart+u,w,n,style,floor,frontY)
  const s=course.scene?.start
  const d=district.start
  const a=abbey.x
@@ -3280,7 +3506,8 @@ function loadStage(){
  p={x:42,y:floor,vx:0,vy:0,dir:1,on:true,wall:0,walk:0,lean:0,grace:.09,lock:0,jump:0,
     hp:100,mp:100,starTime:0,inv:0,hurt:0,dash:0,cool:0,airDash:true,combo:0,cut:0,chain:0,
     shield:0,rest:0,buffer:[],charge:null,release:0,safe:[42,floor],hits:new Set(),notice:'',noticeTime:0}
- art=landscape();riseCam=0
+ if(stage===2){p.y=floor-660;p.safe=[42,p.y]}
+ art=landscape();riseCam=stage===2?660:0
 }
 let stick=null,lastTap=null
 // Only a fresh directional input can trigger a dodge. Never count held frames.
@@ -3528,9 +3755,9 @@ function motion(dt){
  if(job===2&&p.charge!==null&&down('jump')&&p.vy>52)p.vy=52
  const ox=p.x,oy=p.y
  p.x=clamp(p.x+p.vx*dt,left,end-10);p.wall=0
- if(!stage&&p.x<1400)for(const b of course.front){
+ if(!stage&&p.x>=course.frontStart&&p.x<course.frontStart+1400)for(const b of course.front){
   // Vault the jaws from the balcony or break through at ground level.
-  if(b.life>0&&b.origin<1400&&ox<=b.x-35&&oy>b.y-54)p.x=Math.min(p.x,b.x-35)
+  if(b.life>0&&b.origin>=course.frontStart&&b.origin<course.frontStart+1400&&ox<=b.x-35&&oy>b.y-54)p.x=Math.min(p.x,b.x-35)
  }
  if(stage===2)for(const b of course.scene.objects){
   if(b.kind==='rock'&&!b.gone&&ox<=b.x-27)p.x=Math.min(p.x,b.x-27)
@@ -3565,7 +3792,8 @@ function motion(dt){
   if(!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
  }
  const low=0
- const target=Math.max(low,240-H+Math.min(158,H*.50)-p.y)
+ const lookDown=stage===2&&p.x<course.act.length?clamp(p.vy*.22,0,53):0
+ const target=Math.max(low,240-H+Math.min(158,H*.50)-p.y-lookDown)
  riseCam=Math.max(low,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
  if(p.on)p.walk+=Math.abs(p.x-ox)*.111
  p.lean+=(clamp(p.vx/160,-1,1)-p.lean)*Math.min(1,dt*15)
@@ -3575,7 +3803,16 @@ function motion(dt){
   if(course.fire&&!course.fire.done)course.fire.wall=p.x-130
   notice('落下 −18 HP')
  }
- if(!locked&&p.x>=gate+56){locked=true;p.safe=[gate+35,floor];notice(names[stage])}
+ if(!locked&&p.x>=gate+56){
+  locked=true;p.safe=[gate+35,floor];notice(names[stage])
+  // Banked sunlight, rescued birds and shattered crystals change the opening of the duel.
+  const n=course.act.crest
+  if(stage===1&&n){p.shield=Math.max(p.shield,2*n);p.fury=Math.max(p.fury||0,1.5*n);spark(p.x,p.y-44,'#ffda78','陽光の加護')}
+  if(!stage&&n===3)p.bird={x:p.x,y:p.y-48,time:9,wait:0}
+  if(stage===2&&n>=3){p.fury=Math.max(p.fury||0,Math.min(7,n));spark(p.x,p.y-44,'#79efff','晶裂')}
+  if(stage===3&&n){p.shield=Math.max(p.shield,Math.min(5,n*2));spark(p.x,p.y-44,'#e2caff','影衣')}
+  if(stage===4&&n>=3){p.fury=Math.max(p.fury||0,4);spark(p.x,p.y-44,'#ff995c','竜炎')}
+ }
  // Ease into each tower as it comes into view.
  let focus=p.x-122
  if(course.mirror?.state===1)focus=p.x-230
@@ -3899,7 +4136,7 @@ function monsters(dt){
     if(!s.through)return false
    }
   }else if(touches(p)){hurt(locked?14+stage*2:14);return false}
-  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>-360
+  return s.x>cam-40&&s.x<cam+400&&s.y<235&&s.y>-360-riseCam
  })
 }
 // A cleared chamber owns its reward until it has been credited once.
@@ -3937,7 +4174,7 @@ function update(dt){
  if(p.fury>0)p.fury-=dt
  mechanisms(dt);raidsTick(dt)
  motion(dt);sword();explore(dt);escort(dt)
- frontTick(dt)
+ frontTick(dt);actTick(dt)
  monsters(dt)
  if(p.award>0)p.award-=dt
  lootTick(dt)
@@ -4116,7 +4353,7 @@ function paint(){
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
  scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep()
- verge(abbey.x,960,stairY);verge(keep.x,864,keepY);drawHalls();routeArt()
+ verge(abbey.x,960,stairY);verge(keep.x,864,keepY);drawHalls();routeArt();actArt()
  for(const o of enemies){
   if(o.battery){if(Math.abs(o.x-cam-W/2)<W/2+50)drawBattery(o);continue}
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
@@ -4229,6 +4466,13 @@ function paint(){
   if(locked){
    for(let i=1;i<4;i++)rect(W*i/4,0,1,5,'#ffda87')
   }else{
+   const needed=[3,4,7,3,3][stage]
+   for(let i=0;i<needed;i++){
+    const x=10+11*i,lit=course.act.crest>i
+    for(let j=-5;j<=5;j++)rect(x-5+Math.abs(j),14+j,11-2*Math.abs(j),1,'#21152d')
+    for(let j=-3;j<=3;j++)rect(x-3+Math.abs(j),14+j,7-2*Math.abs(j),1,lit?lightColors[stage]:'#70566a')
+    if(lit)rect(x-1,12,2,2,'#fff')
+   }
    for(const x of [keep.x+432,district.start,gate-12]){
     const u=x/gate*W
     for(let j=0;j<5;j++)rect(u-3+Math.abs(j-2),j,6-2*Math.abs(j-2),1,'#fff3b0')
