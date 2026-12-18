@@ -19,6 +19,8 @@
   check(chapterPages()===2,'lower page')
   loadStage();resume()
   check(chapterPages()===2,'retained')
+  // Some chapters begin without a nearby target.
+  enemies.push(enemy(p.x+110,p.y,1,30,0))
   action('attack');update(.01)
   check(shots.some(s=>s.type==='star'),'familiar')
  }

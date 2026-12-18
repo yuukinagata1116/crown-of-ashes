@@ -34,7 +34,20 @@
    }else{
     walk(1)
     const d=district
-    if(p.x>=d.start&&p.x<d.start+d.length-30){
+    if(stage===1&&p.x<565){
+     const k=Math.round((floor-p.y)/60)
+     const v=course.act
+     if(p.on&&k<10){
+      const b=v.tiles[k+1]
+      const target=b.x+69
+      const from=k?v.tiles[k]:v.tiles[0]
+      const takeoff=clamp(target,from.x+12,from.x+from.w-12)
+      walk(Math.abs(takeoff-p.x)<2?0:Math.sign(takeoff-p.x))
+      if(Math.abs(takeoff-p.x)<3){
+       v.aim=target;keys.add('jump');action('jump')
+      }
+     }else if(!p.on&&v.aim)walk(Math.abs(p.x-v.aim)<2?0:Math.sign(v.aim-p.x))
+    }else if(p.x>=d.start&&p.x<d.start+d.length-30){
      const door=d.locks.find(g=>!g.open)
      if(door?.seals){
       const seal=door.seals.find(s=>!s.lit)
@@ -91,7 +104,7 @@
    if(p.notice?.includes("落下")&&p.noticeTime===1.1)falls++
   }
   if(!gear.has(n)||!course.mission.done||boss.hp>0||mode!==(n===4?'win':'level')||falls)
-   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,tower:blocks.filter(b=>b.tower).map(b=>p.x-b.x),cam}))
+   throw Error(JSON.stringify({job,stage,mode,falls,x:p.x,y:p.y,hp:p.hp,boss:boss.hp,offset:p.x-district.start,crest:course.act.crest,tower:blocks.filter(b=>b.tower).map(b=>p.x-b.x),cam}))
   out.push({stage,mode,heals,hp:p.hp,length:gate})
   cancelAll()
  }
