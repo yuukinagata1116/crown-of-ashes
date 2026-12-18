@@ -5,22 +5,18 @@
  for(stage=0;stage<5;stage++){
   loadStage();resume()
   check(blocks.filter(b=>b.tower).length===2,'unexpected repeated tower')
-  check(doors.length===3,'room count')
-  check(keep.door.x/gate>.65,'early equipment')
+  check(course.mission,'mission')
+  check((keep.x+432)/gate>.65,'early equipment')
   if(!stage){
    const pad=course.pads[0]
    p.x=pad.x;p.y=pad.y;keys.add('jump');action('jump');run(70)
    check(pad.y-p.y>115,'mushroom launch')
   }else if(stage===1){
-   const b=course.lifts[0]
-   p.x=b.x+44;p.y=b.base;run(200)
-   check(b.y===b.base-145&&p.y===b.y,'ride')
-   p.x=b.x-60;p.y=b.base;run(300)
-   check(b.y===b.base,'lift reset')
+   check(blocks.some(b=>b.x===course.climb&&b.ridge),'climb')
   }else if(stage===2){
-   p.x=course.cart.start+100
-   run(290)
-   check(p.hp<100&&inCart(),'missed jump recovery')
+   p.x=course.mine.start+100
+   run(100)
+   check(p.x===course.mine.start+100,'forced motion')
   }else if(stage===3){
    p.x=course.mirror.east
    keys.add('right');run(95)

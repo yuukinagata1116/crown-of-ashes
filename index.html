@@ -146,11 +146,6 @@ footer{width:100%;gap:1.4cqw;line-height:1.4}
  #party strong{top:3%;font-size:4cqw}
 }
 #zone{white-space:pre-line}
-#vault{position:absolute;transform:translateX(-50%);z-index:3;white-space:nowrap;min-height:44px;
- font:bold clamp(12px,3.3cqw,17px) serif;color:#fff0bb;background:linear-gradient(#743625,#36192a 50%,#200e1c);
- border:1px solid #ffdd88;box-shadow:0 0 12px #ffae3477,inset 0 0 0 3px #2a1320,inset 0 0 0 4px #9c6b42;
- padding:8px 14px;border-radius:14px 3px;text-shadow:0 1px #210d12}
-#vault:after{content:"";position:absolute;left:calc(50% - 7px);bottom:-9px;border:7px solid transparent;border-top-color:#ffdb86;border-bottom:0}
 article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3),url(cover.webp) center 33%/cover;justify-content:flex-end;padding-bottom:4%}
 .cover #crest{height:33%;width:98%;filter:drop-shadow(0 2px 3px #000)}
 .cover footer{width:auto;font-size:min(3.6cqw,3.6vh)}
@@ -162,7 +157,7 @@ article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3
 <section>
 <header><div id="bars"><span id="stats"></span><i><b id="hp"></b></i><i><b id="mp"></b></i></div><div id="zone"></div><button id="pause" aria-label="一時停止">Ⅱ</button></header>
 <canvas width="360" height="240"></canvas>
-<button id="vault" hidden></button>
+
 <article class="cover">
 <svg id="crest" viewBox="0 0 700 144" role="img" aria-label="Crown of Ashes 灰の王冠">
  <defs><linearGradient id="leaf" x2="0" y2="1">
@@ -174,7 +169,7 @@ article.cover{background:linear-gradient(transparent 40%,#07131bbe 71%,#050c15b3
  <path d="M60 107Q120 138 255 120L233 115M640 107Q580 138 445 120L467 115" fill="none" stroke="#ecc077" stroke-width="2"/>
 </svg>
 <div hidden><h1></h1><div id="subtitle"></div></div>
-<footer><span id="note">突破戦　◆　BREAKTHROUGH 29</span>
+<footer><span id="note">灰燼戦線　◆　ASHFALL 30</span>
 <div><button id="start">冒険開始</button><button id="revisit" hidden>再探索</button> </div>
 <span id="hint">通常攻撃 MP 0　◆　必殺技 MP 5 / 15 / 30</span></footer></article>
 <div id="party" hidden><strong>✧　英雄選択　✧</strong>
@@ -377,7 +372,7 @@ function paintedHero(progress){
  }
  if(p.hurt>0)disk(0,-21,17,'#ff524566')
 }
-const [lords,hunt,wardens,vaults]=['lords','hunt','wardens','vaults'].map(file=>{
+const [lords,hunt,wardens]=['lords','hunt','wardens'].map(file=>{
  const image=new Image();image.src=file+'.webp';return image
 })
 // Atlas regions end at the feet. The last three numbers pin the torso in each pose.
@@ -419,7 +414,7 @@ function populate(){
  const cast=[[0,1,0],[2,0,2],[1,1,2],[2,1,0],[0,2,1]][stage]
  let i=0
  for(const o of enemies){
-  if(!o.scene&&!o.battery&&o.id!==2&&i++%2===0)o.species=cast[Math.floor(i/2)%3]
+  if(!o.reaper&&!o.guardian&&!o.scene&&!o.battery&&o.id!==2&&i++%2===0)o.species=cast[Math.floor(i/2)%3]
  }
  for(const shaft of blocks.filter(b=>b.tower)){
   const ledges=blocks.filter(b=>b.shaft===shaft)
@@ -950,7 +945,7 @@ function landscape(){
  })
  const land=layer(end,250,()=>{
   for(const s of blocks){
-   if(s.ridge||s.interior||s.lift||s.ferry||s.rail)continue
+   if(s.ridge||s.interior||s.lift||s.rail)continue
    g.save();g.beginPath();g.rect(s.x,s.y,s.w,s.thin?12:250);g.clip()
    rect(s.x,s.y,s.w,250,ink)
    for(let y=s.y;y<250;y+=12)for(let x=s.x-(y-s.y)%24;x<s.x+s.w;x+=24){
@@ -988,7 +983,7 @@ function vistas(){
  const top=Math.ceil(stage*h)+3,height=Math.floor(h)-6
  const view=height*.84,width=view*W/H
  // The landscape travels continuously from one end of its painting to the other.
- const progress=(room?outside.cam:cam)/gate
+ const progress=cam/gate
  const sx=(w-width)*(.16+.78*progress)
  g.drawImage(panorama,sx,top+(height-view)*Math.max(0,1-riseCam/440),width,view,0,240-H,W,H)
  const veil=g.createLinearGradient(0,240-H,0,240)
@@ -1073,8 +1068,8 @@ const routes=[
 // Each chapter has a different traversal rule. Positions below are local to the crossing.
 let district
 function extendPath(x){
- const name=['蛍火の樹冠','双星の封門','水晶の渡し','亡霊の決闘場','崩落の竜橋'][stage]
- const d=district={start:x,name,parts:[],events:[],locks:[],boats:[],tiles:[],gaps:[],lights:[]}
+ const name=['蛍火の樹冠','双星の封門','水晶の飛び石','亡霊の決闘場','崩落の竜橋'][stage]
+ const d=district={start:x,name,parts:[],events:[],locks:[],tiles:[],gaps:[],lights:[]}
  function block(u,w,h=0,props={}){
   const b={x:x+u,w,y:floor-h,...props}
   blocks.push(b);return b
@@ -1115,10 +1110,8 @@ function extendPath(x){
   d.length=1190
  }else if(stage===2){
   block(0,212);block(682,200);block(1392,232)
-  for(const [u,travel] of [[212,350],[882,390]]){
-   const boat=block(u,120,0,{thin:true,ferry:true,origin:x+u,travel,dir:1,wait:0,active:false})
-   d.boats.push(boat)
-  }
+  for(const [u,w,h] of [[262,146,34],[464,160,59],[941,166,43],[1174,158,17]])block(u,w,h)
+  d.gaps.push(...[212,408,624,882,1107,1332].map(u=>x+u))
   foe(778,3)
   for(const u of [466,1168])d.events.push({x:x+u,base:floor,age:0,delay:.76,lead:149})
   for(const u of [398,505,613,1040,1165,1280])d.parts.push({x:x+u,y:floor,index:d.parts.length})
@@ -1190,27 +1183,6 @@ function trials(dt){
    }
   }
   if(gate.open)spark(gate.x,120,'#ffdd72')
- }
- for(const b of d.boats){
-  const margin=b.active?5:-5
-  const aboard=p.on&&p.y===b.y&&p.x>b.x-margin&&p.x<b.x+b.w+margin
-  if(!b.active){
-   // Call the boat from the opposite bank when backtracking.
-   if(!aboard){
-    const bank=b.dir===1?b.origin+b.travel+b.w:b.origin
-    if(Math.abs(p.x-bank)<50){b.active=true;b.wait=0}
-    continue
-   }
-   b.active=true;b.wait=.48
-  }
-  if((b.wait-=dt)>0)continue
-  const nx=clamp(b.x+b.dir*109*dt,b.origin,b.origin+b.travel)
-  if(aboard)p.x+=nx-b.x
-  b.x=nx
-  if(nx===b.origin||nx===b.origin+b.travel){
-   b.dir*=-1;b.wait=1.35
-   if(!aboard)b.active=false
-  }
  }
  for(const b of d.tiles){
   if(!b.timer&&p.on&&p.y===floor&&p.x>=b.x&&p.x<b.x+b.w)b.timer=2.78
@@ -1446,7 +1418,7 @@ function drawDistrict(){
 }
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
-let blocks,items,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,loot=0,stageLoot=0
+let blocks,enemies,shots,fx,boss,p,end,gate,art,locked,freeze,last=0,power=0,loot=0,stageLoot=0
 const gear=new Set()
 let job=0
 const classes=[
@@ -1520,7 +1492,7 @@ function weapon(x,y,t){
  if(gear.has(0)||gear.has(4))for(const a of [-1,1])disk(0,a*15,3,gem)
  g.restore()
 }
-let room=null,doors=[],outside
+const bottles=new Map()
 // Ascending conveyor route above the ground patrols. Drop through to the blue vault.
 function drawBoughs(){
  const [bark,moss,light]=[
@@ -1528,22 +1500,8 @@ function drawBoughs(){
   ['#39335e','#346597','#76fafa'],['#423052','#735384','#edcdff'],['#502233','#ae4537','#ffb645']
  ][stage]
  for(const s of blocks){
-  if(s.x>cam+W||s.x+s.w<cam||!(s.lift||s.rail||s.ferry))continue
+  if(s.x>cam+W||s.x+s.w<cam||!(s.lift||s.rail))continue
   const x=s.x,y=s.y
-  if(s.ferry){
-   for(let j=0;j<16;j++){
-    rect(x+j,y+j,s.w-j*2,1,j%4?'#2d3653':'#6995ab')
-   }
-   for(let j=0;j<5;j++){
-    const u=x+14+j*23
-    disk(u,y+8,5,'#0d1d38');disk(u,y+8,3,'#47daec');rect(u-1,y+6,2,4,'#fff')
-   }
-   rect(x,y,s.w,2,'#cafbff')
-   for(const u of [x+6,x+s.w-6]){
-    rect(u-2,y-22,4,22,'#37243b');disk(u,y-23,10,'#75ffff45');disk(u,y-23,4,'#a4ffff')
-   }
-   continue
-  }
   for(let j=0;j<s.w;j++){
    const u=x+j,r=Math.min(j,s.w-j,9),h=3+r+Math.sin(u*.21)*2
    rect(u,y,1,h,'#211528')
@@ -1561,7 +1519,7 @@ function drawBoughs(){
     if(stage>1||j%3===0)disk(u,y+len+3,1,stage===0?'#ffb2ca':light)
    }
   }
-  if(s.lift||s.ferry)for(let k=0;k<10;k++){
+  if(s.lift)for(let k=0;k<10;k++){
    const yy=(clock*20+k*7)%23
    rect(x+(k*23)%s.w,y+26-yy,2,2,light+'b0')
   }
@@ -1689,7 +1647,7 @@ function drawBattery(o){
  rect(x-20,y-73,40,3,'#1d1027');rect(x-20,y-73,40*o.hp/o.max,2,accent)
 }
 function escort(dt){
- if(!p.bird||room)return
+ if(!p.bird)return
  const b=p.bird
  b.time-=dt;b.wait-=dt
  b.x+=(p.x+24*p.dir-b.x)*Math.min(1,dt*7)
@@ -1812,7 +1770,7 @@ function pageArt(s){
  }
 }
 function explore(dt){
- if(!room)for(const s of blocks){
+ for(const s of blocks){
   if(s.page==null||pages.has(s.page)||Math.abs(p.x-s.pageX)>23||Math.abs(p.y-s.pageY)>28)continue
   pages.add(s.page)
   notice(pages.size===1?'星の頁　精霊が仲間に！':'星の頁　'+pages.size+' / 10')
@@ -1885,13 +1843,6 @@ function adventure(x){
  }
  return w.end
 }
-function mounted(){
- const w=course?.scene
- if(room||!w)return false
- if(!stage&&p.x>abbey.x+24&&p.x<abbey.x+884)return true
- if(stage===4&&w.reward&&p.x>course.fire.start&&p.x<course.fire.end-125)return true
- return (stage===0||stage===4)&&p.x>=w.start+45&&p.x<w.end-110
-}
 function blast(x,y,r){
  fx.push({x,y,life:.52,burst:true})
  for(const o of enemies)if(o.scene&&o.hp>0&&Math.hypot(x-o.x,y-o.y+18)<r)strike(o,48,Math.sign(o.x-x))
@@ -1946,17 +1897,7 @@ function siegeArt(){
 }
 function adventureTick(dt){
  const w=course.scene
- if(!w||p.x<w.start-220||p.x>w.end+60&&!mounted())return
- const ride=mounted()
- if(ride&&stage===4){
-  w.shot-=dt
-  if(w.shot<=0&&(p.cut>0||down('attack'))){
-   w.shot=.155
-   const target=forwardTarget(p.x,p.y,1)
-   const a=target?Math.atan2(target.y-p.y+4,target.x-p.x):0
-   shots.push({type:'star',x:p.x+18,y:p.y-20,vx:365*Math.cos(a),vy:365*Math.sin(a),r:6,dmg:16,hits:new Set()})
-  }
- }
+ if(!w||p.x<w.start-220||p.x>w.end+60)return
  for(const b of w.objects){
   if(b.gone)continue
   const dx=b.x-p.x,dy=b.y-p.y
@@ -2008,18 +1949,6 @@ const wonderFrames=[
 function wonderFrame(i,x,y,w,h){
  if(!wonderArt.naturalWidth)return
  g.drawImage(wonderArt,...wonderFrames[i],Math.round(x),Math.round(y),w,h)
-}
-function rideArt(){
- if(!mounted()){hero();return}
- const flying=stage===4,phase=Math.floor(clock*9)%4
- const k=flying?3+[0,1,2,1][phase]:p.on?phase%2:2
- for(let i=0;i<14;i++){
-  const t=(i*.31+clock*2)%1
-  rect(p.x-22-t*82,p.y-12-14*Math.sin(i*4)-t*9,5-3*t,2,flying?'#ffbf48':'#b7ffb5')
- }
- if(!flying){g.save();g.translate(p.x,p.y);g.scale(p.dir,1);wonderFrame(k,-47,-68,88,70);g.restore()}
- g.save();g.translate(p.x,p.y-(flying?13:17));g.scale(.85,.85);g.translate(-p.x,-p.y);hero();g.restore()
- if(flying)wonderFrame(k,p.x-68,p.y-53,112,98)
 }
 function adventureArt(){
  const w=course.scene
@@ -2096,7 +2025,7 @@ function legionFrame(i,x,y,w,h,flip=false,angle=0){
  if(flip)g.scale(-1,1)
  g.drawImage(legionArt,...frames30[i],-w/2,-h,w,h);g.restore()
 }
-const frontNames=['炎上の樹上砦','巨神の鉄槌','暴走火薬列車','血月の墓標','飛竜の急襲']
+const frontNames=['炎上の樹上砦','巨神の鉄槌','爆雷の鉱山','血月の墓標','飛竜の急襲']
 const profiles=[
  [[0,0],[210,0],[398,85],[610,85],[861,0],[1070,0],[1230,49],[1400,0]],
  [[0,0],[125,0],[350,104],[557,104],[700,166],[860,166],[1180,0],[1400,0]],
@@ -2117,14 +2046,14 @@ function opening(){
  course.front=positions.map((x,i)=>({x,origin:x,y:frontY(x),t:0,life:[36,1,1,28,1][stage],i}))
  blocks.push({x:0,w:1400,y:floor,interior:true,surface:frontY})
  course.sections.push({start:0,end:1400,name:frontNames[stage]})
- // Balconies allow a running jump over the plant, grave or spiked cart.
+ // Balconies allow a running jump over the plant, grave or rolling bomb.
  for(const [x,w,h] of [[[91,113,52],[671,112,60]],[],[[116,142,62],[879,144,60]],[[70,88,56],[515,95,51],[935,124,57]],[[95,130,68],[735,133,62]]][stage]){
   blocks.push({x,w,y:frontY(x)-h,thin:true,interior:true,balcony:true})
  }
  return 1400
 }
 function frontSky(){
- if(room||cam>=1430||!frontArt.naturalWidth)return
+ if(cam>=1430||!frontArt.naturalWidth)return
  g.save()
  g.globalAlpha=clamp((1430-cam)/380,0,1)
  const sw=Math.min(640,244*W/H)
@@ -2169,7 +2098,7 @@ function frontTick(dt){
    continue
   }
   if(stage===2){
-   if(b.origin>1400&&!b.reflected&&course.cart.breaks.some(edge=>b.x>edge&&b.x<edge+78)){
+   if(b.origin>1400&&!b.reflected&&course.mine.breaks.some(edge=>b.x>edge&&b.x<edge+78)){
     b.life=0;scatter(b.x,b.y,64);continue
    }
    if(b.reflected)b.x+=dt*335
@@ -2228,15 +2157,163 @@ function drawFront(){
    rect(x-12,-410,24,354+v,'#3e2540');rect(x-7,-410,6,354+v,'#ffbb51')
    legionFrame(1,x,v,76,88)
    if(t%2.3>.21&&t%2.3<.92)rect(x-43,y-6,86,6,'#ff4a23')
-  }else if(stage===2)legionFrame(2,x,y,62,57,b.reflected)
+  }else if(stage===2){
+   disk(x,y-20,21,'#151226');disk(x,y-20,18,'#453960')
+   disk(x-6,y-26,7,'#746688')
+   for(let j=0;j<10;j++)rect(x+j,y-38-j,3,3,'#dfc484')
+   disk(x+11,y-48,5,'#ff7c24');disk(x+11,y-48,3,'#ffffb1')
+   stamp(['.wwww.','wwwwww','wawwaw','wwwwww','.w.w..'],{w:'#fff2cc',a:'#1e0e21'},x-6,y-23,2)
+  }
   else if(stage===3){
    legionFrame(3,x,y,43,74)
    legionFrame(5,x,y-61+5*Math.sin(t*4),32,30)
   }else legionFrame(4,x,y,133,101,false,.12*Math.sin(t*8))
  }
 }
+// Five on-foot encounters. Only the current chapter is constructed.
+const campaign=new Image()
+campaign.src='campaign.webp'
+const campaignRects={3:[0,415,425,410],4:[425,413,402,397],5:[841,411,413,398],6:[0,830,433,421],7:[441,830,372,410],8:[818,835,436,414]}
+function campaignSprite(id,x,y,w,h,flip=false){
+ if(!campaign.naturalWidth)return
+ g.save();g.translate(Math.round(x),Math.round(y));g.scale(flip?-1:1,1)
+ g.drawImage(campaign,...campaignRects[id],-w/2,-h,w,h)
+ g.restore()
+}
+function mission(start,h){
+ const y=floor-h,end=start+[789,852,1120,500,615][stage]
+ const m=course.mission={start,end,y,time:0,locked:stage!==2,targets:[],hp:106}
+ course.sections.push({start,end,name:['囚われの精霊','落日の回廊','迫る崩落','死神の決闘','竜爪の防壁'][stage]})
+ if(stage===2){
+  let x=start
+  for(const [w,e,gap] of [[221,0,53],[181,37,59],[148,65,42],[159,15,59],[198,0,0]]){
+   blocks.push({x,y:y-e,w,ridge:true});x+=w+gap
+  }
+ }else blocks.push({x:start,y,w:end-start,ridge:true})
+ if(stage===0){
+  for(const [u,e] of [[76,52],[195,102],[310,148],[440,91],[572,52]]){
+   blocks.push({x:start+u,y:y-e,w:114,thin:true,rail:true})
+   if(e!==52)m.targets.push({x:start+u+53,y:y-e})
+  }
+ }else if(stage===1){
+  for(const u of [176,404,636])m.targets.push({x:start+u,y,phase:0})
+ }else if(stage===3){
+  const o=m.foe=enemy(start+343,y,4,118,153)
+  o.reaper=true;enemies.push(o)
+ }
+ return end
+}
+function reaperAI(o,dt,dir){
+ const m=course.mission
+ if(p.x<m.start+12){o.wait=1.2;return}
+ if(o.wait>.52)o.dir=dir
+ if(o.wait<=0){
+  o.phase++;o.wait=1.68;o.swing=.44
+  if(o.phase%2)o.rush=.31
+  else{
+   o.x=clamp(p.x-dir*96,m.start+28,m.end-30)
+   o.dir=Math.sign(p.x-o.x)||1
+   spark(o.x,o.y-45,'#ff93ff')
+   for(const h of [12,78])bolt(o.x,o.y-h,163*o.dir,0,7)
+  }
+ }
+ o.rush-=dt
+ o.x=clamp(o.x+dt*(o.rush>0?o.dir*450:o.wait>.52?dir*44:0),m.start+24,m.end-32)
+}
+function missionTick(dt){
+ const m=course.mission
+ if(m.done||p.x<m.start||p.x>m.end)return
+ m.time+=dt
+ if(stage===0){
+  for(const b of m.targets)if(!b.lit&&Math.abs(p.x-b.x)<32&&Math.abs(p.y-b.y)<28){
+   b.lit=true;spark(b.x,b.y-20,'#a8ffbc','救出')
+  }
+  m.done=m.targets.every(b=>b.lit)
+ }else if(stage===1){
+  // Each marked slab must be baited into smashing its own seal.
+  for(const b of m.targets){
+   if(b.lit)continue
+   if(!b.phase&&Math.abs(p.x-b.x)<37)b.phase=.001
+   if(b.phase>0)b.phase+=dt
+   if(b.phase>.86){
+    b.lit=true;scatter(b.x,m.y-20,86)
+    if(Math.abs(p.x-b.x)<47&&p.y>m.y-100)hurt(16)
+    spark(b.x,m.y-30,'#ffdf89')
+   }
+  }
+  m.done=m.targets.every(b=>b.lit)
+ }else if(stage===2){
+  m.wall=(m.wall??m.start-145)+dt*131
+  if(m.wall>p.x-14){hurt(12);m.wall=p.x-135}
+  m.done=p.x>m.end-65
+ }else if(stage===3)m.done=m.foe.hp<=0
+ else{
+  const t=m.time%4.1,x=m.end-115
+  if(t<.8)m.aim=clamp(p.x,m.start+40,x)
+  if(t>=1.14&&t<1.49&&Math.abs(p.x-m.aim)<42)hurt(15)
+  if(t>=1.55&&t<2.5&&m.time>(m.next||0)){
+   m.next=m.time+.29;bolt(x,m.y-17,-172,0,7)
+  }
+  if(t>2.45){
+   const q=shots.find(a=>a.dmg&&!a.hits.has(m)&&Math.abs(a.x-x)<50&&Math.abs(a.y-m.y+34)<44)
+   const cut=!job&&p.cut>0&&!p.hits.has(m)&&Math.abs(p.x-x)<79&&Math.abs(p.y-m.y)<62
+   if(q||cut){
+    if(q)q.hits.add(m)
+    else p.hits.add(m)
+    m.hp-=q?.dmg||24+power;spark(x,m.y-64,'#ffe593')
+   }
+  }
+  m.done=m.hp<=0
+ }
+ if(m.done){
+  p.shield=Math.max(p.shield,3)
+  spark(p.x,p.y-42,'#ffe991','突破')
+ }
+}
+function missionArt(){
+ const m=course.mission
+ if(cam+W<m.start||cam>m.end||m.done)return
+ const y=m.y,t=m.time
+ if(m.locked&&m.targets.length){
+  const u=clamp(p.x,m.start+25,m.end-40)
+  for(const [i,b] of m.targets.entries()){
+   disk(u+(i-1)*13,p.y-60,5,'#271632')
+   disk(u+(i-1)*13,p.y-60,3,b.lit?'#a1ffae':'#825b51')
+  }
+ }
+ if(m.locked)for(let j=0;j<28;j++)rect(m.end-9+Math.sin(j*.4+clock*5)*3,y-j*7,5,6,lightColors[stage])
+ if(stage===0){
+  for(const b of m.targets)if(!b.lit){
+   phoenix(b.x,b.y-26+Math.sin(clock*4)*3)
+   for(let k=-2;k<=2;k++)rect(b.x+k*8,b.y-46,2,46,'#ffdc86')
+   for(const h of [4,42])rect(b.x-19,b.y-h,39,4,'#a87140')
+  }
+ }else if(stage===1){
+  for(const b of m.targets)if(!b.lit){
+   const d=clamp((b.phase-.52)*3,0,1)
+   campaignSprite(6,b.x,y-98+98*d,75,81)
+   rect(b.x-34,y-5,68,5,b.phase?'#ff5537':'#ffce65')
+   if(b.phase)rect(b.x-34,y-96,68,93,'#ff351d44')
+  }
+ }else if(stage===2&&m.wall){
+  for(let j=0;j<6;j++)campaignSprite(6,m.wall-47+Math.sin(clock*25+j)*6,y+12-j*54,102,94)
+ }else if(stage===3&&m.foe.wait<.52){
+  const o=m.foe
+  rect(o.x+(o.dir>0?0:-145),y-48,145,48,'#a037ff69')
+ }else if(stage===4){
+  const a=t%4.1,x=m.end-115
+  if(a<1.6&&m.aim){
+   rect(m.aim-42,y-210,84,210,'#ff34284a')
+   campaignSprite(5,m.aim,y-123+122*clamp((a-.83)*3.3,0,1),102,104)
+  }
+  const v=y-(a>2.45?0:63)
+  campaignSprite(4,x+35,v,159,128)
+  rect(x-19,v-132,108,5,'#260c13');rect(x-18,v-131,m.hp,3,a>2.45?'#ffe984':'#ee3c48')
+  if(a>2.45)campaignSprite(7,x-24,y-29,33,40)
+ }
+}
 function buildRoute(){
- course={sections:[],pads:[],lifts:[],mirrors:[]}
+ course={sections:[],pads:[],mirrors:[]}
  let x=opening()
  const step=51+stage*2,high=4*step
  function ledge(w,h=0,gap=0,props={}){
@@ -2244,9 +2321,9 @@ function buildRoute(){
   blocks.push(b);x+=w+gap
   return b
  }
- function roomFloor(kind,h=0){
-  const b=ledge(396,h)
-  doors.push({x:b.x+198,y:b.y,kind})
+ function passage(index,h=0){
+  if(index===1){ledge(150,h,42);ledge(136,h+36,45);ledge(108,h);return}
+  x=mission(x,h)
  }
  function section(name,make){
   const start=x
@@ -2277,31 +2354,27 @@ function buildRoute(){
   ledge(198,base+108*n)
   for(let i=n*2-1;i>=0;i--)ledge(133,base+i*54)
  }
- function elevator(base){
-  const b=ledge(152,base,0,{interior:true,thin:true,elevator:true,base:floor-base})
-  course.lifts.push(b)
- }
  function bridge(profile){
   for(const [w,h,gap] of profile)ledge(w,h,gap)
  }
  if(stage===0){
-  section('白鹿の疾走',()=>x=adventure(x));x=extendPath(x)
+  section('荊の獣道',()=>x=adventure(x));x=extendPath(x)
   section('跳ね茸の小径',()=>mushrooms(0,2))
-  road(1,3);roomFloor(0);shaft(false)
+  road(1,3);passage(0);shaft(false)
   section('梢の大跳躍',()=>mushrooms(high,1))
-  ledge(164,high-step);roomFloor(1,high);shaft(true)
+  ledge(164,high-step);passage(1,high);shaft(true)
   road(3);x=addAbbey(x);x=addKeep(x)
  }else if(stage===1){
-  section('日輪の大歯車',()=>{
-   ledge(160);elevator(0);ledge(218,145,58);ledge(177,172)
-   elevator(172);ledge(248,317)
+  section('天へ続く石柱',()=>{
+   course.climb=x
+   for(let i=0;i<7;i++)ledge(i===3?238:119,52*i,i===6?0:38)
    for(const h of [260,210,155,104,52,0])ledge(134,h)
   })
-  x=extendPath(x);roomFloor(0);x=addAbbey(x);shaft(false);roomFloor(1,high);shaft(true)
+  x=extendPath(x);passage(0);x=addAbbey(x);shaft(false);passage(1,high);shaft(true)
   ledge(160);road(2);x=addKeep(x)
  }else if(stage===2){
   section('地底火薬庫',()=>x=adventure(x))
-  section('暴走トロッコ',()=>{
+  section('導火線の坑道',()=>{
    ledge(180)
    const start=x
    const breaks=[]
@@ -2309,13 +2382,13 @@ function buildRoute(){
     ledge(w,0,78,{track:true});breaks.push(x-78)
    }
    ledge(240,0,0,{track:true})
-   course.cart={start,end:x,breaks}
+   course.mine={start,end:x,breaks}
   })
-  roomFloor(0);x=extendPath(x);road(2,5);shaft(false)
+  passage(0);x=extendPath(x);road(2,5);shaft(false)
   bridge([[186,high,65],[186,high+26,80],[175,high,0]])
-  shaft(true);roomFloor(1);road(5);x=addKeep(x);x=addAbbey(x)
+  shaft(true);passage(1);road(5);x=addKeep(x);x=addAbbey(x)
  }else if(stage===3){
-  section('影渡りの回廊',()=>x=adventure(x));x=extendPath(x);x=addAbbey(x);roomFloor(0)
+  section('影渡りの回廊',()=>x=adventure(x));x=extendPath(x);x=addAbbey(x);passage(0)
   section('逆さ鏡の迷宮',()=>{
    // The eastern mirror lights the western seal. Return along the balconies.
    const b=ledge(360),e=ledge(360)
@@ -2326,13 +2399,13 @@ function buildRoute(){
     if(j===2)enemies.push(enemy(u+52,floor-h,2,40,24))
    }
   })
-  road(1,4);shaft(false);roomFloor(1,high);shaft(true)
+  road(1,4);shaft(false);passage(1,high);shaft(true)
   x=addKeep(x);ledge(160);road(4)
  }else{
-  section("火鳥の空戦",()=>x=adventure(x));shaft(false)
+  section("噴火の断崖",()=>x=adventure(x));shaft(false)
   bridge([[165,high,75],[172,high+32,78],[170,high,0]])
-  roomFloor(0,high);shaft(true);x=extendPath(x)
-  roomFloor(1);x=addAbbey(x);ledge(160);road(2);x=addKeep(x)
+  passage(0,high);shaft(true);x=extendPath(x)
+  passage(1);x=addAbbey(x);ledge(160);road(2);x=addKeep(x)
   section('灰燼の脱出路',()=>{
    const start=x
    bridge([[278,0,68],[205,33,70],[199,0,78],[208,39,65],[188,60,78],[206,0,84],[255,0,0]])
@@ -2343,7 +2416,7 @@ function buildRoute(){
  const reprise=[
   [district.start+390,district.start+804],
   [district.start+180,district.start+806],
-  stage===2?[course.cart.start+301,course.cart.start+1060]:[],
+  stage===2?[course.mine.start+301,course.mine.start+1060]:[],
   [abbey.x+105,abbey.x+730],
   stage===4?[course.fire.start+445,course.fire.start+1110]:[]
  ][stage]
@@ -2431,24 +2504,10 @@ function shaftArt(s){
  }
 }
 function routeTick(dt){
+ missionTick(dt)
  siegeTick(dt)
  adventureTick(dt)
  shaftTick(dt)
- for(const b of course.lifts){
-  const riding=p.on&&p.y===b.y&&p.x>b.x-5&&p.x<b.x+b.w+5
-  const top=b.base-145
-  if(riding&&p.x>b.x+12)b.wait=1
-  else if(p.on&&p.x>=b.x+b.w&&p.x<b.x+b.w+56&&p.y===top)b.wait=1
-  else b.wait=Math.max(0,(b.wait||0)-dt)
-  const delta=clamp((b.wait?top:b.base)-b.y,-97*dt,115*dt)
-  b.y+=delta
-  // The platform follows the rim, carrying the rider horizontally as well.
-  const old=b.x
-  b.pivot??=b.x
-  b.angle=(b.base-b.y)*Math.PI/145
-  b.x=b.pivot+Math.sin(b.angle)*43
-  if(riding){p.y=b.y;p.x+=b.x-old}
- }
  const m=course.mirror
  if(m&&m.state<2){
   if(!m.state&&p.x>=m.east-16&&p.x<m.gate+10){
@@ -2462,16 +2521,13 @@ function routeTick(dt){
  }
  const f=course.fire
  if(f&&!f.done&&p.x>=f.start){
-  f.wall=(f.wall??f.start-94)+dt*171
+  f.wall=(f.wall??f.start-94)+dt*145
   if(p.x>=f.end-66){f.done=true;spark(p.x,p.y-25,'#fff7ad')}
   else if(p.x<f.wall+12){hurt(14);f.wall=p.x-105}
  }
 }
-function inCart(){
- const c=course.cart
- return !room&&c&&p.x>=c.start&&p.x<c.end
-}
 function routeArt(){
+ missionArt()
  drawFront()
  siegeArt()
  adventureArt()
@@ -2483,18 +2539,6 @@ function routeArt(){
    if(j%13===0)disk(x+j,y+12-h,2,'#ffe9ac')
   }
   for(let i=0;i<3;i++)for(let j=-6;j<=6;j++)rect(x+j,y-9-i*10+Math.abs(j)-Math.sin(clock*6)*2,2,2,'#fff7a5')
- }
- for(const b of course.lifts){
-  if(b.x<cam-160||b.x>cam+W)continue
-  g.save();g.translate((b.pivot??b.x)+76,b.base-72)
-  g.rotate(-(b.angle||0));wonderFrame(6,-81,-81,162,162)
-  g.restore()
-  for(let j=0;j<13;j++){
-   const a=j*Math.PI*2/13+clock*.55
-   disk((b.pivot??b.x)+76+85*Math.cos(a),b.base-72+85*Math.sin(a),2,'#ffe395')
-  }
-  if(b.angle>1.12&&b.angle<2.85)for(let j=-7;j<=7;j++)for(let k=0;k<2;k++)rect(b.x+45+j,b.y-58+Math.abs(j)+7*k,2,3,'#fff396')
-  lip(b.x,b.y,b.w);disk(b.x+76,b.y+8,10,'#502449');disk(b.x+76,b.y+8,7,'#ffda57')
  }
  const m=course.mirror
  if(m&&cam+W>m.west-90&&cam<m.gate+32){
@@ -2525,7 +2569,7 @@ function routeArt(){
    if(p.x>m.west-90&&p.x<m.gate)for(let i=-6;i<=6;i++)rect(cam+(m.state?37:321)+(m.state?1:-1)*Math.abs(i),104+i,3,2,'#ffda77')
   }
  }
- const c=course.cart
+ const c=course.mine
  if(c&&cam+W>=c.start&&cam<c.end){
   for(const b of blocks)if(b.track&&b.x<cam+W&&b.x+b.w>cam){
    for(let j=10;j<b.w-15;j+=61){
@@ -2549,144 +2593,6 @@ function routeArt(){
   }
  }
 }
-function drawCart(){
- if(!inCart())return
- const x=p.x,y=p.y
- for(let j=0;j<13;j++)rect(x-21+j*.36,y-19+j,42-j*.72,1,j%4?'#583449':'#ce8752')
- for(const side of [-1,1]){
-  disk(x+12*side,y-5,6,'#171329');disk(x+12*side,y-5,4,'#90bfcb')
-  const a=p.x*.18
-  disk(x+12*side+Math.sin(a)*2,y-5+Math.cos(a)*2,2,'#263343')
- }
- rect(x-22,y-21,44,3,'#e8c782')
-}
-// Tapping the doorway is independent of the small drop-through control.
-canvas.addEventListener('pointerdown',e=>{
- if(mode!=='play'||locked)return
- const b=canvas.getBoundingClientRect()
- const x=(e.clientX-b.left)*W/b.width+Math.round(cam)
- const y=(e.clientY-b.top)*H/b.height+240-H-Math.round(riseCam)
- const d=room||doors.find(d=>Math.abs(x-d.x)<(d.kind===2?50:32)&&y>=d.y-(d.kind===2?130:67)&&y<=d.y+8)
- if(!d)return
- const dx=room?180:d.x,dy=room?floor:d.y
- if(!room&&d.kind===2){
-  if(d.used)return notice('取得済み')
-  if(Math.abs(p.x-d.x)<=104)return doorway(d)
-  return notice('扉のそばへ')
- }
- if(Math.abs(x-dx)>32||y<dy-67||y>dy+8)return
- if(!room&&d.used){notice(d.pending?'満杯 ・ 使用時に補充':'取得済み');return}
- if(Math.abs(p.x-dx)>50||Math.abs(p.y-dy)>29){notice('扉のそばへ');return}
- e.preventDefault();doorway(d)
-})
-const nearby=()=>p.on&&(room?(Math.abs(p.x-180)<=70&&p.y===floor?room:null):doors.find(d=>!d.used&&Math.abs(p.x-d.x)<=(d.kind===2?68:32)&&Math.abs(p.y-d.y)<3))
-// Local floor coordinates are shared by the diorama, collision map and chest.
-const springs=[
- {name:'蛍の庭',hint:'光る蛍を集める',steps:[[0,140,128],[196,86,164]],chest:[313,86],nodes:[[65,116],[163,64],[257,59]]},
- {name:'日輪の祭壇',hint:'光る祭壇を順に踏む',steps:[[240,143,120],[0,91,150]],chest:[41,91],nodes:[[295,143],[109,91],[65,196]]},
- {name:'鳴晶の鉱脈',hint:'水晶を攻撃で砕く',steps:[[0,134,154],[228,133,132]],chest:[302,133],nodes:[[43,116],[316,178],[264,115]]},
- {name:'月影の舞踏室',hint:'漂う月影を捕まえる',steps:[[0,150,112],[153,100,90],[278,146,82]],chest:[195,100],nodes:[[75,128],[285,82]]},
- {name:'火竜の環',hint:'炎の輪を回避で抜ける',steps:[[0,138,148],[213,85,147]],chest:[299,85],nodes:[[277,177],[87,119],[252,66]]}
-]
-function springLayout(kind){
- if(kind===1)return springs[stage]
- const [x,y,w]=[[0,137,151],[215,129,145],[0,149,94],[0,126,125],[229,146,131]][stage]
- return {steps:[[x,y,w],...[[],[[0,151,96]],[[180,96,180]],[[238,137,122]],[[0,96,148]]][stage]],
-  chest:stage===2?[306,96]:stage===4?[52,96]:[x+w/2,y]}
-}
-function springPoint(d,i){
- const [x,y]=springs[stage].nodes[i]
- if(stage===3)return [180+(x-180)*Math.cos(d.time*1.65),y+26*Math.sin(d.time*2+i)]
- if(stage===0)return [x+9*Math.sin(d.time*2+i),y+6*Math.cos(d.time*3+i)]
- return [x,y]
-}
-function springTick(d,dt){
- if(d.used)return
- d.time+=dt
- for(let i=0;i<d.lit.length;i++){
-  if(d.lit[i])continue
-  const [x,y]=springPoint(d,i),dx=x-p.x,dy=y-p.y+18
-  const near=Math.abs(dx)<20&&Math.abs(dy)<24
-  let hit=near
-  if(stage===1)hit=p.on&&p.y===y&&Math.abs(dx)<22
-  if(stage===2)hit=(!job&&p.cut>0&&Math.abs(dy)<30&&dx*p.swing>=-10&&dx*p.swing<54)||
-   shots.some(s=>s.dmg&&Math.hypot(s.x-x,s.y-y)<s.r+13)
-  if(stage===4)hit=near&&p.dash>0
-  if(hit){d.lit[i]=true;spark(x,y,lightColors[stage]);p.noticeTime=0}
-  if(stage===1)break
- }
-}
-function springArt(d){
- const c=lightColors[stage]
- for(let i=0;i<d.lit.length;i++){
-  if(d.lit[i])continue
-  const [x,y]=springPoint(d,i),active=stage!==1||i===d.lit.indexOf(false)
-  g.save()
-  if(!active)g.globalAlpha=.32
-  const glow=g.createRadialGradient(x,y,1,x,y,26)
-  glow.addColorStop(0,c+'bb');glow.addColorStop(1,c+'00')
-  rect(x-26,y-26,52,52,glow)
-  if(stage===0){
-   for(const side of [-1,1])disk(x+side*6,y-3+Math.sin(clock*24)*3,3,'#defff9',1.5)
-   disk(x,y,4,'#ffa92d');disk(x,y,2,'#fffed4')
-  }else if(stage===1){
-   rect(x-20,y-5,40,6,'#916044');rect(x-18,y-6,36,3,'#fff09c')
-   for(let j=0;j<=i;j++)disk(x+(j-i/2)*8,y-13,2,'#fffbce')
-  }else if(stage===2){
-   for(let j=-16;j<=16;j++){
-    const r=9-Math.abs(j)*.5
-    rect(x-r,y+j,2*r,1,'#31248e');rect(x-r,y+j,r,1,'#65dafa');rect(x-r,y+j,2,1,'#efffff')
-   }
-  }else if(stage===3){
-   for(let k=8;k>=0;k--)disk(x-12*Math.sin(k*.2+d.time*4),y+k*2,9-k,'#d2adff88')
-   disk(x,y,8,'#fffaff');for(const side of [-1,1])rect(x+side*3,y-2,2,4,'#471674')
-  }else{
-   for(let j=0;j<44;j++){
-    const a=clock*3+j*Math.PI/22
-    disk(x+14*Math.cos(a),y+18*Math.sin(a),2,j%3?'#ff6823':'#fff292')
-   }
-   for(const side of [-1,1])for(let j=-4;j<=4;j++)rect(x+side*(7-Math.abs(j)),y+j,2,1,'#fff')
-  }
-  g.restore()
- }
-}
-function doorway(d){
- cancelAll();shots=[];fx=[];p.award=p.cut=p.dash=p.vx=p.vy=p.lock=p.noticeTime=0;p.on=true;p.inv=.7
- if(room){
-  ;({blocks,enemies,items,cam,riseCam}=outside)
-  p.x=d.x;p.y=d.y;room=null;outside=null
-  return
- }
- outside={blocks,enemies,items,cam,riseCam}
- room=d;cam=0;riseCam+=d.y-floor;p.x+=180-d.x;p.y=floor;p.dir=1
- blocks=[{x:0,y:floor,w:W}]
- const vault=d.kind===2
- blocks.push(...balconies(180,floor,d.kind))
- if(!d.foes){
-  d.foes=[]
-  if(vault){
-   const guard=enemy(276,floor,4,98+stage*24,110)
-   guard.guardian=true;d.foes.push(guard)
-  }else if(d.kind===1){
-   d.lit=springs[stage].nodes.map(()=>false);d.time=0
-  }else{
-   const packs=[
-    [[275,0]],[[63,2],[285,0]],[[269,1],[74,2]],
-    [[75,1],[295,1]],[[277,0],[61,2],[184,1]]
-   ]
-   for(const [x,species] of packs[stage]){
-    const o=enemy(x,floor,1,28+stage*3,58)
-    o.species=species;o.dir=x>180?-1:1
-    d.foes.push(o)
-   }
-  }
- }
- if(d.kind===1){notice(springs[stage].hint);p.noticeTime=2.4}
- enemies=d.foes
- const [x,y]=vault?[311,floor]:springLayout(d.kind).chest
- items=[{x,y,used:d.used}]
-}
-const sealed=()=>room&&(room.lit?.includes(false)||enemies.some(e=>e.hp>0))
 function arch(x,y,color){
  for(let j=0;j<58;j++){
   const r=Math.min(19,4+j)
@@ -2723,19 +2629,11 @@ function arch(x,y,color){
  for(let k=0;k<3;k++)rect(x-19+k*2,y-2-k*2,38-k*4,2,k===1?color:'#76434a')
  disk(x,y-51,4,color);disk(x,y-52,2,'#fff9df')
 }
-// Shared cross-section, in local coordinates, both before entry and during combat.
-function nave(w,height,hue,kind=-1){
+function nave(w,height,hue){
  const top=floor-height
  rect(0,top-75,w,height+75,'#0b0912')
- if(kind>=0&&vaults.naturalWidth){
-  const sw=vaults.naturalWidth/3,sh=vaults.naturalHeight/5
-  g.drawImage(vaults,kind*sw+4,stage*sh+4,sw-8,sh-8,0,-24,w,220)
-  const veil=g.createLinearGradient(0,-24,0,floor)
-  veil.addColorStop(0,'#140b21b0');veil.addColorStop(.3,'transparent');veil.addColorStop(1,'#0c061765')
-  rect(0,-24,w,220,veil)
- }else if(kind>=0)vistaPanel(w,height,[0,.76,.38][kind],.24)
- else if(sanctuary.naturalWidth)g.drawImage(sanctuary,690,0,792,724,0,top,w,height)
- if(kind<0)rect(0,top,w,height,'#27112454')
+ if(sanctuary.naturalWidth)g.drawImage(sanctuary,690,0,792,724,0,top,w,height)
+ rect(0,top,w,height,'#27112454')
  const glow=g.createRadialGradient(w/2,118,3,w/2,118,146)
  glow.addColorStop(0,hue+'63');glow.addColorStop(1,hue+'00')
  rect(0,top,w,height,glow)
@@ -2744,7 +2642,7 @@ function nave(w,height,hue,kind=-1){
   const shade=g.createLinearGradient(-65,0,28,0)
   shade.addColorStop(0,'#0c081200');shade.addColorStop(.67,'#0c0812f0');shade.addColorStop(1,'#0c081200')
   rect(-65,top-75,93,height+180,shade)
-  if(stage!==3||kind>=0){
+  if(stage!==3){
    for(let i=0;i<17;i++){
     const u=5+i*12,len=12+Math.abs(Math.sin(i*8))*42
     rect(u,top,3,len,strata[stage][2]);rect(u,top+len,2,3,lightColors[stage])
@@ -2783,54 +2681,6 @@ function landing(x,y,w,right){
   rect(right?x+w-len:x,y+11+j,len,1,j%9?strata[stage][3]:strata[stage][2])
  }
 }
-function balconies(x,y,kind){
- if(kind!==2)return springLayout(kind).steps.map(([u,v,w])=>({x:x-180+u,y:y-floor+v,w,thin:true,interior:true}))
- return [
-  {x:x-180,y:y-71,w:81,thin:true,interior:true},
-  {x:x+99,y:y-71,w:81,thin:true,interior:true}
- ]
-}
-function hall(d=room){
- const hue=['#ff9067','#80dbfa','#ffb758'][d.kind]
- if(room)nave(W,338,hue,d.kind)
- else landscapeJoin(d.x-180,W,()=>nave(W,338,hue,d.kind))
- foundation(W)
- const vault=d.kind===2
- for(const b of balconies(180,floor,d.kind)){
-  if(b.x&&b.x+b.w<W)lip(b.x,b.y,b.w)
-  else landing(b.x,b.y,b.w,b.x>0)
- }
- for(const side of [-1,1]){
-  const x=180+side*160
-  for(let j=0;j<5;j++){
-   const h=13+j*3
-   rect(x+j*4,floor-h,3,h,'#f6ce8c')
-   disk(x+j*4,floor-h-4,2,'#fff4be')
-  }
- }
- if(d.used)arch(180,floor,'#89c9aa')
- else{
-  g.save();g.globalAlpha=.72
-  for(let i=0;i<48;i++){
-   const a=clock*.6+i*Math.PI/24
-   rect(180+29*Math.cos(a),floor-6+5*Math.sin(a),2,2,hue)
-  }
-  g.restore()
- }
- const [cx,cy]=vault?[311,floor]:springLayout(d.kind).chest
- treasure(cx,cy,hue,d.used)
- if(room===d&&d.lit&&!d.used)springArt(d)
-}
-function treasure(x,y,hue,open){
- const palette={o:'#28132c',g:'#fdbd54',b:'#984233',w:'#fff2b1',c:hue}
- disk(x,y-17,21,hue+'33')
- stamp(['ogbbbbggbbbbgo','ogggggwwgggggo','ogbbbbccbbbbgo','ogbbbbggbbbbgo','oggggggggggggo','oo..........oo'],palette,x-14,y-12,2)
- g.save();g.translate(x-14,y-12);if(open)g.rotate(-.83)
- stamp(['..oooooooooo..','.oggwwwwggggo.','ogbbbbggbbbbgo','oggggggggggggo'],palette,0,-8,2)
- g.restore()
- if(!open)for(let i=0;i<8;i++)rect(x-14+i*4,y-19-(clock*17+i*11)%25,1,2,hue)
-}
-
 function drawHalls(){
  for(const s of blocks){
   if(!s.tower||s.x>cam+W||s.x+s.w<cam)continue
@@ -2854,13 +2704,6 @@ function drawHalls(){
   foundation(s.w)
   if(s.spring&&pages.has(stage*2))drawSpring(s)
   pageArt(s)
-  g.restore()
- }
- for(const d of doors){
-  if(Math.abs(cam+180-d.x)>W)continue
-  g.save();g.translate(d.x-180,d.y-floor)
-  hall(d)
-  if(d.used)stamp(['......e','.....ee','e...ee.','ee.ee..','.eee...','..e....'],{e:'#a6ffdb'},173,163,2)
   g.restore()
  }
 }
@@ -2906,9 +2749,10 @@ function keepY(u){
 function addKeep(x){
  keep={x,y:floor,w:864,interior:true,surface:keepY}
  blocks.push(keep)
- const door={x:x+432,y:floor,kind:2,used:gear.has(stage)}
- doors.push(door)
- keep.door=door
+ const guardian=enemy(x+466,floor,4,76+stage*18,140)
+ guardian.guardian=true
+ keep.guardian=guardian
+ if(!gear.has(stage))enemies.push(guardian)
  enemies.push(enemy(x+176,keepY(176),stage>2?4:1,28+stage*5,29))
  enemies.push(enemy(x+688,keepY(688),stage>1?3:1,30+stage*5,29))
  return x+864
@@ -2967,7 +2811,7 @@ function verge(x,w,surface){
  }
 }
 function drawKeep(){
- const {x,door}=keep
+ const {x}=keep
  if(cam+W<x||cam>x+864)return
  g.save();g.translate(x,0)
  landscapeJoin(x,864,()=>{
@@ -2985,27 +2829,88 @@ function drawKeep(){
   }
   terraceStone(j,y)
  }
+ if(!gear.has(stage)){
+  const c=lightColors[stage]
+  for(let i=0;i<36;i++){
+   const t=(clock*.51+i/36)%1
+   rect(574+Math.sin(t*19)*2,floor-t*169,3,3,c)
+  }
+  const y=112+4*Math.sin(clock*3)
+  disk(575,y,21,'#1e112bbd')
+  for(let j=0;j<24;j++)disk(575+20*Math.sin(j*.262),y+20*Math.cos(j*.262),1,'#ffcf7e')
+  insignia(575,y)
+ }
  g.restore()
-}
-const vaultButton=$('#vault')
-function vaultControl(){
- const d=keep.door
- const exit=room===d&&d.used
- const show=mode==='play'&&(exit||(!room&&!d.used&&Math.abs(p.x-d.x)<=104))
- vaultButton.hidden=!show
- if(!show)return
- const label=exit?'回廊へ戻る':relics[stage]+'の間に入る'
- if(vaultButton.textContent!==label)vaultButton.textContent=label
- vaultButton.style.left=(exit?50:clamp((d.x-Math.round(cam))*100/W,30,70))+'%'
- vaultButton.style.bottom=clamp((240-floor+87-Math.round(riseCam))*100/W,21,43)+'cqw'
-}
-vaultButton.onclick=()=>{
- if(mode==='play'&&(room===keep.door&&room.used||!room&&Math.abs(p.x-keep.door.x)<=104&&!keep.door.used))doorway(keep.door)
 }
 function enemy(x,y,id,hp,range){
  return {x,y,id,hp,max:hp,home:x,base:y,range,dir:-1,flash:0,kick:0,wait:1.25,phase:0,time:0,stride:0,swing:0,breath:0,rush:0}
 }
 // Finite patrols. Each encounter has a lead-in and a quiet stretch after it.
+const titans=new Image()
+titans.src='titans.webp'
+function deployTitans(){
+ function add(x,fly,ground){
+  const o=enemy(x,ground(x),fly?2:3,(fly?88:114)+stage*17,163)
+  Object.assign(o,{titan:true,fly,ground,heavy:true,armour:fly?0:34+stage*6,wait:1.12})
+  if(fly)o.y-=61
+  enemies.push(o)
+ }
+ add([1020,205,738,968,229][stage],stage%2===1||stage===4,frontY)
+ if(stage!==1)add(course.scene.start+[730,0,1000,1040,1380][stage],stage===0||stage===3,()=>floor)
+ if(stage>=1)add(abbey.x+731,stage===2||stage===4,x=>stairY(x-abbey.x))
+}
+function titanAI(o,dt,dir){
+ if(o.stun>0){o.stun-=dt;return}
+ if(o.fly){
+  const h=o.ground(o.x)
+  if(o.dive>0){
+   o.dive-=dt
+   const f=clamp(1-o.dive/.68,0,1)
+   o.x=o.from+(o.target-o.from)*f
+   o.y=o.ground(o.x)-62*(1-f)
+   if(o.dive<=0){o.stun=1.45;o.wait=2.6}
+   return
+  }
+  o.dir=dir
+  o.y+=clamp(h-62+Math.sin(o.time*4)*9-o.y,-140*dt,140*dt)
+  if(o.wait<=0){
+   if(o.phase++%2===0){
+    for(const offset of [-.39,-.19,0,.19,.39])aimed(o,138,offset)
+    o.wait=1.55
+   }else{
+    o.dive=.68;o.from=o.x;o.target=clamp(p.x,o.home-171,o.home+171)
+   }
+  }
+ }else{
+  if(o.wait>.69&&o.rush<=0)o.dir=dir
+  if(o.wait<=0){
+   o.rush=.59;o.wait=2.25
+   if(!o.armour)for(const d of [-1,1])bolt(o.x,o.y-10,154*d,0,6)
+  }
+  const speed=o.rush>0?295:o.wait>.69?33:0
+  o.x=clamp(o.x+o.dir*speed*dt,o.home-174,o.home+165)
+  o.y=o.ground(o.x)
+  if(o.rush>0){o.rush-=dt;if(o.rush<=0)o.stun=.58}
+ }
+ if(Math.abs(p.x-o.x)<35&&Math.abs(p.y-o.y)<36)hurt(14+stage)
+}
+function titanArt(o){
+ const x=o.x,y=o.y
+ const pose=o.fly?(o.dive>0?2:o.wait<.64?1:0):!o.armour?2:o.rush>0||o.wait<.69?1:0
+ const w=o.fly?117:92,h=o.fly?94:78
+ if(o.fly&&o.dive>0)rect(o.target-23,o.ground(o.target)-4,46,4,'#ffad62')
+ if(!o.fly&&o.wait<.69)rect(x+(o.dir<0?-158:0),y-6,158,5,'#ff684988')
+ disk(x,o.ground(x)-2,3,'#0c0b1a88',11)
+ g.save();g.translate(x,y);g.scale(o.dir<0?1:-1,1)
+ if(o.flash>0)g.globalAlpha=.58
+ if(titans.naturalWidth)g.drawImage(titans,pose*512,o.fly?512:0,512,o.fly?512:445,-w/2,o.fly?-68:-h,w,h)
+ else disk(0,-26,26,'#5f509e')
+ g.restore()
+ const top=y-h+(o.fly?17:-9)
+ rect(x-33,top,66,6,'#1b1024');rect(x-32,top+1,64*o.hp/o.max,3,'#ff6255')
+ if(o.armour)rect(x-32,top+5,64*o.armour/(34+stage*6),2,'#8dffef')
+ if(o.stun>0)for(let j=0;j<3;j++)disk(x+Math.sin(clock*8+j*2)*19,top-6,2,'#ffe74e')
+}
 function planRaids(){
  const raids=course.raids=[]
  course.drops=[];course.kills=0
@@ -3027,15 +2932,14 @@ function planRaids(){
   wave(d+192,680,5,'armour')
   wave(a+180,576,7,'rush',floor,stairY)
  }else if(stage===1){
-  const [first,last]=course.lifts
-  wave(first.x+152,218,5,'swarm',first.base-145)
-  wave(last.x+152,248,6,'armour',last.base-145)
+  wave(course.climb+474,214,6,'swarm',floor-156)
+  wave(course.climb+1300,188,6,'swarm',floor-168)
   wave(d+466,475,8,'pincer')
   wave(a+85,520,6,'rush',floor,stairY)
   wave(k+508,320,5,'armour',floor,keepY)
  }else if(stage===2){
   for(const u of [30,510])wave(s+u,450,6,'rush')
-  for(const u of [230,1020,1580])wave(course.cart.start+u,350,5,'swarm')
+  for(const u of [230,1020,1580])wave(course.mine.start+u,350,5,'swarm')
   wave(d+685,190,4,'armour')
   wave(a+52,554,7,'rush',floor,stairY)
  }else if(stage===3){
@@ -3118,9 +3022,18 @@ function raidMark(o){
   rect(o.x+o.dir*39-47,o.y-3,94*(1-o.wait/.65),3,'#ffb84a')
  }
 }
-const dropColors=['#ff506e','#43caff','#ffbf3e']
-function spoils(o){
+const dropColors=['#ff506e','#43caff','#ffbf3e','#ff506e','#43caff']
+function spoils(o,random=Math.random){
  const n=++course.kills
+ // A single roll per kill. A chapter keeps its drop across revisits.
+ if(!bottles.has(stage)&&random()<.008){
+  const slot=stock[0]>=3?1:stock[1]>=3?0:random()<.5?0:1
+  if(stock[slot]<3){
+   bottles.set(stage,slot)
+   course.drops.push({kind:3+slot,x:o.x,y:o.y-16,base:o.y-10,t:0,pulled:true})
+   return
+  }
+ }
  if(!o.heavy&&n%3)return
  const kind=o.heavy||n%15===0?2:n%6===0?1:0
  course.drops.push({kind,x:o.x,y:o.y-16,base:o.y-10,t:0})
@@ -3134,10 +3047,16 @@ function lootTick(dt){
    b.pulled=true
    if(r<=16&&p.hp>0){
     let label='攻撃↑'
-    if(b.kind===2)p.fury=7
+    if(b.kind>=3){
+     const slot=b.kind-3
+     stock[slot]++;checkpoint[slot]=stock[slot]
+     label=slot?'MP全快薬':'HP全快薬'
+     p.awardKind=slot;p.award=.95;p.awardFrom=b
+     notice(label+'　入手')
+    }else if(b.kind===2)p.fury=7
     else{
      const key=b.kind?'mp':'hp'
-     const amount=Math.min(100-p[key],b.kind?8:5)
+     const amount=Math.min(100-p[key],b.kind?8:7)
      p[key]+=amount;label=key.toUpperCase()+(amount?'+'+amount:' MAX')
     }
     spark(p.x,p.y-46,dropColors[b.kind],label)
@@ -3153,24 +3072,28 @@ function lootArt(){
  for(const b of course.drops){
   if(b.x<cam-12||b.x>cam+W+12)continue
   const c=dropColors[b.kind]
+  if(b.kind>=3){
+   disk(b.x,b.y,16,'#ffd75a66')
+   stamp(['..ggg..','..www..','..wcw..','.wcccw.','wccwccw','wcccccw','.ggggg.'],{g:'#ffdb5c',w:'#fff',c},b.x-7,b.y-9,2)
+   continue
+  }
   disk(b.x,b.y,11,c+'55')
   stamp(b.kind===2?['...w...','..wcc..','.wcccc.','wccwccc','.wcccc.','..ccc..','...c...']:['.ww.ww.','wccwccc','wcccccc','.ccccc.','..ccc..','...c...'],{w:'#fffad4',c},b.x-7,b.y-6,2)
  }
 }
 function loadStage(){
- room=outside=null;doors=[]
  stageLoot=loot;checkpoint=[...stock];traps=[];stageTime=0
  let x=0
- blocks=[];items=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
+ blocks=[];enemies=[];shots=[];fx=[];cam=0;freeze=0;locked=false
  x=buildRoute();planRaids()
- populate()
- for(const d of doors)blocks.push(...balconies(d.x,d.y,d.kind))
+ populate();deployTitans()
+
  gate=x;end=x+W
  blocks.push({x,y:floor,w:W})
  for(const o of enemies){
-  if(o.id===2)continue
+  if(o.id===2||o.titan)continue
   if([abbey,keep].some(s=>o.x>=s.x&&o.x<s.x+s.w))continue
-  const s=blocks.find(b=>b.y===o.base&&o.x>=b.x&&o.x<=b.x+b.w&&!b.lift&&!b.ferry)
+  const s=blocks.find(b=>b.y===o.base&&o.x>=b.x&&o.x<=b.x+b.w&&!b.lift)
   o.range=Math.max(0,Math.min(o.range,o.x-s.x-10,s.x+s.w-o.x-10))
  }
  boss=enemy(end-80,floor,stage+1,[175,235,305,370,435][stage],145)
@@ -3212,8 +3135,8 @@ function cancelAll(){
 }
 function action(id,direction=0){
  if(id==='descent'&&p.on){
-  if(nearby())return doorway(nearby())
-  const ledge=blocks.find(s=>s.thin&&!s.elevator&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+
+  const ledge=blocks.find(s=>s.thin&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
   if(ledge){p.on=false;p.grace=0;p.y+=3;p.vy=60}
  }
  if(id==='jump')p.jump=.14
@@ -3332,17 +3255,11 @@ function showKit(){
  $('#gear').textContent=classes[job].name+'　'+(names.join('・')||'冒険者の服')+'　攻+'+power+' 防+'+defense()+'　星の頁 '+chapterPages()+'/2'
  for(const [i,stat] of ['hp','mp'].entries()){
   const el=i?$('#useMP'):$('#useHP')
-  el.textContent=stat.toUpperCase()+' '+Math.ceil(p[stat])+'　全快 ×'+stock[i]+(doors.some(d=>d.pending&&d.kind===i)?' ＋補充':'')
+  el.textContent=stat.toUpperCase()+' '+Math.ceil(p[stat])+'　全快 ×'+stock[i]
   el.disabled=!stock[i]||p[stat]>=100
   el.onclick=()=>{
    if(mode!=='pause'||!stock[i]||p[stat]>=100)return
    stock[i]--;p[stat]=100
-   const reserve=doors.find(d=>d.pending&&d.kind===i)
-   if(reserve){
-    reserve.pending--;stock[i]++
-    if(i)loot++
-    notice((i?'MP':'HP')+'薬　補充')
-   }
    showKit()
   }
  }
@@ -3364,7 +3281,7 @@ $('#continue').onclick=resume
 $('#start').onclick=()=>{
  if(mode==='pause')return resume()
  if(mode==='level')stage++
- if(mode==='win'){stage=power=loot=spell=0;gear.clear();pages.clear();stock=[0,0]}
+ if(mode==='win'){stage=power=loot=spell=0;gear.clear();pages.clear();bottles.clear();stock=[0,0]}
  if(mode==='title'||mode==='win')return selectHero()
  if(mode==='choose')return
  if(mode==='dead'){loot=stageLoot;stock=[...checkpoint]}
@@ -3386,11 +3303,16 @@ function hurt(n){
 function strike(o,n,dir){
  if(o.hp<=0)return
  if(p.fury>0)n=Math.ceil(n*1.25)
+ if(o.armour>0){
+  o.armour=Math.max(0,o.armour-n)
+  n=Math.ceil(n*.33)
+  if(!o.armour){o.stun=1.15;o.rush=0;spark(o.x,o.y-69,'#ffde6d','装甲破壊')}
+ }else if(o.titan&&!o.fly)n=Math.round(n*1.35)
  if(o.guarding&&dir===-o.dir&&p.combo!==3&&p.dash<=0){
   n=Math.ceil(n*.28);spark(o.x+o.dir*12,o.y-24,'#bbff91')
  }
  o.hp-=n
- if(o.hp<=0&&!room&&!o.boss)spoils(o)
+ if(o.hp<=0&&!o.boss)spoils(o)
  if(o.hp<=0&&o.battery){
   p.bird={x:o.x,y:o.y-48,time:14,wait:0}
   for(let i=-1;i<=1;i++)fx.push({burst:true,x:o.x+i*19,y:o.y-20-16*(1-Math.abs(i)),life:.52})
@@ -3406,49 +3328,40 @@ function strike(o,n,dir){
 
 }
 function motion(dt){
- const left=room?10:locked?gate+10:10
+ const left=locked?gate+10:10
  const input=Number(down('right'))-Number(down('left'))
  if(input&&p.lock<=0&&p.dash<=0)p.dir=input
- if(p.jump>0&&(p.grace>0||p.wall)&&!(mounted()&&stage===4)){
+ if(p.jump>0&&(p.grace>0||p.wall)){
   if(p.wall&&!p.on){
    p.dir=-p.wall;p.vx=p.dir*174;p.lock=.16
   }
-  const pad=!room&&p.on&&course.pads.find(b=>Math.abs(p.x-b.x)<35&&p.y===b.y)
-  const spring=p.on&&!room&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
-  const launch=!room&&p.on&&course.lifts.find(b=>p.y===b.y&&p.x>b.x&&p.x<b.x+b.w&&b.angle>1.12&&b.angle<2.85)
-  if(launch){p.shield=Math.max(p.shield,2);spark(p.x,p.y-12,'#fff59c','日輪跳躍')}
+  const pad=p.on&&course.pads.find(b=>Math.abs(p.x-b.x)<35&&p.y===b.y)
+  const spring=p.on&&pages.has(stage*2)&&blocks.find(b=>b.spring&&p.y===b.y-b.step&&Math.abs(p.x-b.x-112)<21)
   if(pad)spark(p.x,p.y-18,'#fff78c')
-  const flower=!room&&!stage&&p.on&&blocks.some(b=>b.shaft&&p.y===b.y&&Math.abs(p.x-b.flower)<18)
-  p.vy=launch?-528:flower?-470:pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
+  const flower=!stage&&p.on&&blocks.some(b=>b.shaft&&p.y===b.y&&Math.abs(p.x-b.flower)<18)
+  p.vy=flower?-470:pad?-540:spring?-Math.sqrt(2*850*(spring.step*2+25)):-380
   if(spring)spark(p.x,p.y-10,lightColors[stage])
   p.jump=p.grace=p.dash=p.wall=0;p.on=false
  }
  if(p.lock<=0)p.vx=p.dash>0?p.dir*335:input*160
  if(p.dash<=0)p.vy=Math.min(445,p.vy+dt*(p.vy<0&&!down('jump')?2040:850))
  if(job===2&&p.charge!==null&&down('jump')&&p.vy>52)p.vy=52
- if(inCart()&&p.dash<=0)p.vx=218+input*30
- if(mounted()){
-  if(stage||p.x<abbey.x)p.dir=1
-  if(!stage&&p.x>=abbey.x){p.dir=input||p.dir;p.vx=p.dash>0?p.dir*390:input*240}
-  else p.vx=p.dash>0?390:stage===0?235+input*46:161+input*32
-  if(stage===4){
-   if(p.y>floor){p.y=floor;p.vy=0}
-   p.vy=clamp(p.vy+(down('jump')?-1730:0)*dt,-146,140)
-   if(p.y<=68&&p.vy<0)p.vy=0
-  }
- }
  const ox=p.x,oy=p.y
- p.x=clamp(p.x+p.vx*dt,left,room?W-10:end-10);p.wall=0
- if(!room&&!stage&&p.x<1400)for(const b of course.front){
+ p.x=clamp(p.x+p.vx*dt,left,end-10);p.wall=0
+ if(!stage&&p.x<1400)for(const b of course.front){
   // Vault the jaws from the balcony or break through at ground level.
   if(b.life>0&&b.origin<1400&&ox<=b.x-35&&oy>b.y-54)p.x=Math.min(p.x,b.x-35)
  }
- if(!room&&stage===2)for(const b of course.scene.objects){
+ if(stage===2)for(const b of course.scene.objects){
   if(b.kind==='rock'&&!b.gone&&ox<=b.x-27)p.x=Math.min(p.x,b.x-27)
  }
+ const m=course.mission
+ if(m.locked&&!m.done&&ox<m.end)p.x=Math.min(p.x,m.end-25)
+ const guard=keep.guardian
+ if(!gear.has(stage)&&guard.hp>0&&ox<=keep.x+575&&p.x>keep.x+575)p.x=keep.x+575
  const mirror=course.mirror
- if(!room&&mirror&&mirror.state<2&&ox<=mirror.gate-10)p.x=Math.min(p.x,mirror.gate-10)
- if(!room)for(const door of district.locks){
+ if(mirror&&mirror.state<2&&ox<=mirror.gate-10)p.x=Math.min(p.x,mirror.gate-10)
+ for(const door of district.locks){
   if(door.open)continue
   if(p.x>door.x-18&&ox<=door.x-18)p.x=door.x-18
   if(!door.seals&&door.wave&&p.x<door.x-335)p.x=door.x-335
@@ -3467,34 +3380,26 @@ function motion(dt){
   const walking=s.surface&&(oy===s.surface(ox-s.x)||oy<=s.surface(ox-s.x)&&p.y>=y)
   if(!walking&&(oy>y||p.y<y))continue
   p.on=true;p.y=y;p.vy=0;p.grace=.09;p.airDash=true
-  if(!room&&!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
+  if(!s.thin&&p.x>s.x+20&&p.x<s.x+s.w-20)p.safe=[p.x,y]
  }
- const low=room&&room.kind!==2?-12:0
+ const low=0
  const target=Math.max(low,240-H+Math.min(158,H*.50)-p.y)
  riseCam=Math.max(low,240-H+52-p.y,riseCam+(target-riseCam)*Math.min(1,dt*11))
  if(p.on)p.walk+=Math.abs(p.x-ox)*.111
  p.lean+=(clamp(p.vx/160,-1,1)-p.lean)*Math.min(1,dt*15)
  if(p.y>245){
-  for(const boat of district.boats){
-   if(p.x>=boat.origin&&p.x<=boat.origin+boat.travel+boat.w){
-    const reverse=p.safe[0]>boat.origin
-    boat.x=boat.origin+(reverse?boat.travel:0)
-    boat.active=false;boat.dir=reverse?-1:1
-   }
-  }
   p.hp-=18;p.inv=1.2;p.vy=p.dash=0
   ;[p.x,p.y]=p.safe
   if(course.fire&&!course.fire.done)course.fire.wall=p.x-130
   notice('落下 −18 HP')
  }
- if(room)return
  if(!locked&&p.x>=gate+56){locked=true;p.safe=[gate+35,floor];notice(names[stage])}
- // Hold the doorway in view while crossing the chamber.
- let focus=p.x-(inCart()?80:122)
+ // Ease into each tower as it comes into view.
+ let focus=p.x-122
  if(course.mirror?.state===1)focus=p.x-230
  const arena=district.locks.find(g=>g.wave&&!g.open)
  if(arena)focus=arena.x-346
- for(const site of doors.concat(blocks.filter(b=>b.tower))){
+ for(const site of blocks.filter(b=>b.tower)){
   const anchor=site.tower?site.x+170:site.x
   const weight=clamp((295-Math.abs(p.x-anchor))/185,0,1)
   focus+=(anchor-180-focus)*weight
@@ -3536,7 +3441,7 @@ function sword(){
  for(const o of enemies){
   if(o.hp<=0||(o.boss&&!locked)||p.hits.has(o))continue
   const dx=(o.x-p.x)*p.swing
-  if(dx>=-(spin?range:12)&&dx<=range&&Math.abs(o.y-p.y)<(p.style==='air'?48:33)){
+  if(dx>=-(spin?range:12)&&dx<=range+(o.titan?29:0)&&Math.abs(o.y-p.y)<(o.titan?61:p.style==='air'?48:33)){
    p.hits.add(o)
    strike(o,[0,14,19,30][p.combo]+power+(p.style==='ground'?0:9),Math.sign(o.x-p.x)||p.swing)
   }
@@ -3733,7 +3638,9 @@ function monsters(dt){
   o.flash-=dt;o.wait-=dt;o.swing-=dt;o.time+=dt
   const dir=Math.sign(p.x-o.x)||1,old=o.x
   if(o.battery){battery(o,dt);continue}
-  if(o.raid)raidAI(o,dt,dir)
+  if(o.titan){titanAI(o,dt,dir);continue}
+  if(o.reaper)reaperAI(o,dt,dir)
+  else if(o.raid)raidAI(o,dt,dir)
   else if(o.species!=null)hunter(o,dt,dir)
   else if(o.boss)bossAI(o,dt,dir)
   else{
@@ -3750,7 +3657,7 @@ function monsters(dt){
      else for(const a of [-.25,0,.25])aimed(o,128+stage*13,a)
     }
     o.rush-=dt
-    o.x=clamp(o.x+dt*(dir*(o.rush>0?245:39)+o.kick),25,335)
+    o.x=clamp(o.x+dt*(dir*(o.rush>0?245:39)+o.kick),keep.x+278,keep.x+586)
    }else{
     if(o.id===2){
      o.y=o.base-12+Math.sin(o.time*3)*10
@@ -3770,9 +3677,8 @@ function monsters(dt){
   if(o.species===1&&p.vy>50&&Math.abs(p.x-o.x)<22&&Math.abs(p.y-o.y+32)<9){
    strike(o,23,p.dir);p.vy=-430;p.airDash=true;p.inv=.38
   }
-  if(mounted()&&!stage&&o.scene&&Math.abs(p.x-o.x)<36&&Math.abs(p.y-o.y)<35){strike(o,55,1);continue}
   if(o.species===0&&o.rush>0&&Math.abs(p.y-o.y)<27&&(p.x-o.x)*o.dir>0&&Math.abs(p.x-o.x)<45)hurt(7+stage)
-  if(!room&&!o.boss&&o.species!==1&&o.id!==2&&o.home>=abbey.x&&o.home<abbey.x+960)o.y=stairY(o.x-abbey.x)
+  if(!o.boss&&o.species!==1&&o.id!==2&&o.home>=abbey.x&&o.home<abbey.x+960)o.y=stairY(o.x-abbey.x)
   o.stride+=Math.abs(o.x-old)*.13
   o.kick*=Math.exp(-12*dt)
   if(!(o.rest>0)&&Math.abs(o.x-p.x)<(o.boss?24:o.swing>0?21:16)&&Math.abs(o.y-p.y)<28)hurt(o.raid&&!o.heavy?6+stage*2:o.guardian?14+stage*2:o.boss?15+stage*2:7+stage)
@@ -3786,7 +3692,7 @@ function monsters(dt){
    if(target)s.vy+=clamp((target.y-16-s.y)*6-s.vy,-900*dt,900*dt)
   }
   s.x+=s.vx*dt;s.y+=s.vy*dt
-  const touches=o=>Math.abs(s.x-o.x)<s.r+10&&Math.abs(s.y-o.y+16)<s.r+14
+  const touches=o=>Math.abs(s.x-o.x)<s.r+(o.titan?37:10)&&Math.abs(s.y-o.y+(o.titan?31:16))<s.r+(o.titan?32:14)
   // Dash through a marksman's arrow to send it back along its flight path.
   if(s.type==='shaft'&&!s.dmg&&p.dash>0&&touches(p)){
    s.vx*=-1.55;s.vy*=-1.55;s.dmg=32;s.hits=new Set()
@@ -3815,37 +3721,19 @@ function monsters(dt){
  })
 }
 // A cleared chamber owns its reward until it has been credited once.
-function grantBottle(d){
- const slot=d.kind,name=slot?'MP薬':'HP薬'
- if(stock[slot]>=3){
-  d.pending=(d.pending||0)+1
-  notice(name+'　保管 ・ 章内で補充')
- }else{
-  stock[slot]++
-  if(slot)loot++
-  notice(name+'　'+stock[slot]+'/3')
- }
-}
 function claimReward(){
- if(!room||room.used||p.hp<=0||sealed())return
- const i=items[0],slot=room.kind
- if(slot===2){
-  gear.add(stage)
-  power=10*gear.has(0)+9*gear.has(4)
-  notice(relics[stage]+'　装備！')
- }else{
-  grantBottle(room)
- }
- i.used=room.used=true
- p.noticeTime=2.1
- p.awardKind=slot;p.award=.95
- shots=shots.filter(s=>s.dmg)
+ const guard=keep.guardian
+ if(gear.has(stage)||guard.hp>0||p.hp<=0)return
+ gear.add(stage)
+ power=10*gear.has(0)+9*gear.has(4)
+ notice(relics[stage]+'　装備！')
+ p.noticeTime=2.1;p.awardKind=2;p.award=.95;p.awardFrom=guard
 }
 function rewardLight(){
  if(!(p.award>0))return
  const t=1-p.award/.95
  g.save();g.globalAlpha=Math.min(1,(1-t)*3)
- const chest=room&&items[0],f=1-Math.pow(1-Math.min(1,t*1.65),3)
+ const chest=p.awardFrom,f=1-Math.pow(1-Math.min(1,t*1.65),3)
  const x=chest?chest.x+(p.x-chest.x)*f:p.x
  const y=chest?chest.y-22+(p.y-35-chest.y)*f-36*Math.sin(f*Math.PI):p.y-53-12*t
  disk(x,y,19,'#ffd36537')
@@ -3865,15 +3753,15 @@ function update(dt){
  p.shield=Math.max(0,p.shield-dt)
 
  if(p.fury>0)p.fury-=dt
- if(!room){mechanisms(dt);raidsTick(dt)}
+ mechanisms(dt);raidsTick(dt)
  motion(dt);sword();explore(dt);escort(dt)
- if(!room)frontTick(dt)
+ frontTick(dt)
  monsters(dt)
  if(p.award>0)p.award-=dt
- if(!room)lootTick(dt)
- if(room?.lit)springTick(room,dt)
+ lootTick(dt)
+
  claimReward()
- if(p.hp<=0)menu('dead','力尽きた','Ⅱ からボトルで全回復','再挑戦')
+ if(p.hp<=0)menu('dead','力尽きた','敵の予備動作を見て回避しよう','再挑戦')
  else if(boss.hp<=0){
   if(stage===4&&pages.size===10)menu('win','星の書、完成','灰の王冠に十の星が灯った','もう一度')
   else if(stage===4)menu('win','財宝奪還','王国に光が戻った　◆ 装備 '+gear.size+' / 5','もう一度')
@@ -3949,7 +3837,7 @@ function hero(){
  const thrust=Math.sin(Math.PI*clamp((progress-.1)/.9,0,1))**2
  const coil=attack?Math.sin(Math.PI*clamp(progress/.33,0,1)):0
  const shift=p.lean*dir*2+thrust*(p.combo===3?7:3)-coil*2
- if(p.on&&!mounted())disk(p.x,p.y,2,'#08091eaa',7)
+ if(p.on)disk(p.x,p.y,2,'#08091eaa',7)
  if(p.dash>0)for(let i=0;i<6;i++)rect(p.x-p.dir*(20+i*4)-12,p.y-3-i*5,25,2,'#74f9ffc0')
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(dir,1)
  if(p.inv>0&&Math.floor(clock*16)%2)g.globalAlpha=.6
@@ -4045,12 +3933,8 @@ function paint(){
  backdrop()
  g.translate(0,Math.round(riseCam))
  g.translate(-Math.round(cam),0)
- if(room)hall()
- else{scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep();verge(abbey.x,960,stairY);verge(keep.x,864,keepY);drawHalls();routeArt()}
- if(room&&sealed()){
-  const remaining=room.lit?room.lit.filter(v=>!v).length:enemies.filter(o=>o.hp>0).length
-  for(let j=0;j<remaining;j++)disk(180+(j-(remaining-1)/2)*12,240-H+14-riseCam,4,'#ffb551')
- }
+ scenery();drawDistrict();drawTraps();garden();drawBoughs();drawAbbey();drawKeep()
+ verge(abbey.x,960,stairY);verge(keep.x,864,keepY);drawHalls();routeArt()
  for(const o of enemies){
   if(o.battery){if(Math.abs(o.x-cam-W/2)<W/2+50)drawBattery(o);continue}
   if(o.hp<=0||o.x<cam-48||o.x>cam+408)continue
@@ -4058,7 +3942,9 @@ function paint(){
   if(o.boss)drawFields(o)
   aimLine(o)
   const scale=o.boss?(stage===4?4:3):2
-  if(o.raid&&!o.heavy&&legionArt.naturalWidth){
+  if(o.titan){titanArt(o);continue}
+  if(o.reaper)campaignSprite(3,o.x,o.y,78,75,o.dir>0)
+  else if(o.raid&&!o.heavy&&legionArt.naturalWidth){
    const id=o.air?(stage===3?5:8):[6,7,6,5,8][stage]
    const bob=Math.sin(o.time*15+o.order)
    legionFrame(id,o.x,o.y-(o.air?0:Math.abs(bob)*3),36,32+2*bob,o.dir===1,bob*.10)
@@ -4088,15 +3974,14 @@ function paint(){
   }
 
  }
- if(!room)lootArt()
+ lootArt()
  if(p.fury>0){
   for(let j=0;j<10;j++)rect(p.x+16*Math.sin(clock*5+j*7),p.y-(clock*55+j*17)%44,2,4,'#ffbd38')
   rect(p.x-16,p.y-54,32,3,'#441924');rect(p.x-16,p.y-54,32*p.fury/7,2,'#ffcc41')
  }
  familiar()
- if(!room&&p.bird)phoenix(p.bird.x,p.bird.y)
- rideArt()
- drawCart()
+ if(p.bird)phoenix(p.bird.x,p.bird.y)
+ hero()
  rewardLight()
  for(const s of shots){
   if(s.type==='cut'){
@@ -4157,12 +4042,12 @@ function paint(){
  }
  g.restore()
  if(mode==='play'){
-  const bar=room?outside.cam/gate:locked?boss.hp/boss.max:p.x/gate
+  const bar=locked?boss.hp/boss.max:p.x/gate
   rect(0,0,W,4,'#161323');rect(0,0,W*clamp(bar,0,1),4,locked?'#ff5448':'#f7c45d')
   if(locked){
    for(let i=1;i<4;i++)rect(W*i/4,0,1,5,'#ffda87')
   }else{
-   for(const x of [keep.door.x,district.start,gate-12]){
+   for(const x of [keep.x+432,district.start,gate-12]){
     const u=x/gate*W
     for(let j=0;j<5;j++)rect(u-3+Math.abs(j-2),j,6-2*Math.abs(j-2),1,'#fff3b0')
    }
@@ -4173,15 +4058,13 @@ function paint(){
   }
  }
  const text=(id,val)=>{if($(id).textContent!==val)$(id).textContent=val}
- vaultControl()
- $('#descent').hidden=mode!=='play'||!p.on||!nearby()&&!blocks.some(s=>s.thin&&!s.elevator&&!s.ferry&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
- text('#descent',nearby()?(room?'戻る':'入る'):'▼')
- text('#jump',mounted()&&stage===4?'上昇':'JUMP')
- text('#dash',mounted()&&!stage?'突進':'回避')
+
+ $('#descent').hidden=mode!=='play'||!p.on||!blocks.some(s=>s.thin&&!s.timer&&!s.gone&&Math.abs(s.y-p.y)<1&&p.x>s.x-6&&p.x<s.x+s.w+6)
+ text('#descent','▼')
  text('#stats','HP '+Math.max(0,p.hp)+'  MP '+Math.floor(p.mp))
  const section=course.sections.find(s=>p.x>=s.start&&p.x<s.end)
- const inTower=!room&&blocks.some(s=>s.tower&&p.x>=s.x&&p.x<s.x+s.w)
- text('#zone',room?['紅の泉',springs[stage].name,guards[stage]][room.kind]+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1]:locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(section?section.name:inTower?towerNames[stage]:p.x>=district.start&&p.x<district.start+district.length?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
+ const inTower=blocks.some(s=>s.tower&&p.x>=s.x&&p.x<s.x+s.w)
+ text('#zone',!gear.has(stage)&&Math.abs(p.x-keep.guardian.x)<210?guards[stage]+' '+Math.max(0,keep.guardian.hp):locked?names[stage]+' '+Math.max(0,boss.hp):'第'+(stage+1)+'章 '+(section?section.name:inTower?towerNames[stage]:p.x>=district.start&&p.x<district.start+district.length?district.name:areas[stage])+'\nHP薬 '+stock[0]+'　MP薬 '+stock[1])
  $('#hp').style.width=Math.max(0,p.hp/(100)*100)+'%'
  $('#mp').style.width=Math.floor(p.mp)+'%'
  $('#dash').classList.toggle('cool',p.cool>0)

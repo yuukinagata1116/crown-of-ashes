@@ -16,16 +16,7 @@
  cancelAll()
  check(p.x===door.x-18&&!door.open,'seal bypass')
  start(2)
- const b=district.boats[0]
- p.safe=[b.origin-55,floor];p.x=b.origin+60
- for(let i=0;i<180;i++)update(1/120)
- check(b.x>b.origin+80&&Math.abs(p.x-b.x-60)<1,'boat ride')
- action('descent')
- check(p.on,'drop through boat')
- keys.add('right')
- for(let i=0;i<115;i++)update(1/120)
- cancelAll()
- check(p.hp<=82&&!b.active&&b.x===b.origin,'return boat on fall')
+ check(district.gaps.length===6,'crystal path')
  start(4)
  const tile=district.tiles[0]
  p.safe=[tile.x-55,floor];p.x=tile.x+30
